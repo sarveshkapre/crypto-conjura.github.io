@@ -1,0 +1,107 @@
+\documentclass{aicr-solution}
+\runninghead{THE HIDDEN SLICE IN DEFINITION 4.2}
+\hypersetup{pdftitle={A sound slice can be easy to recognize}}
+\begin{document}
+\cjkicker{AICR 0092 \textperiodcentered{} DEFINITION CHECK}
+\cjtitle{A sound slice can be easy to recognize}
+
+\noindent A verifier can reject every false instance on a particular
+challenge. Does that suffice for somewhere statistical soundness (SSS)?
+Definition 4.2 of Kalai, Vaikuntanathan and Zhang [1] has a further
+requirement. The special challenge paired with the first verifier message
+must be computationally indistinguishable from the ordinary pair.
+This note gives a separation under a decisional assumption.
+It leaves their Conjecture 1.3 open.
+
+\paragraph{What the two conditions say.}
+Fix a first verifier message $b$. The special second verifier message
+$T(b)$ must give statistical soundness of the remaining protocol, with
+overwhelming probability over the first message, against instances
+and first replies chosen by an efficient first stage. After this prefix,
+the prover may be unbounded. In addition, efficient tests on the pair
+must have negligible distinguishing advantage between
+$(b,T(b))$ and $(b,y)$ for an ordinary second message $y$.
+Definition 4.2 requires straight-line reductions for both properties
+relative to the specified decisional assumption. The reduction has one
+interaction without rewinding, as in Definition 2.2.
+The proof of Theorem 4.3 uses the second condition to change from
+ordinary verifier messages to special ones.
+
+\paragraph{A necessary inequality.}
+Fix a first-stage strategy and an efficient predicate $D(b,y)$
+that is one whenever the remaining protocol is statistically sound
+on the chosen false instance. Let $\epsilon$ be the probability that
+the special prefix lacks that soundness and let $\delta$ be the
+absolute difference in acceptance probabilities of $D$ on the two
+pair distributions. Then
+\[
+       \epsilon+\delta \ \ge\ 1-\Pr[D(b,y)=1].
+\]
+Indeed $D$ accepts the special distribution with probability at least
+$1-\epsilon$. This argument applies separately to every proposed
+selector $T$, even a computationally unbounded one. Thus an easily
+recognized event of small ordinary probability containing all sound
+prefixes precludes SSS.
+
+The example below makes the right side $1-2^{-\kappa}$.
+There is a perfectly sound choice of prefix for every $b$.
+The obstruction persists even though ordinary interactive soundness
+has a straight-line proof.
+
+\newpage
+\paragraph{Assumption.}
+Take the ordinary polynomial security regime. Assume efficiently
+computable permutations $f$ of $\{0,1\}^\kappa$ and efficient bits
+$d$ for which
+\[
+             (f(U),d(U))\quad\text{and}\quad(f(U),B)
+\]
+are computationally indistinguishable for uniform $U$ and an independent
+fair bit $B$. This is the hard-core bit assumption, stated directly
+as a pair of efficiently samplable distributions.
+
+\paragraph{A four-message argument.}
+Use the language of nonempty binary strings beginning in one.
+The verifier sends a uniform $\kappa$-bit string $b$.
+The prover sends the instance $x$ and a dummy reply.
+The verifier sends an independent uniform $\kappa$-bit challenge $y$.
+The prover answers with a $\kappa$-bit string $w$.
+Accept a true instance. On a false instance accept exactly when
+\[
+                      y\ne 0^\kappa\quad\text{and}\quad f(w)=y.
+\]
+Use fixed encodings and reject malformed transcripts.
+Completeness is perfect.
+
+\paragraph{Interactive soundness.}
+Given a pair $(y,t)$ from the assumption, run the prover once,
+sampling $b$ honestly and using $y$ as the second challenge.
+Output one precisely on an accepting false instance with $d(w)=t$.
+If the prover's false acceptance probability is $p$, this test
+accepts with probability $p$ in the first distribution and $p/2$
+in the second. This follows from uniqueness of the preimage and
+independence of the random bit. Thus $p$ is negligible.
+
+\paragraph{Separation.}
+The selector $T(b)=0^\kappa$ gives zero error on all false instances.
+For the fixed first-stage output $x=0$, every nonzero challenge
+admits an accepting response from an unbounded continuation.
+The test $D(b,y)=1_{\{y=0^\kappa\}}$ therefore gives the claimed
+lower bound for every selector. No selector satisfies both properties.
+
+This example even admits a sound non-interactive version under the
+existential hash-family convention in Section 1.2.2 of [1].
+Use independent constant functions with fresh uniform values as
+their descriptions. A successful prover on a false instance must
+still return the preimage of the second uniform value, so the
+same test works. This is a distinction between definitions.
+
+\medskip
+{\scriptsize
+[1] Y. T. Kalai, V. Vaikuntanathan and R. Y. Zhang,
+\href{https://eprint.iacr.org/2021/788}{Somewhere Statistical Soundness,
+Post-Quantum Security, and SNARGs}, 19 August 2021, Definitions 2.2,
+2.3 and 4.2, Theorem 4.3 and Conjecture 1.3.\par
+Sarvesh Kapre directed the comparison. OpenAI Codex developed the example.
+Independent review remains open.}
+\end{document}
