@@ -9,15 +9,17 @@ A *$k$-collision* is a set of $k$ distinct inputs of a random function $f\colon[
 
 ## Provenance and history
 
-The query threshold $N^{2/3}$ for $3$-collisions -- necessary and sufficient for constant success probability, at any memory bound whatsoever -- is a classical result (Suzuki, Tonien, Kurosawa and Toyota, ICISC 2006). Dinur's multi-pass streaming switching lemma (EUROCRYPT 2020) gives the first memory-sensitive lower bound, but only for *oblivious* branching programs (those whose query schedule is fixed in advance, independent of the answers seen), and it falls short of the best known algorithm by a factor of $\sqrt S$ in that same restricted class. The statement recorded here (by Pooya Farshim; see the linked PDF) closes exactly that gap for the sequential oblivious case. It is one piece of a much larger family of related conjectures -- covering parallel programs, fully adaptive (non-oblivious) programs, and finding many disjoint $3$-collisions at once, and generalizing beyond $k=3$ -- laid out in a companion note, which argues this is the most tractable single piece: the only one whose resolution needs no new proof technique in either direction, closing what it calls the smallest open quantity in the family.
+The birthday threshold is $N^{2/3}$ for finding one triple (Suzuki, Tonien, Kurosawa and Toyota, 2006). Pooya Farshim asked for the sharp memory dependence under a fixed schedule without repeated queries. The [proof note](/c/0007/pdf/proof.pdf) uses the two later matching times to bound how many earlier labels the state can recover. The [Lean proof](/c/0007/lean/html/) checks the resulting finite inequalities for the fixed schedule.
+
+The written argument also allows queries to depend on the earlier answers if no input is queried twice. It gives bounds for parallel batches and disjoint outputs. The case allowing arbitrary repeated queries remains separate.
 
 ## Parameter lattice
 
-Two independent axes: how a program may query (oblivious sequential, oblivious parallel, or fully adaptive) and how many disjoint $3$-collisions it must produce. Only one cell has a statement on the site so far; the rest are real, posed questions from the companion note that have not yet been turned into their own leaves.
+Two independent axes: how a program may query (oblivious sequential, oblivious parallel, or fully adaptive) and how many disjoint $3$-collisions it must produce. Only one cell has a statement on the site so far; the rest are questions from the companion note without separate statements on the site.
 
 | | single $3$-collision | $C$ disjoint $3$-collisions |
 |---|---|---|
-| **oblivious, sequential** | [c/0007](/c/0007/) -- open | *unstated* |
+| **oblivious, sequential** | [c/0007](/c/0007/) · proved in Lean, match awaits review | *unstated* |
 | **oblivious, parallel** | *unstated* | *unstated* |
 | **adaptive (fully general)** | *unstated* | *unstated* |
 
@@ -25,4 +27,4 @@ This is itself a small slice of a larger family the companion note develops -- g
 
 ## Statements in this hub
 
-- [3-way collision, oblivious sequential curve](/c/0007/) -- open
+- [3-way collision, oblivious sequential curve](/c/0007/) · proved in Lean, match awaits review

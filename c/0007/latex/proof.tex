@@ -1,0 +1,153 @@
+\documentclass{aicr-solution}
+\runninghead{THREE-WAY COLLISIONS WITH BOUNDED MEMORY}
+\hypersetup{pdftitle={A memory lower bound for three-way collisions}}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\BB}{\mathcal B}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} PROOF NOTE 0007}
+\cjtitle{A memory lower bound for three-way collisions}
+
+\noindent Order the three returned inputs by their query times, assuming
+all three were queried. Consider the middle time. The program must still be able to name
+the first input. Once we fix the two later times and all other future
+answers, the state just before that query must decode the first input from the
+common value. We bound how many values each state can decode.
+
+\paragraph{Theorem.}
+Let $F\colon[N]\to[N]$ be uniform, with $N\ge2$.
+A program starts independently of $F$, makes $T$ queries, has width at most $2^S$ between
+queries, and outputs a triple at the end. It may choose each next
+input as a function of its state and the level. Assume it never
+queries the same input twice along a run. Put
+\[
+ \BB(S)=\inf_{a>1}\frac{S\ln 2+a-1}{\ln a}.
+\]
+The probability $p$ of returning three distinct inputs with a common
+image satisfies
+\[
+ p\le \frac1N+\frac1{N^2}
+ \min\left\{\binom T3,\ \binom T2\BB(S)\right\}.
+\]
+Taking $a=2$ and $a=S+2$ gives $\BB(S)\le S+\log_2 e$ and
+$\BB(S)=O((S+1)/\log_2(S+2))$. For $p\ge1/2$ and $N\ge4$,
+\[
+ T=\Omega\left(\max\left\{N^{2/3},
+    N\sqrt{\frac{\log_2(S+2)}{S+1}}\right\}\right).
+\]
+This implies the conjecture for a fixed repetition-free schedule.
+Width one cannot achieve $p\ge1/2$ since its output is fixed.
+
+\paragraph{How much can a state decode?}
+For any fixed map $d\colon[N]\to[N]$ let
+$H_d=\#\{v:F(d(v))=v\}$.
+Equivalently $H_d=\sum_x1_{\{d(F(x))=x\}}$. The indicators are
+independent, even when $d$ has large fibers. Their means
+$p_x=|d^{-1}(x)|/N$ sum to one. Thus
+\[
+ \EE a^{H_d}=\prod_x(1+(a-1)p_x)\le e^{a-1}.
+\]
+For a family of at most $2^S$ fixed decoders,
+$a^{\max_d H_d}\le\sum_d a^{H_d}$. Taking expectations and then
+using Jensen's inequality gives $\EE\max_d H_d\le\BB(S)$.
+A state may depend arbitrarily on the prefix. The maximum pays for
+that dependence without conditioning the function on the state.
+
+\newpage
+\paragraph{The two later times.}
+Fix the program's coins. After any transcript the answers on all
+unqueried inputs are still independent uniform values. This follows
+by induction, since the next label is determined before its answer.
+In particular the answer stream is independent and uniform.
+If a returned triple uses an unqueried label, condition on the full
+transcript. For a distinct triple that label has probability $1/N$
+of matching a specified other label, even if both are unqueried.
+This accounts for $1/N$. The expected number of triples of equal
+answers in the stream is $\binom T3/N^2$, giving the first bound
+on fully queried successes.
+
+Fix $j<k$. Charge a fully queried success here if $j,k$ are the
+second and third query times of its returned labels. Simulate the
+prefix through time $j-1$ using a uniform function $F$. From $j$
+onward give the program a separate tape of independent uniform
+answers, one per query. This has exactly the original transcript
+law by freshness. Keep the prefix function defined on \emph{all}
+inputs, including the unseen ones. We will only use its unseen
+values to upper-bound a count.
+
+Fix that tape except for entries $j,k$. For each possible state $z$
+just before $j$ and each $v$, simulate the continuation from $z$
+with both entries set to $v$. The continuation knows the labels
+it queries at $j,k$. If the returned triple is distinct and contains
+both distinct labels, define $d_z(v)$ as its remaining label.
+Use a fixed default on all other continuations. These maps depend
+only on the fixed tape and the program, independently of $F$.
+Unreachable states may be filled out arbitrarily.
+
+Let $Z$ be the actual prefix state. Conditional on the prefix
+function and the fixed tape, each pair $(v,v)$ has probability
+$1/N^2$. A charge requires $F(d_Z(v))=v$, since the remaining
+label was queried in the prefix. Its conditional probability is
+therefore at most $H_{d_Z}/N^2$. Average the maximum over $z$
+using page 1 and sum over the $\binom T2$ choices of $j,k$.
+Finally average over the coins. This proves the theorem.
+
+\paragraph{Where the proof stops.}
+A repeated query may require an answer fixed in the prefix.
+An independent continuation tape need not have the correct law in
+that model. In particular, this proof gives no lower bound for
+general algorithms allowed to revisit inputs. The memory counted
+here is the working state, with no oracle-dependent initial advice.
+
+\newpage
+\paragraph{More labels, more than one answer, or parallel queries.}
+Let $r\ge2$. Suppose a program returns at most $C$ pairwise disjoint
+$r$-sets at the end. Let $D$ count those that are collisions.
+Allow fixed batches of at most $b$ queries each, keeping $T$ as the
+total number of queries. The entire list of labels for a batch is
+chosen from the state before its answers arrive. The state across
+batch boundaries has width at most $2^S$ and queries remain
+repetition-free. Then
+\[
+ \EE D\le \frac CN+\frac1{N^{r-1}}\min\left\{
+ \binom Tr,\ \binom T{r-1}(\BB(S)+b-1)\right\}.
+\]
+
+Order positions within each batch. Charge a fully queried output
+to its last $r-1$ positions. At most one returned set can use
+these positions, by disjointness. Cut just before the batch
+containing the first charged position. If the omitted input lies
+before this batch, fix the suffix tape except for the charged
+positions. Setting them all to $v$ again leaves a unique missing
+label to decode whenever a charge occurs. Each such constant tuple
+has probability $N^{-(r-1)}$. The other possibility is that the
+omitted input lies earlier in the same batch. There are at most
+$b-1$ choices for that position and each full tuple of positions
+has equal answers with probability $N^{-(r-1)}$. Sum these bounds,
+or count all $\binom Tr$ tuples directly. Conditional on the
+transcript each output with an unqueried label costs at most $1/N$.
+This proves the display. The same proof allows the state width to
+vary, using the bound at the corresponding batch boundary in each
+summand.
+
+\paragraph{Scope of the formal verification.}
+For a fixed schedule of distinct queries, Lean proves
+\[
+ p\le 1/N+T^2\min(T,s+3)/N^2
+\]
+for integer $s$ and width at most $2^s$. It counts ordered pairs
+with a looser constant and uses a base-two moment. Taking
+$s=\lceil S\rceil$ suffices. The file covers arbitrary terminal
+triples and includes the average over independent finite coins.
+The adaptive, parallel and multiple-output extensions and the
+optimized logarithmic factor are written proofs only.
+
+\smallskip
+{\small
+The question and extensions are motivated by
+\href{https://aicr.info/p/three-way-collision-bounded-memory/}{Farshim's AICR problem and its hub}.
+\href{https://eprint.iacr.org/2020/229}{Dinur (2020)} treats many
+colliding pairs. Theorem 5 of
+\href{https://eprint.iacr.org/2025/1550}{Guo, Nan and Yao (2025)}
+gives a search algorithm with auxiliary hashes, under different query
+rules. Neither comparison supplies the bound proved here.}
+\end{document}
