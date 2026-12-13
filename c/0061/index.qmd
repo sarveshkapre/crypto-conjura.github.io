@@ -15,20 +15,16 @@ status:
   statement_informal: ai
   statement_formal: open
   statement_match: open
-  proof_informal: open
+  proof_informal: ai
   proof_review: ai
   proof_formal: open
 difficulty:
   reach: adaptation
   by: ai
-  note: "The source names the route: combine the techniques of Akshima-Besselman-Guo-Xie-Ye, who settled the adaptive DDH tradeoff, with its own Shearer-like inequality. The obstacle is real and locatable -- the source's proof reaches DDH and square-DDH through the same (N/2)-uniformity of the translation function, so whatever separates the two problems is invisible to it, and the square-DDH bound it proves is sharp. A solution must find the feature of the DDH query structure that the uniformity parameter does not see."
+  note: "The issue is to keep the cancellation of parallel query classes when conditioning on preprocessing advice. The proposed proof uses the permutation entropy inequality twice, including on uniform completions after a random partial reveal."
 status_summary: >-
-  Open, and asserted rather than asked: the source proves
-  $1/2+\tilde{O}(T^2/N+\sqrt{ST/N})$, states twice that it conjectures this is not tight for
-  DDH, and names $1/2+\tilde{O}(T^2/N+ST/N)$ as the right answer. The same theorem's
-  square-DDH bound is sharp, with a matching attack, which is what makes the DDH case a
-  question rather than a suspicion.
-status_updated: 2026-08-23
+  Proposed upper bound of $1/2+O((T^2+ST\log(2N))/N)$ for queries fixed given advice before the challenge. The argument awaits independent review.
+status_updated: 2026-12-13
 relations:
   - {kind: variant-of, target: "0060", note: "Same paper, same model, different problem and different axis: this page fixes one round of adaptivity and asks for the right bound for DDH, c/0060 varies the number of rounds for DLOG."}
 lean:
@@ -38,20 +34,20 @@ sources:
   - {cite: "Akshima, Besselman, Guo, Xie, Ye, Tight Time-Space Tradeoffs for the Decisional Diffie-Hellman Problem, STOC 2024, pp. 1739-1749", url: "https://eprint.iacr.org/2024/1171"}
   - {cite: "Corrigan-Gibbs, Kogan, The Discrete-Logarithm Problem with Preprocessing, EUROCRYPT 2018, LNCS 10821, pp. 415-447", url: "https://eprint.iacr.org/2017/1113"}
 statement_sha: "5424c0d9a55e91c6f594e4fd1845f1d610a048b73158aab5be48619746227345"
-status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>"
+status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>"
 ---
 
 <!-- status:start -->
-<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>
+<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>
 
-*Statement: AI-written, not yet formalized. Proof: open -- no attempt yet.*
+*Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized.*
 <!-- status:end -->
 
 <!-- topics:start -->
 <div class="cj-tags cj-page-topics"><a class="cj-tag cj-tag-topic" href="/problems/by-topic/adaptivity/">Adaptivity</a><a class="cj-tag cj-tag-topic" href="/problems/by-topic/discrete-logarithm/">Discrete Logarithm</a><a class="cj-tag cj-tag-topic" href="/problems/by-topic/generic-group-model/">Generic Group Model</a><a class="cj-tag cj-tag-topic" href="/problems/by-topic/time-space-tradeoffs/">Time Space Tradeoffs</a></div>
 <!-- topics:end -->
 
-Discrete logarithm, Diffie–Hellman and its square variant have the same generic security without preprocessing, and for years they had the same bound with preprocessing too. Then the adaptive DDH case was settled sharply in 2024, and the source paper settled the non-adaptive discrete-log case in 2025 — leaving one cell of the table with a bound its own authors do not believe. The proved bound carries a square root; the source says twice that the square root is an artefact of combining two arguments, and names what should replace it. The reason to take that seriously is the control experiment sitting next to it: for square-DDH, the very same theorem is sharp.
+Dinur, Keller and Marmor give the same non-adaptive upper bound for DDH and square-DDH. They show it is sharp for square-DDH and ask for a smaller term for DDH. Why should these problems differ? A single linear observation of $(X,Y,XY)$ is almost uniform. The square $X^2$ can have a substantial bias.
 
 ::: {.panel-tabset}
 
@@ -81,37 +77,39 @@ $$\frac{1}{2} + c(N)\cdot\left(\frac{T^{2}}{N} + \frac{S T}{N}\right).$$
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[Proposed proof](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · [Finite checks](check.py) · Formal proof — *not yet formalized*
 
-Open. No improvement on Theorem 1.2 for DDH has been published, and no attack matching its square-root term is known.
+**Proposed upper bound.** With $S$ advice bits and $T\ge 1$ queries fixed given the advice and coins, the proposed success bound is
+$$\frac12+O\!\left(\frac{T^2+ST\log(2N)}N\right).$$
+This would prove the upper bound on this page. Independent review is open.
 
-**Where the loss is, according to the source.** The bound "is obtained by combining two different bounds", and that combination is what produces $\sqrt{ST/N}$. The source's confidence that the loss is real, and not just unproven-to-be-absent, comes from the neighbouring case: "For the sqDDH problem, the theorem is sharp, as a simple non-adaptive variant of the adaptive algorithm of [CK18] sketched in Appendix B attains its success probability bound." So one instance of the same theorem is tight and the other is believed lossy — that is a much stronger signal than a bound nobody has managed to improve.
+**Cancellation.** Group queries with proportional nonzero linear parts. Each class is a function of one scalar. Its marginal contribution is nearly the same in the two experiments. After subtracting these contributions, revealing a random permutation position produces a difference involving one class and a position outside it.
 
-**What makes it a real question rather than bookkeeping.** Both bounds come out of the same route: the source instantiates its permutation-challenge model and shows the translation function is $(N/2)$-uniform, using the fact that each query is a polynomial of degree at most $2$ in the secrets. For square-DDH the query is a polynomial in a *single* unknown $d_{1}$, of degree at most $2$; for DDH it is a polynomial in three unknowns with the quadratic term restricted to $d_{1}d_{2}$. The uniformity parameter is the same for both, so the proof genuinely cannot tell them apart, and a solution has to exhibit the structural difference the parameter hides. That is a specific and unusually well-posed demand.
+**Where the gain comes from.** Two nonparallel linear forms on $(X,Y,XY)$ fix a line intersecting the surface in at most two points, apart from at most one exceptional line per pair of directions. This limits how often the same class value and outside position occur together. Sections 4–6 use [Dinur, Keller and Marmor, Theorem 1.8](https://arxiv.org/abs/2505.00894v3) to bound the sum of the resulting contributions. The proof accounts for sampling without replacement.
 
-**Why the regime matters.** The conjecture strengthens Theorem 1.2 exactly when $ST/N$ is small, where $ST/N \ll \sqrt{ST/N}$; when $ST \ge N$ both bounds are vacuous. So the content is entirely in the range that matters for parameter setting — an attacker with, say, $S = T = N^{1/3}$ sits well inside it.
+**Model.** The source represents zero by $N$ in $[N]$. Its excluded all-zero linear part is a direct query. The standard input labels can be included in the fixed list at constant cost. No coefficient may depend on an observed label.
 
-**The route the source names, and what it would need.** Akshima, Besselman, Guo, Xie and Ye settled the adaptive case at $\tfrac{1}{2} + \widetilde{\Theta}(ST^{2}/N)$ by a tighter argument than the earlier $\sqrt{ST^{2}/N}$; the source suggests transplanting that tightening into its non-adaptive framework. Whether the two techniques compose is exactly the open question: one is an argument about adaptive query structure, the other is an information-theoretic inequality that requires query independence, and nothing in either paper says they fit together.
+**Scope of the checks.** The script checks the reveal and projection identities, entropy calculations and small-field incidence counts. It also checks examples with 101 and 211 labels. Finite computations do not certify the asymptotic estimates.
 
-**What a refutation would look like.** A non-adaptive algorithm achieving advantage $\widetilde{\Omega}(\sqrt{ST/N})$ for DDH in some range — that is, a genuine use of the square root. Because the square-DDH attack exists and attains its bound, the natural first move is to ask what that attack does when the two exponents are independent rather than equal, and whether the loss it then suffers is a power or a constant.
+**Related work.** [Akshima et al., Theorem 1](https://eprint.iacr.org/2024/1171) allow adaptive queries and have an $ST^2/N$ term. The present argument relies on a single fixed list of forms in each advice cell.
 
 **Checked against the literature, 2026-08-23.** The source's ePrint was last revised 2026-05-26 for STOC 2026, and the copy read here is that revision. No work found that improves Theorem 1.2's DDH case or exhibits a matching attack. ePrint 2024/1171 (STOC 2024) settles the *adaptive* case and is the paper the source points at, not a resolution of this. Note that 2024/1171 was itself read by this site in an earlier harvest and recorded as posing no open problem of its own. **This is a targeted check, not an exhaustive sweep.**
 
 ## Discussion
 
-**A conjecture that is unusually cheap to state and unusually well-motivated.** No new definitions, no new model: it is one term in one inequality, in a model that has been standard since 1997, with a control experiment attached. That combination is rare enough to be worth a page even though the statement is, in one sense, small — it is the last unsettled cell in the non-adaptive column for the three standard generic-group problems, the others being the source's own sharp DLOG and square-DDH bounds.
+**Why the distinction matters.** When $ST/N$ is small, replacing its square root by a term linear in $ST/N$ up to logarithmic factors can substantially tighten the security bound. The marginal argument fails for square-DDH.
 
-**How it relates to its companion.** [c/0060](/c/0060/) varies the number of adaptivity rounds and keeps DLOG; this page keeps one round and changes the problem. They share a paper, a model and a technique, and neither implies the other — a proof of either would be a real advance in the same direction, which is why they sit under one hub joined by `variant-of` rather than by an implication edge.
+**Relation to [c/0060](/c/0060/).** The source counts the initial labels as queries. Giving them in advance and letting the first batch depend on them changes the one-batch model. The present proof addresses only the fixed-coefficient DDH question.
 
-**What a reviewer should be suspicious of, in order.** First, the one-half-versus-two-halves reading: if the source means to conjecture the matching attack as well, the page's statement is weaker than the source's sentence, and the difference should be recorded on whichever page ends up standing. Second, whether the conjectured $\widetilde{O}$ is intended to hide the same polylogarithmic factors as Theorem 1.2's explicit constants — the page's $c(N)$ formalization assumes so. Third, whether "non-adaptive" here should permit the algorithm to see the challenge encodings before fixing its coefficients; the source's definition says queries are fixed given the advice, and this page follows it, but for the decisional problems that reading deserves a second look, since the three challenge encodings are themselves what the coefficients act on.
+**Review questions.** Do the mixed projections in Section 4 have bounded total squared norm independently of the number of parallel classes? Does the entropy calculation in Sections 5–6 cover cells with highly concentrated label distributions?
 
 ## Open obligations
 
 - [ ] Decide whether the source intends a one-sided or two-sided conjecture, and if two-sided, whether the matching non-adaptive DDH attack really achieves $ST/N$.
 - [ ] Work out what the square-DDH attack of [CK18]'s non-adaptive variant degrades to when the two exponents are independent; that is the cheapest available evidence about which way this goes.
 - [ ] Check whether the techniques of ePrint 2024/1171 can be combined with a Shearer-like inequality at all, or whether the two are structurally incompatible — a negative answer here would itself be worth recording.
-- [ ] Confirm the reading of "non-adaptive" for the decisional problems, where the challenge is three group elements rather than one.
-- [ ] Prove or refute the statement.
+- [x] Check the fixed-coefficient convention in Sections 3.2 and 3.3 of the source.
+- [ ] Independently review the proposed proof, especially equations (4), (12) and (15).
 - [ ] Formalize the statement in Lean; nothing here has been formalized.
 
 :::

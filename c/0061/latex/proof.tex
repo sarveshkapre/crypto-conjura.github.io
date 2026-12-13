@@ -1,0 +1,440 @@
+\documentclass{aicr-solution}
+\runninghead{NON-ADAPTIVE DDH WITH PREPROCESSING}
+\hypersetup{pdftitle={A second-order bound for non-adaptive DDH with preprocessing}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\KL}{D}
+\newcommand{\ind}{1}
+\newcommand{\UU}{\mathrm U}
+\newcommand{\adv}{\mathrm{Adv}}
+\newcommand{\supp}{\mathrm{supp}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\card}[1]{\left|#1\right|}
+\begin{document}
+\cjkicker{AICR 0061 \textperiodcentered{} PROPOSED PROOF}
+\cjtitle{Non-adaptive DDH with preprocessing}
+
+\noindent A single linear observation of the Diffie--Hellman distribution
+is almost uniform. Several parallel observations still amount to one.
+We subtract the contribution of each parallel class before using entropy.
+A random reveal order then charges the error to pairs consisting of one
+class and one position outside it. A correction for sampling without
+replacement is essential in this argument.
+
+\begin{theorem}\label{thm}
+Consider the non-adaptive permutation challenge model of Dinur, Keller
+and Marmor [1, \S3.3]. For prime $N$, $S$ advice bits, and $T\ge1$
+queries, the success probability for DDH is at most
+\[
+ \frac12+O\left(\frac{T^2+ST\log(2N)}{N}\right).
+\]
+This concerns the upper bound in AICR 0061. All coefficient tuples
+are fixed given the advice and independent coins, before seeing any
+challenge labels. We count the standard input labels as queries.
+Including them for free while keeping the same restriction changes
+$T$ by at most four.
+\end{theorem}
+
+We use [1, Theorem 1.8] in two ways. If $\mu$ is any distribution on
+bijections from $n$ positions to $n$ labels and $\UU$ is uniform, then
+\begin{equation}\label{shearer}
+ \sum_{B\in\mathcal B}\KL(\mu_B\|\UU_B)
+   \le 2k\KL(\mu\|\UU)
+\end{equation}
+for a multiset of subsets of positions of maximum multiplicity $k$
+at each position. Subscripts denote restriction, and logs are natural.
+The same inequality gives, for a real function $f$ of a uniform bijection,
+\begin{equation}\label{bessel}
+ \sum_{B\in\mathcal B}\mathrm{Var}_{\UU}(\E_{\UU}[f\mid X_B])
+ \le 2k\,\mathrm{Var}_{\UU}(f).
+\end{equation}
+Indeed use density $1+t(f-\E f)$ in (\ref{shearer}) and compare
+second derivatives at zero. The spaces are finite. We also use
+(\ref{bessel}) on smaller uniform bijections after fixing labels.
+
+\section{The challenge as a family of position sets}
+Fix the coins of both stages. Equal queries can be merged. Condition
+on the advice and all direct (constant) query answers, calling the
+result $z$. Conditional on just the specified direct values, the
+reference law on the $M$ remaining positions is uniform. Given $z$,
+the actual law $\mu$ is its restriction to the cell giving that advice.
+If this cell has relative size $\exp(-h)$, then $\E_z h\le S\log 2$.
+Indeed, for each fixed advice value $a$ of probability $p_a>0$,
+the permutation conditioned on $a$ has divergence $\log(1/p_a)$
+from uniform. Apply the chain rule, first projecting onto the
+direct positions specified by this $a$. The remaining conditional
+divergence is precisely the average of $h$ given $a$. Average
+over $a$ and use the entropy bound on the advice.
+
+If $S=0$, on distinct positions avoiding the direct queries the
+label tuple is a uniform injection, so the collision bound below
+suffices. Assume $S\ge1$, $N$ sufficiently large and
+$T\le\sqrt N/100$, since for larger $T$ the theorem is trivial.
+Thus $M\ge N-T$. Put $\alpha=T/N$. We can also assume
+$\alpha(h+1)\le1$ in the conditional proof, paying $O(\alpha(h+1))$
+in the other cells.
+
+In one experiment $(X,Y,Z)$ is uniform in $\mathbb F_N^3$.
+In the other $X,Y$ are uniform independent and $Z=XY$.
+The nonconstant queries are distinct affine forms on $(X,Y,Z)$.
+Group them by proportional nonzero linear parts. Each class $c$
+of size $t_c$ evaluates at a uniform or nearly uniform scalar $s_c$,
+its representative linear form. Each position in that class is
+a nonconstant affine function of $s_c$. The test $0\le f\le1$ on
+the ordered output labels is fixed by $z$. The direct answers are
+already built into $f$.
+
+Each scalar has distance at most $1/N$ from uniform and maximum
+atom at most $2/N$. For $aX+bY+cXY$ condition on $X$ if $(b,c)\ne0$.
+At most one value makes the coefficient of $Y$ vanish. The remaining
+case is immediate. The same estimate applies to differences when
+the linear parts differ.
+
+Discard challenges with a repeated position or a hit on a direct
+position. Also discard the exceptional fibers below. The total discarded
+mass $\rho$ is $O(T^2/N)$ in either experiment. We always integrate
+over retained challenges with their original weights, without normalizing.
+For two classes the joint scalar law on the retained challenges has
+maximum atom at most $2/N^2$. Indeed, independent linear forms cut out
+a line in three-space. Unless contained in $Z=XY$, it meets that
+surface in at most two points. For each fixed line direction there
+is at most one contained line. Writing the direction as $(u,v,w)$
+requires $uv=0$ and $w=uY+vX$ along the line. If $u=v=0$ this is
+impossible, and otherwise the constant coordinate and the line are
+fixed. Discard that line's mass $1/N$ for each pair. For the uniform
+experiment no such deletion is needed.
+
+Write $e$ for a retained challenge and $E$ for its ordered positions.
+Write $B_{c,s}$ for the positions of class $c$ at scalar $s$, removing
+direct positions and merging repetitions when defining the set for
+arbitrary $s$. The multiset of all $B_{c,s}$ has position multiplicity
+at most $T$, by summing the $t_c$ bijections over $c$. In a retained
+challenge the blocks $B_c=B_{c,s_c}$ are disjoint. Write $f_e$ for
+the test applied to the indicated permutation positions.
+
+\section{Subtracting the one-class contributions}
+For any set of positions $R$, put
+\[
+ F_R=\E_{\UU}[f_e\mid X_R],\qquad
+ J_R=F_R+\sum_c(F_{R\cup B_c}-F_R).
+\]
+From here $X_i$ denotes the label of position $i$. The argument
+$e$ is implicit. The terminal $J$ is $f_e$. At $R=\varnothing$,
+$F_\varnothing$ is a constant independent of the retained challenge.
+Each increment $F_{B_c}-F_\varnothing$ depends only on the scalar
+for this class and the labels of its positions. Define it also on
+discarded challenges by filling the other \emph{slots} uniformly
+without replacement from the remaining labels. Use zero increment
+for an internally invalid class. Each increment has magnitude at
+most one. The unconditional averages of these extended increments
+in the two experiments differ in sum by $O(T/N)$.
+
+We justify putting back the deleted mass in that comparison.
+For a fixed challenge, set $d_c=\KL(\mu_{B_c}\|\UU_{B_c})$ for
+each internally valid class and zero otherwise. Write $D_*=\sum_c d_c$.
+For the centered increment $g_c$ as a function of its labels,
+$\sum_c \E_{\UU_{B_c}}g_c^2\le 2$ by (\ref{bessel}) on the
+\emph{slots} filled by a uniform injection, extending to a permutation.
+This holds even if actual positions collide between classes. We use
+the elementary measure estimate
+\begin{equation}\label{measure}
+ \left|\int g\,\dd(P-Q)\right|\lesssim
+ \sqrt{K(P,Q)\int g^2\,\dd Q}+\|g\|_\infty K(P,Q),
+\end{equation}
+where $K(P,Q)=\sum(p\log(p/q)-p+q)$ for nonnegative measures.
+It follows by Cauchy--Schwarz and
+$(\sqrt p-\sqrt q)^2\le p\log(p/q)-p+q$.
+Hence $\sum_c|\E_\mu g_c|\lesssim\sqrt{D_*}+D_*$.
+The scalar bound and (\ref{shearer}) give $\E_e D_*\le4\alpha h$
+even before deletions. Thus the deleted increments cost
+$O(\sqrt{\rho\alpha h}+\alpha h)=O(\rho+\alpha h)$.
+The constant term costs $O(\rho)$ as well.
+
+It remains to bound the retained average of $\E_\mu(f_e-J_\varnothing)$
+in each experiment. We will show it is
+$O(\alpha(h+1)\log(2N)+T^2/N)$ in absolute value.
+
+\section{One reveal and its cancellation}
+Reveal the positions in independent uniformly random order. At a step
+with $n$ unrevealed positions, $R$ is a uniform $(M-n)$-subset.
+Condition on $R,X_R$ drawn using $\mu$. Reuse $\mu,\UU$ locally
+for the posterior and the uniform completion. Remove $R$ from
+the blocks and query positions whenever considering a step.
+Let $m=|E|$. Drop empty blocks. Write $F,F_B,F_i,F_{Bi}$ for
+the conditional uniform means after the fixed reveal, with additional
+coordinates as indicated. For $m\le1$, $J_R$ already equals $f_e$.
+
+Suppose $2\le m<n$. For $i\in E$, let $o$ stand for any unobserved
+position outside $E$. Define
+\[
+ d_i(a)=F_i(a)-F_o(a),\qquad
+ d_i^B(y,a)=F_{Bi}(y,a)-F_{Bo}(y,a)
+\]
+for a block $B$ not containing $i$, a tuple $y$ of distinct labels
+on $B$, and a label $a$ outside $y$. Extend $d_i^B$ by zero on
+overlap. Put $h_{Bi}=d_i^B-d_i$. All these differences are bounded
+by two. The next reveal gives the exact identity
+\begin{equation}\label{reveal}
+ n\,\E[J_{R+\mathrm{next}}-J_R\mid R,X_R]
+  =\sum_B\sum_{i\in E\setminus B}\E_{\mu_{Bi}}h_{Bi}.
+\end{equation}
+Indeed, for any full completion, the sum of $F_i(X_i)-F$ over
+all $n$ positions is $\sum_{i\in E} d_i(X_i)$, since $F_o$ averaged
+over every remaining label equals $F$. For $F_B$ the corresponding
+sum is $\sum_{i\in E\setminus B}d_i^B(X_B,X_i)$, using the labels
+outside the block. The coefficients of $d_i$ in $J$ give exactly
+(\ref{reveal}). In particular, this treats positions outside $E$
+without assuming independent labels.
+
+Call the step good for this edge when $2\le m\le\sqrt n/2$.
+For $m\ge2$ otherwise, the left side of (\ref{reveal}) is bounded
+by $O(m^2)$ even if $n=m$. To see this use the same expansion of $J$
+and bound each sum of first differences by $2m$ if there is an outside
+position, or by $m$ if all positions are in the edge.
+The total contribution of these steps is $O(\alpha^2)$.
+For $n\le16$, use $\E_R m(m-1)\le4\alpha^2 n^2$.
+For larger $n$, put $k=\lceil\sqrt n/2\rceil$. A union bound gives
+\[
+ \Pr(m\ge k)\le(2e\alpha n/k)^k
+ \le (4e\alpha\sqrt n)^2(1/5)^{k-2}.
+\]
+Multiply by $O(n^2)$ for the size of the sum and by $1/n$ for
+the averaging. The series converges since $k\ge\sqrt n/2$.
+
+\section{Bounds on the mixed projections}
+On a good step, let $u_B$ be the uniform injective tuple on $B$ with
+$b=|B|$ entries and $u$ a uniform label. The following integrals are
+under their \emph{product}. Row means of $h_{Bi}$ are zero. Its column
+mean at $a$ equals $-(b/n)d_i(a)$, since a uniform $y$ avoids $a$
+with probability $1-b/n$ and averaging $d_i^B$ given avoidance
+gives $d_i(a)$. We need the three estimates
+\begin{align}
+ \sum_{B,i}\int h_{Bi}^2\,\dd u_B\,\dd u&\lesssim1,\label{total}\\
+ \sup_{B,y}\sum_{i\notin B,\ i\in E}\int h_{Bi}(y,a)^2\,\dd u(a)&\lesssim1,
+ \label{row}\\
+ \sup_{i,a}\sum_{B:\,i\notin B}\int h_{Bi}(y,a)^2\,\dd u_B(y)&\lesssim1.
+ \label{column}
+\end{align}
+All pair sums below use $i\in E\setminus B$.
+For (\ref{row}), the functions $g_i=F_i-F$ satisfy
+$\sum_{i\in E}\|g_i\|_2^2\le 2$ by (\ref{bessel}). Moreover
+$F_o-F=-(n-m)^{-1}\sum_{i\in E}g_i$, by counting the possible
+locations of a specified label. This proves the same constant-order
+bound for $d_i$, and conditioning on $B=y$ proves it for $d_i^B$
+with the smaller label set. Extension by zero only decreases its
+squared norm. For (\ref{column}) condition first on $X_i=a$ or
+on $X_o=a$. Under the uniform tuple avoiding $a$, apply
+(\ref{bessel}) to the disjoint blocks in both spaces. Subtracting
+the two centered conditional expectations gives $h_{Bi}$ on avoidance.
+On overlap the squared norms add at most $\sum_B b/n\le m/n$.
+
+Here is a proof of (\ref{total}) retaining a constant independent
+of the number of classes. Draw the different blocks independently,
+each internally injective. Extend $f_e$ by zero on a collision between
+blocks and call this function $L$. Let $p$ be the probability of
+no collision. A union bound gives $p\ge1-m^2/(2n)\ge7/8$.
+Write $L_A$ for conditional expectation on slots $A$ in this
+independent-block model and $L_0$ for the mean. For
+$M_{Bi}=L_{Bi}-L_B-L_i+L_0$,
+\begin{equation}\label{orth}
+ \sum_{B,i}\|M_{Bi}\|_2^2\le4.
+\end{equation}
+Indeed, for each unordered pair of distinct blocks $B,C$ the
+interaction $L_{BC}-L_B-L_C+L_0$ has mean zero given either block.
+These interactions are orthogonal for different pairs and are
+orthogonal projections of $L$. For fixed $B$, project the interaction
+onto $B$ and a single $i\in C$. The result is $M_{Bi}$. Inequality
+(\ref{bessel}) within $C$ for each fixed value of $B$ costs a
+factor two, and counting both orders gives (\ref{orth}).
+
+On disjoint labels $L_{Bi}=p F_{Bi}/(1-b/n)$ by symmetry,
+and $L_B=pF_B$, $L_i=pF_i$, $L_0=pF$. Consequently
+\[
+ k_{Bi}=F_{Bi}-F_B-F_i+F
+\]
+differs from $M_{Bi}/p$ by at most $2b/n$ there. Extend $k_{Bi}$
+by zero elsewhere. Its squared norms sum to $O(1)$ by
+(\ref{orth}) and $\sum_{B,i}(b/n)^2\le m^3/n^2$.
+For disjoint labels the outside-position identity used in
+(\ref{row}) gives
+\[
+ h_{Bi}(y,a)=k_{Bi}(y,a)+
+ \frac{\sum_{j\in E\setminus B} k_{Bj}(y,a)
+              -\sum_{j\in B}g_j(a)}{n-m}.
+\]
+The fraction is $O(m/n)$ pointwise, so its squared norms add
+$O(m^4/n^2)=O(1)$. The overlap sets have total product mass
+at most $m^2/n$. This proves (\ref{total}).
+
+\section{Cost of conditioning a label on a block}
+Let $H=\KL(\mu\|\UU)$ at the current reveal, and
+$D_A=\KL(\mu_A\|\UU_A)$ with $D_i$ for a singleton. Over the
+choice of $R,X_R$ at each $n$, we have
+\begin{equation}\label{post}
+  \E H\le h,\qquad \E H^2\lesssim (h+1)^2.
+\end{equation}
+The first claim follows by the chain rule. The posterior is a cell
+of the uniform completion. Its relative size is $e^{-H}$. Under
+the cell law $\Pr(H>h+s)\le e^{-s}$ by summing the probabilities
+of these reveals under the uniform reference. This gives the second
+claim.
+
+For a block $B$ with $b\le n/2$ and any remaining $i\notin B$,
+put $q=\mu_{Bi}$ and define the measure
+\[
+ Q(y,a)=\frac{\mu_B(y)\mu_i(a)\ind_{\{a\notin y\}}}{1-b/n},
+ \qquad K_{Bi}=K(q,Q).
+\]
+For an empty block $K_{Bi}=0$. The denominator makes this
+charge vanish for a uniform permutation. Write
+$r_a=\Pr_\mu(a\in X_B)$ and let $D_{i|B}$ denote the mean divergence
+of $X_i$ given $X_B$ from uniform on the unused labels.
+Expanding the log and the mass of $Q$ gives
+\begin{equation}\label{K}
+ K_{Bi}=D_{i|B}-D_i+\frac{b/n-\sum_a r_a\mu_i(a)}{1-b/n}.
+\end{equation}
+Summing the correction over all remaining $i\notin B$ gives
+$\sum_a(r_a-b/n)^2/(1-b/n)$, since $\sum_{i\notin B}\mu_i(a)=1-r_a$.
+This costs at most $2D_B$. Indeed extend $\mu_B$ uniformly outside
+$B$ and apply (\ref{shearer}) to singleton positions of the inverse
+permutation. Data processing to the event of membership in $B$
+and Pinsker give $\sum_a 2(r_a-b/n)^2\le2D_B$.
+
+For a fixed original block $A=B_{c,s}$, always put $B=A\setminus R$.
+Let $\Delta_A$ be the conditional expected change of $D_B$
+on revealing the next position, with the exposed position removed
+from $B$. By the entropy chain rule
+\[
+ n\Delta_A=\sum_{i\notin B}(D_{i|B}-D_i)-\sum_{i\in B} D_i.
+\]
+Here and below positions already in $R$ are omitted. If $b>n/2$,
+retain no $K$ charges for this block. The elementary bound
+$n\Delta_A\ge-\sum_i D_i$ gives in all cases
+\begin{equation}\label{charge}
+ \ind_{\{b\le n/2\}}\sum_{i\notin B} K_{Bi}
+ \le n\Delta_A+\sum_{i\in B}D_i+2D_B+
+       \ind_{\{b>n/2\}}\sum_i D_i,
+\end{equation}
+where the left side denotes zero when omitted.
+
+Sum (\ref{charge}) over the whole multiset of $A$, average over
+reveals, and sum with weights $1/n$ over $n=M,\ldots,1$.
+The changes telescope to the negative initial sum, since the
+terminal divergences vanish. At each reveal the remaining blocks
+have multiplicity at most $T$, so at most $2T$ have $b>n/2$.
+By (\ref{shearer}) the other terms together are $O(TH)$.
+Thus the total charge is $O(Th\log(2N))$.
+
+Use $\langle\cdot\rangle$ for averaging over retained
+challenges (edges) with their original probabilities and the reveal at size $n$, restricted
+to good steps. In particular it never divides by the probability
+of retention or of a good step. For each fixed $c,s$ and position
+$i$, the mass of edges using this scalar and having $i$ in another
+class is at most $2T/N^2$. This follows by taking a union bound
+over the other query slots and using the joint scalar estimate.
+Nonnegativity of the charges now gives
+\begin{equation}\label{globalK}
+ \sum_{n=1}^M\frac1n\left\langle\sum_{B,i} K_{Bi}\right\rangle
+ \lesssim \alpha^2 h\log(2N).
+\end{equation}
+
+\section{Combining the estimates}
+First fix $R,X_R$. Denote the retained average restricted to good
+edges by brackets $[\cdot]$. The position and block multiplicities,
+(\ref{shearer}) and the same joint scalar estimate give
+\begin{align}
+ \left[\sum_B D_B+\sum_{i\in E}D_i\right]&\lesssim \alpha H,\nonumber\\
+ \left[\sum_{B,i}D_B D_i\right]&\lesssim \alpha^2 H^2.\label{weights}
+\end{align}
+For the second line use $(2T/N^2)(\sum_A D_{A\setminus R})(\sum_iD_i)$.
+Divergences are computed in the same posterior for all challenges.
+
+Here are details controlling large likelihood ratios. For either
+marginal $p$ and its reference $u'$ write $p-u'=l+s$, with
+$l=\min(p,2u')-u'$ and $s=(p-2u')_+$. Then
+$\sum l^2/u'+\sum s\lesssim \KL(p\|u')$ by the scalar entropy
+inequality (compare to $x\log x-x+1$ on either side of $2$).
+Apply this with $p=\mu_B,\mu_i$ and $u'=u_B,u$. From
+(\ref{total})--(\ref{column}) we obtain
+\begin{equation}\label{norm}
+ \left[\sum_{B,i}\int h_{Bi}^2\,\dd Q\right]
+ \lesssim 1+\alpha H+\alpha^2 H^2.
+\end{equation}
+Indeed $Q\le2(2u_B+s_B)(2u+s_i)$ in product notation.
+The constant term uses (\ref{total}). For one excess use
+(\ref{row}) or (\ref{column}), summing over the other index
+first. Two excesses cost $O(\sum_{B,i} D_BD_i)$.
+
+For the signed product integral we claim
+\begin{equation}\label{prod}
+ \left[\sum_{B,i}\left|\int h_{Bi}\,\dd Q\right|\right]
+ \lesssim \alpha H+\alpha^2 H^2+
+           \left[\sum_{B,i} b/n\right].
+\end{equation}
+Removing the restriction $a\notin y$ inside the integral is allowed
+at cost $O(b/n+D_BD_i)$ after accounting for the denominator:
+under the product, overlap is bounded using
+$(2u_B+s_B)(2u+s_i)$. For the one-excess terms the other uniform
+variable hits with probability $b/n$ and each excess has mass at
+most one. The two-excess term is bounded by the product of their
+masses. With the full product, terms with a uniform marginal cost
+$O(b/n)$ by the row and column means. For the remaining product of
+deviations, the two $l$ terms cost per edge at most a constant times
+\[
+ \left(\sum_{B,i}\int h_{Bi}^2\,\dd u_B\,\dd u\right)^{1/2}
+ \left(\sum_{B,i} D_BD_i\right)^{1/2}.
+\]
+For $s_B l_i$ use (\ref{row}) and Cauchy--Schwarz at each $B,y$.
+The cost per edge is at most a constant times
+\[
+ \sum_B D_B\sqrt{\sum_{i\in E\setminus B}D_i}
+ \le \sqrt{\sum_B D_B}\sqrt{\sum_{B,i}D_BD_i}.
+\]
+The other mixed term uses (\ref{column}) in the same way with indices
+exchanged. Two excesses cost $O(\sum_{B,i}D_BD_i)$. Averaging by
+(\ref{weights}) and using $x^{3/2}\le x+x^2$ proves (\ref{prod}).
+
+Finally sum (\ref{reveal}) over the good steps with weight $1/n$.
+The $b/n$ terms in (\ref{prod}) have total cost $O(\alpha^2 M)$
+because $\sum_{B,i}b\le m(m-1)$ and
+$\E_R m(m-1)\le4\alpha^2 n^2$. By (\ref{post}) the other terms in
+(\ref{prod}) cost $O(\alpha(h+1)\log(2N))$ using $\alpha(h+1)\le1$.
+By (\ref{norm}) the weighted squared integrals total $O(\log(2N))$.
+Use (\ref{measure}) to pass from $Q$ to $q$. Cauchy--Schwarz over
+all terms and (\ref{globalK}) bound this final error by
+\[
+ O\left((\alpha\sqrt h+\alpha^2 h)\log(2N)\right).
+\]
+Adding the exceptional steps and deleted mass gives conditional
+distinguishing gap $O(T^2/N+\alpha(h+1)\log(2N))$.
+Here the term $\alpha^2 M$ is absorbed by $T^2/N$.
+Averaging over cells and coins and using $\E h\le S\log 2$ and
+$S\ge1$ proves Theorem \ref{thm}.
+\hfill$\square$
+
+\section{Scope and sources}
+The geometry of $Z=XY$ enters only in controlling the class
+marginals, the exceptional mass, and the probability of a class
+value together with a position in another class. The proof would
+give the same conclusion for other challenge distributions having
+these properties. A squared single variable need not have the
+marginal property. Challenge-dependent query coefficients in the
+first round would invalidate the common posterior used in
+(\ref{weights}). No such dependence is allowed here.
+
+[1] I. Dinur, N. Keller and A. Marmor,
+\href{https://arxiv.org/abs/2505.00894v3}{Non-Adaptive Cryptanalytic
+Time-Space Lower Bounds via a Shearer-like Inequality for Permutations},
+revision of 20 May 2026. See Theorems 1.2 and 1.8, Sections 3 and 5.2,
+and Appendix C. Theorem 1.8 builds on Barthe, Cordero-Erausquin,
+Ledoux and Maurey and on Caputo and Salez.
+
+[2] Akshima, T. Besselman, S. Guo, Z. Xie and Y. Ye,
+\href{https://eprint.iacr.org/2024/1171}{Tight Time-Space Tradeoffs
+for the Decisional Diffie-Hellman Problem}, STOC 2024. Their
+Theorem 1 allows adaptive queries and has a term of order $ST^2/N$.
+
+\medskip
+{\small Sarvesh Kapre directed the investigation. OpenAI Codex developed
+the argument. This is a proposed proof awaiting independent mathematical
+and priority review.}
+\end{document}
