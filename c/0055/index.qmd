@@ -21,9 +21,9 @@ status:
 difficulty:
   reach: new-idea
   by: ai
-  note: "The whole circular-security counterexample literature has the opposite quantifier shape -- it exhibits particular schemes, or particular pairs, whose cycle is insecure -- and none of it constrains a partner chosen after the fact to cooperate. Refuting this needs a single scheme poisoned against every possible partner, which no known technique produces: the standard constructions embed an obfuscated or LWE-based trigger that fires on a ciphertext of a specific shape, and the partner is free to avoid that shape. Proving it needs a generic construction of a cooperating partner from an arbitrary scheme, and the only handle the hypothesis offers is IND-CPA security, from which circular security is not known to follow."
-status_summary: "Open in both directions, and the source paper says why the existing separations miss it: the counterexamples fix both schemes, whereas here the second is chosen after the first. Two hypotheses left implicit in the printed statement have to be added before it is even non-vacuous."
-status_updated: 2026-08-23
+  note: "Counterexamples for a fixed pair leave the choice of another partner open. A construction for every first scheme would also need to specify how to encode keys. Decodability matters for the resulting applications."
+status_summary: "Open. A safe partner with efficiently decodable key encodings would yield a full-length circular-secure scheme when applied to a seed version of the first scheme. The existence of such a partner remains open."
+status_updated: 2026-12-13
 lean:
   mode: none
 sources:
@@ -70,9 +70,9 @@ with $(sk,pk) \gets \mathsf{Gen}(\kappa)$ and $(sk',pk') \gets \mathsf{Gen}'(\ka
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[Conditional consequence](/c/0054/pdf/proof.pdf) · [LaTeX source](/c/0054/latex/proof.tex) · Formal proof — *not yet formalized*
 
-Open in both directions, and the source offers no partial result.
+**Open.** The [companion argument](/c/0054/) uses a partner for the version of $\mathsf{E}$ whose secret is its generation tape. Given two known distinct equal-length messages and efficient decoders with inverse-polynomial joint success, the cycle can be used to encrypt the whole tape as one message in a new circular-secure scheme. This consequence requires no separate IND-CPA hypothesis on $\mathsf{E}'$. It does not construct the partner.
 
 **What the literature has, and why it is the wrong shape.** Koppula–Ramchen–Waters (TCC 2015), Koppula–Waters (CRYPTO 2016), Alamati–Peikert (CRYPTO 2016), Goyal–Koppula–Waters (PKC and EUROCRYPT 2017) and Hajiabadi–Kapron (EUROCRYPT 2017) construct IND-CPA secure schemes for which publishing a key cycle is fatal, at cycle length $1$, at length $2$, and at arbitrary length, from LWE and ring-LWE. Every one of them is an existential statement about a scheme, or about a pair of schemes both of which the construction chooses. This conjecture is $\forall\mathsf{E}\,\exists\mathsf{E}'$, and nothing in that literature bears on it: the counterexamples show only that *some* pairs are bad, not that some scheme is bad with *every* partner.
 
@@ -80,13 +80,13 @@ Open in both directions, and the source offers no partial result.
 
 **What a refutation would need.** A single scheme $\mathsf{E}$ that is poisoned against *every* valid partner: for every $\mathsf{E}'$ and every pair of encodings, publishing the cycle breaks $\mathsf{E}$. The known constructions all embed a trigger that fires when a decrypted value has a particular form, and the partner scheme is free to encode $sk$ in a way that trigger never sees, so the technique does not obviously scale to a universal quantifier over partners.
 
-**What a proof would need.** A generic construction of the partner from $\mathsf{E}$. The hypothesis supplies only IND-CPA security, which is not known to imply circular security in any form, so a proof would either have to extract more structure from an arbitrary scheme than seems available or find a partner whose own security is what carries the argument.
+**What a proof would need.** Construct a valid partner for each $\mathsf{E}$ and prove security of the first scheme in the joint view. A construction that replaces $\mathsf{E}$ by a new scheme does not address that quantifier.
 
 ## Discussion
 
 **Why it matters.** It is the smallest question standing between the source paper's reformulation of bootstrapping and a generic route to composable homomorphic encryption. The source is careful about the limits: "Note that this Conjecture does not by itself imply the existence of composable FHE schemes", because the partner might make the bootstrapping computation $sk' \mapsto \mathsf{Dec}_{\mathsf{Dec}_{sk'}(c')}(c'')$ fall outside the function set $\mathcal{F}$ the scheme can evaluate. But it also says what a proof would give: "if the starting scheme $\mathsf{Enc}$ is (non-composable) fully homomorphic (i.e., $\mathcal{F}$ is the set of all possible functions), this would be enough to achieve full composability". For an FHE scheme, in other words, this conjecture closes the gap.
 
-**Independently of bootstrapping, it is a clean question about circular security.** After fifteen years of counterexamples the field knows a great deal about which cycles are unsafe and almost nothing about whether *any* scheme can be made safe to cycle with a chosen accomplice. A proof would be, as the source puts it, "interesting information about the feasibility of achieving circular security in a generic way".
+**Encodings.** The page requires injectivity. The companion construction additionally uses efficient recovery of key material. An unconditional implication between the two formalizations would require a further argument.
 
 **What a reviewer should be suspicious of, in order.** The validity requirement on $\mathsf{E}'$, which this page adds and the source does not state — if a reader disagrees that the printed statement is vacuous without it, the disagreement is about what "encryption scheme" means in the source's Definition 1, and should be settled by reading that definition. Then the IND-CPA hypothesis on $\mathsf{E}$, added here on the same grounds. Then the claim that the known separations have the opposite shape, which is a reading of that literature made from its abstracts and from the source's own summary, not from a line-by-line audit of five papers.
 
@@ -94,7 +94,7 @@ Open in both directions, and the source offers no partial result.
 
 ## Open obligations
 
-- [ ] Confirm against the source's Definition 1 that an "encryption scheme" there need not be correct, and hence that the validity requirement added here is a repair rather than a strengthening.
+- [x] Check Definition 1. It defines the encryption algorithms and then imposes perfect correctness separately for validity.
 - [ ] Audit the five separation papers directly for anything that constrains a partner chosen after the fact. This page's claim that none of them does is read off abstracts and the source's summary.
 - [ ] Decide whether $\mathsf{E}'$ should additionally be required to be IND-CPA secure. It changes the statement and the source does not say.
 - [ ] State the three variants the source lists — longer cycles, private-key partner, bitwise encryption — as their own pages, or record a decision not to.

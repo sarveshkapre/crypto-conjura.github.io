@@ -1,0 +1,218 @@
+\documentclass{aicr-solution}
+\runninghead{FROM TWO KEYS TO ONE}
+\hypersetup{pdftitle={From a two-key cycle to one encrypted key}}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\Enc}{\mathrm{Enc}}
+\newcommand{\Dec}{\mathrm{Dec}}
+\newcommand{\Gen}{\mathrm{Gen}}
+\newcommand{\bits}{\{0,1\}}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} CONDITIONAL RESULT 0054 AND 0055}
+\cjtitle{From a two-key cycle to one encrypted key}
+
+\noindent Suppose two schemes each encrypt the other's secret key and
+the first scheme stays secure. Can we make one scheme that
+safely encrypts its own key? The issue is exact recovery. Several
+key-generation seeds may produce the same public key. A decryptor
+that always returns its own seed on a match can return the wrong one.
+
+\paragraph{Result.}
+A safe two-key cycle with efficiently decodable key encodings gives
+a perfectly correct, full-length, one-key circular-secure scheme.
+The first scheme must use its generation seed as its secret key.
+We assume correctness of the second scheme but no separate
+privacy guarantee for it. The transformation uses no
+homomorphic evaluation. Even a joint inverse-polynomial probability
+of decoding both keys suffices (page 3).
+
+This gives a conditional implication between the AICR readings of
+Micciancio's conjectures [1]. If the partner in 0055 can always be
+chosen with such encodings, apply it to a seed version of the
+scheme in 0054, ignoring evaluation. The conclusion of 0054 allows
+one full-length message as the key encoding and does not require
+the new scheme to be homomorphic. Injectivity alone does not give
+an efficient decoding algorithm. We leave the unrestricted
+statements open.
+
+\paragraph{The hypothesis.}
+Work with polynomial-time algorithms, fixed polynomial lengths and
+perfect correctness on all generated key pairs. Require two efficiently
+known distinct equal-length messages for the first scheme, so it
+can encrypt bit strings componentwise. Write
+$\Gen_A(r)=(s(r),p(r))$ using a uniform tape $r\in\bits^\ell$.
+Use $r$ itself as the secret, recovering $s(r)$ for decryption.
+This leaves ordinary public keys and ciphertexts unchanged.
+
+Let $(t,q)$ be an independent key pair of a second scheme $B$.
+Let $a$ encode seeds as vectors of $B$-messages and $b$ encode
+partner keys as vectors of $A$-messages. Use independent encryption
+coins, with a star denoting componentwise encryption. Suppose $A$
+has IND-CPA security given the view
+\[
+ V=(p,q,C,D),\qquad p=p(r),\quad
+ C=\Enc_A^*(p,b(t)),\quad D=\Enc_B^*(q,a(r)).
+\]
+Assume for now that $a,b$ have efficient left inverses $u,v$.
+Both encodings are efficient and deterministic. In particular,
+the partner is chosen for the scheme with secret $r$. A partner
+for the original secret $s(r)$ would give a different hypothesis.
+
+The idea is to publish $C$ and supply $D$ only when the plaintext
+is itself a seed for $p$. To recover that seed, decrypt $C$ to get
+the partner key and use it to decrypt $D$. The ordinary challenge
+almost never needs this route.
+
+\newpage
+\paragraph{Construction.}
+Use message space $\bits^\ell$ and secret key $r$. The public key
+is $(p,q,C)$. On input $x\in\bits^\ell$, return
+\[
+ \begin{cases}
+ (1,C,\Enc_B^*(q,a(x))) & \text{if }p(x)=p,\\[2pt]
+ (0,\Enc_A^*(p,x)) & \text{otherwise}.
+ \end{cases}
+\]
+On tag zero, decrypt the bits with $s(r)$. On tag one with
+ciphertext $(1,C',D')$, return
+\[
+       u\!\left(\Dec_B^*\!\left(v\big(\Dec_A^*(s(r),C')\big),D'\right)\right).
+\]
+Use failure on malformed inputs. Copying $C$ into the ciphertext
+lets the decryptor work with the seed alone.
+
+\paragraph{Correctness and view.}
+In the first case decryption recovers $b(t)$, then $t$, then $a(x)$,
+then $x$. This works even if $x\ne r$ and $p(x)=p(r)$.
+In the second case use correctness of $A$.
+In particular the encryption of the actual key $r$ has the form
+$(1,C,D)$. Thus the entire public view with one self-encryption
+can be produced by copying fields of $V$. The encoding is the identity.
+
+\paragraph{Security.}
+An efficient algorithm given $V$ can find an $x$ with $p(x)=p$
+only with negligible probability. Otherwise it can choose two
+distinct known messages and decrypt the challenge with $s(x)$.
+Perfect correctness applies because $(s(x),p)$ is also a generated
+pair. Guess randomly on failure. This gives signed advantage equal
+to the probability of finding a match.
+
+Apply this argument to the two proposed challenge messages of
+any adversary for the new scheme. The probability that either
+matches is negligible. Always answering the challenge with the
+tag-zero rule therefore changes its success probability negligibly.
+In this last game the challenge is just a vector of $A$-ciphertexts
+in view $V$. Switch one bit at a time. A single-challenge reduction
+chooses a uniform position, encrypts the earlier bits from the
+second message and the later bits from the first, and uses its
+challenge for that position. Averaging telescopes, losing a factor
+$\ell$. This proves the claim.
+
+The same proof works for a polynomial-length chain of public-key schemes.
+Publish the forward edges and copy them into the special ciphertext.
+The final scheme encrypts the candidate seed. Decryption follows
+the chain. The hypothesis is privacy for the first scheme given
+the \emph{whole} closed chain.
+
+\newpage
+\paragraph{Selecting keys on which decoding works.}
+Let $u_i$ and $v_j$ be efficient candidate decoders with independent
+random tapes $i,j$. They may also use the public keys. Assume that
+for a fixed polynomial $P\ge1$ and all large security parameters $\kappa$,
+\[
+   G=\{u_i(a(r))=r,\ v_j(b(t))=t\},\qquad
+   \Pr(G)\ge1/P(\kappa).
+\]
+Generate keys and decoder tapes together until $G$ holds, with
+at most $\lceil\kappa P(\kappa)\rceil$ independent attempts. Publish
+$i,j$ with the successful public key. For the special encryption
+branch require \emph{both} $p(x)=p$ and $u_i(a(x))=x$. Copy
+$p,q,i,j$ into that ciphertext as well, so both decoders have all
+their inputs. On exhaustion use a
+publicly flagged mode that copies the plaintext, with a separate
+ciphertext tag. It remains correct and has probability at most
+$e^{-\kappa}$ for large $\kappa$.
+
+On acceptance the distribution is that of one trial conditioned
+on $G$. The added test ensures correctness for every candidate,
+even one that the chosen decoder cannot invert. The true seed
+always passes. The security proof on page 2 applies once we show
+that $A$ stays secure in view $(V,i,j)$ conditioned on $G$.
+
+\paragraph{Conditioning lemma.}
+Give a binary guess score $+1$ for a correct answer and $-1$ for an
+incorrect one. Replace abstention by a fair guess. For public view
+$w=(V,i,j)$ write $g(w)$ for the expected score of a fixed adversary
+with fresh coins, fair challenge bit and fresh encryption. These
+choices are independent of $G$ given $w$. Run with a fixed polynomial time
+bound on all views. For invalid challenge pairs use a fixed legal
+pair and guess randomly. Thus
+\[
+   \Pr(G)\big(\EE[g(w)\mid G]\big)^2
+       \le \EE[1_G g(w)^2]\le\EE[g(w)^2].             \tag{1}
+\]
+The right side is achievable as a signed advantage in the original
+game. Sample the tapes independently. Simulate one run locally with
+the public encryption algorithm, choosing a fresh challenge bit, so
+its score is known. Run an independent copy with the real challenge.
+Flip its guess precisely if the local score was negative. The
+product of the scores has conditional mean $g(w)^2$. There is no
+need to test $G$ in this reduction. Since the right side is
+negligible, so is the conditional advantage.
+
+With abstention the source's advantage is squared signed bias divided
+by the probability of answering, interpreted as zero for no answers.
+It lies between squared absolute bias and absolute bias. Negligibility
+is therefore equivalent to that of the bias used here.
+
+\newpage
+\paragraph{A separate sufficient condition for 0054.}
+The same calculation makes the full-length construction of
+Hajiabadi and Kapron [2, footnote 3] exact under a short
+disambiguating label. Suppose $L$ is efficient, outputs $d=O(\log\kappa)$
+bits, and satisfies
+\[
+   p(x)=p(r),\quad L(x)=L(r) \quad\Longrightarrow\quad x=r
+\]
+for all seeds. Publish $(p,L(r))$. On a message $x$ that passes
+both tests output a fixed marker, decrypted as $r$. Otherwise
+encrypt $x$ by ordinary bitwise encryption under $p$ with a distinct
+tag. The true self-encryption is always the marker.
+
+To show that the extra label preserves privacy, append an independent
+uniform $d$-bit string $z$ to the original public key and condition
+on $z=L(r)$. This event has probability $2^{-d}$ even given the
+seed. The conditional law is exactly the desired one. Equation (1)
+and the public simulation prove security. The matching-message
+argument on page 2 now applies. No label is needed for unique seeds.
+If given any seed one can efficiently list its entire public-key
+fiber, its sorted rank suffices. Merely bounding the fiber size
+by a polynomial supplies no ranking algorithm.
+
+\paragraph{Why the distinction matters.}
+For example, adding an ignored random bit to key generation leaves
+ordinary security intact. A test of the public key alone accepts
+both settings of that bit. A marker decrypted as the recipient's
+seed fails on one of them. The cycle construction instead recovers
+the candidate through the other key. Wu [3, Appendix A.2] explicitly
+distinguishes overwhelming from full correctness for a related
+folklore construction.
+
+\paragraph{The unchanged scheme.}
+There is also a simple counterexample to requiring the \emph{original}
+scheme to be secure for its identity key encoding. Pack $\ell$ bits
+under $A$ and append $x$ in the clear if $p(x)=p$, padding the field
+with zeros otherwise. Ordinary IND-CPA follows from the matching
+argument, but an encryption of $r$ discloses $r$. If $A$ is fully
+composable on a bit gate family, lift the gates coordinatewise.
+Decryption and evaluation ignore the extra field, and evaluation
+sets it to zero. The commutation law follows on all decryptable
+tuples, even with arbitrary extra fields. This example concerns the
+specified encoding, without ruling out other encodings or schemes.
+
+\medskip
+{\scriptsize
+[1] D. Micciancio, \href{https://eprint.iacr.org/2024/1545}{Fully Composable Homomorphic Encryption}, Definitions 1--3, 6 and Section 6.\par
+[2] M. Hajiabadi and B. M. Kapron, \href{https://eprint.iacr.org/2017/146}{Toward Fine-Grained Blackbox Separations Between Semantic and Circular-Security Notions}, 2017.\par
+[3] Z. Wu, \href{https://dspace.library.uvic.ca/server/api/core/bitstreams/ab6cdc36-dbf8-411b-b60b-c1e9598e5ebd/content}{Two Views of Cryptography and the Gap In-Between}, 2025.\par
+Sarvesh Kapre directed the investigation. OpenAI Codex developed the arguments. Independent review remains open.}
+\end{document}

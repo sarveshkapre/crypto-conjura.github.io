@@ -15,34 +15,34 @@ status:
   statement_informal: ai
   statement_formal: open
   statement_match: open
-  proof_informal: open
+  proof_informal: ai
   proof_review: ai
   proof_formal: open
 difficulty:
   reach: new-idea
   by: ai
-  note: "Nothing in the literature builds a circular-secure scheme out of a homomorphic one. The known technology runs the other way: circular security is assumed and composability is derived from it, which is the source paper's own Theorem 6. The obvious weakening -- that a fully composable scheme is already circular secure -- is refuted by adapting the standard counterexamples, so a resolution has to construct a genuinely different scheme from the composable one, and no construction in the circular-security literature takes a homomorphic scheme as input. A refutation is equally out of reach: it would need an oracle world containing fully composable homomorphic encryption and no circular-secure encryption at all, and the black-box separation machinery has never been aimed at a primitive as strong as composable FHE."
-status_summary: "Open with no partial result in either direction. The converse -- circular security plus limited homomorphism gives full composability -- is the source paper's Theorem 6; this direction, which would make the two properties essentially equivalent, is conjectured there and nothing has been published towards it."
-status_updated: 2026-08-23
+  note: "A safe cycle for the seed version of the scheme would suffice if both key encodings could be decoded efficiently with noticeable joint probability. The hypothesis here supplies neither the partner nor such decoders."
+status_summary: "Open. A conditional construction gives perfect correctness for a full-length key message, even when different seeds produce the same public key. It does not preserve homomorphism."
+status_updated: 2026-12-13
 lean:
   mode: none
 sources:
   - {cite: "Micciancio, Fully Composable Homomorphic Encryption, IACR ePrint 2024/1545; IACR Communications in Cryptology 2(1), 2025", url: "https://eprint.iacr.org/2024/1545"}
 statement_sha: "45a8b7c555c94814b394e404c73fd3bc86b473dbe7a9d4d8a305c056ad656cf6"
-status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>"
+status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>"
 ---
 
 <!-- status:start -->
-<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>
+<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>
 
-*Statement: AI-written, not yet formalized. Proof: open -- no attempt yet.*
+*Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized.*
 <!-- status:end -->
 
 <!-- topics:start -->
 <div class="cj-tags cj-page-topics"><a class="cj-tag cj-tag-topic" href="/problems/by-topic/circular-security/">Circular Security</a><a class="cj-tag cj-tag-topic" href="/problems/by-topic/fully-homomorphic-encryption/">Fully Homomorphic Encryption</a></div>
 <!-- topics:end -->
 
-Bootstrapping is the only route anyone has to fully homomorphic encryption that does not go through obfuscation, and it costs a circular security assumption: an encryption of the secret key under its own public key is published, and everything rests on that being safe. The recurring question is whether the cost is intrinsic. Phrased in terms of lattice noise it is not even well posed, since "noisy" is a property of a construction rather than of an encryption scheme. The source paper's contribution is a phrasing in which it is: bootstrapping becomes a transformation into a scheme whose evaluation function commutes with decryption, and the question becomes whether that property can be had without circular security.
+Bootstrapping can publish an encryption of the secret key under its own public key. Ordinary IND-CPA security does not cover this exposure. Micciancio asks whether the ability to compose evaluations on arbitrary decryptable ciphertexts already suffices to build a scheme that can safely publish such an encryption.
 
 ::: {.panel-tabset}
 
@@ -72,33 +72,34 @@ for all $(sk, pk) \gets \mathsf{Gen}(\kappa)$, all $f : \mathcal{M}^{w} \to \mat
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[Conditional result](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · [Finite checks](check.py) · Formal proof — *not yet formalized*
 
-Open, with no partial result on either side.
+**Conditional result.** Take a perfectly correct scheme with two efficiently known distinct equal-length messages, and use its key-generation tape $r$ as the secret. Suppose this version has a safe partner as in [c/0055](/c/0055/) and efficient decoders recover both keys from their respective encodings with joint probability at least inverse polynomial. Then there exists a perfectly correct circular-secure scheme with the identity encoding of $r$ as **one full-length message**. This gives neither bitwise circular security nor homomorphic evaluation.
 
-**What is proved, and it is the other direction.** The source's Theorem 6 shows that if $\mathsf{FHE}$ is a valid $\mathcal{F}^{\circlearrowleft}_{\psi}$-homomorphic scheme — where $\mathcal{F}^{\circlearrowleft}_{\psi}$ collects the functions $f^{\circlearrowleft}_{c}$ sending $\psi(sk)$ to $f(\mathsf{Dec}^{*}(sk, c))$ and everything else to $\bot$ — then appending $pk' = \mathsf{Enc}^{*}(pk, \psi(sk))$ to the public key and setting $\mathsf{Eval}^{\circlearrowleft}((pk,pk'), f, c) = \mathsf{Eval}(pk, f^{\circlearrowleft}_{c}, pk')$ yields a valid, $\mathcal{F}$-homomorphic, **fully composable** scheme, which is IND-CPA secure whenever the original was $\psi$-circular IND-CPA secure. The proof is three lines of rewriting. So circular security, plus enough homomorphism to evaluate a decryption circuit, suffices.
+**How the reduction works.** Publish the first scheme's encryption of the partner key. If a message regenerates the first public key and its encoding decodes correctly, encrypt it with the partner and copy the first ciphertext. This lets the recipient recover the actual message even when several seeds give the same public key. The encryption of $r$ is exactly the rest of the safe cycle. Finding any matching seed would let an adversary decrypt an ordinary challenge. Page 3 proves that selecting the trials with successful decoding preserves security.
 
-**What is refuted.** The strengthening in which the composable scheme is itself the circular-secure one: "one could ask if any fully composable homomorphic encryption scheme is already circular secure, but this is most likely false as one can adapt the simple counterexamples demonstrating the existence of circular insecure encryption schemes to the fully composable setting". The source does not carry out the adaptation, so even this is a claim rather than a theorem — but the counterexample literature it points to (Koppula–Ramchen–Waters, Koppula–Waters, Alamati–Peikert, Goyal–Koppula–Waters, Hajiabadi–Kapron) is substantial and there is no reason to doubt it.
+**Prior work.** [Hajiabadi and Kapron](https://eprint.iacr.org/2017/146), footnote 3, describe a full-length construction using a seed test. A fixed marker decrypted as the recipient's seed can give the wrong answer on a different matching seed. See also [Wu](https://dspace.library.uvic.ca/server/api/core/bitstreams/ab6cdc36-dbf8-411b-b60b-c1e9598e5ebd/content), Appendix A.2, on the correctness distinction. Page 4 gives an alternative sufficient condition using a short label that separates seeds within each public key.
 
-**What is missing.** A construction. Every circular-secure scheme in the literature is built from a concrete assumption — LWE, DDH, subgroup indistinguishability — and not from another primitive handed to it as a black box. A proof here has to take an arbitrary fully composable scheme and manufacture circular security out of it, and the only structure available is that its evaluation commutes with decryption for *all* ciphertexts, including ones no honest party would produce. That quantification is the one non-standard handle the hypothesis provides, and whether it is enough to encrypt a key safely is exactly the open question.
+**The unchanged scheme.** Page 4 also spells out the source's suggested counterexample for a specified identity encoding. Lifting a fully composable bit scheme coordinatewise lets evaluation ignore an extra field that discloses matching seeds. This leaves open the choice of a different encoding or scheme.
 
-**What a refutation would need.** A world — most plausibly an oracle world — containing a fully composable homomorphic encryption scheme and no circular-secure encryption whatsoever. Since composable FHE implies FHE, which implies a great deal, such a world is a strong object, and the black-box separation machinery has not been pointed at anything like it.
+**What remains.** The conjecture supplies no partner or label. Injectivity of an encoding alone gives no efficient recovery algorithm. In the other direction, the source's Theorem 6 obtains full composability from circular security and the ability to evaluate the required decryption functions.
 
 ## Discussion
 
-**Why it matters.** It decides whether the circular security assumption that every bootstrapping-based FHE construction pays is intrinsic to homomorphic composition or an artifact of how we build these schemes. The source states the consequence of a proof itself: with Theorem 6 in hand, "proving the conjecture would show that circular security and full composability are essentially equivalent (assuming the existence of a non-composable encryption scheme with limited homomorphic properties, as those that can be built from lattices.)". A refutation would be the more surprising outcome and the more useful one for constructions: it would establish that a route to fully homomorphic encryption exists that provably need not pass through a circular security assumption.
+**Why it matters.** The answer depends on which operations the new scheme must support. The construction here can encrypt its entire secret in one message. Bootstrapping generally asks for the key in a form suitable for further evaluation.
 
 **The reformulation is the paper's real contribution here, and it is worth understanding before attacking the conjecture.** The question people actually ask is whether "noise" is necessary for FHE. The source declines to answer it as posed, on the ground that being noisy is "not an abstract property (which may or may not be satisfied by any encryption scheme,) but a peculiar characteristic of specific constructions". It sketches one way to make that question formal — schemes where $\mathsf{Enc}_{pk}(m; r \in R_{0})$ stays secure with randomness confined to $R_{0}$ and evaluation maps $R_{i}$ into $R_{i+1}$ — and then abandons it in favour of the composability framing, in which every notion involved already has a standard definition. Whether the composability framing is the *right* formalization of the noise question is a judgement, not a theorem, and a reader who thinks it is not has a legitimate objection to the whole page.
 
-**What a reviewer should be suspicious of, in order.** The formalization, first: the source's sentence admits several readings and the one committed to above is one of them. Then the non-vacuity argument — an implication whose conclusion is known to hold under LWE is only interesting relative to a notion of "world", and this page does not make that notion precise. Then the status of the refuted naive version, which is asserted by the source rather than proved.
+**Review questions.** Does the intended conclusion permit one full-length message? Can the decodability assumption be dropped, or obtained from composability itself?
 
 **Checked against the literature, 2026-08-23.** Searched for work citing ePrint 2024/1545 or otherwise settling either conjecture in its §6, and for recent circular-security separations that might bear on it. Nothing was found that addresses this statement. The nearest active line is the circular-insecurity literature, which continues to produce counterexamples of the opposite quantifier shape — Wu, *Circular Insecure Encryption: from Long Cycles to Short Cycles* (IACR Communications in Cryptology 2(2), July 2025), shows that insecurity at cycle length $n+1$ yields schemes insecure at every shorter length, and does not mention the source paper. **This is a targeted check, not an exhaustive sweep.**
 
 ## Open obligations
 
-- [ ] **Decide the formalization before anything else.** The three choices listed in the Statement tab are not the source's, and a reader who resolves them differently is working on a different problem. Deciding them, in public, is the first useful contribution this statement can receive.
+- [ ] Confirm the intended output encoding and the other choices in the Statement tab.
 - [ ] Make "the implication is the content" precise — a relativizing or black-box formulation under which the statement is not trivially true given LWE.
-- [ ] Verify the source's claim that the standard circular-insecurity counterexamples adapt to the fully composable setting. It is asserted on p. 19 and not proved anywhere.
+- [x] Give the adaptation to a coordinatewise gate family for the original scheme with a fixed identity encoding (page 4).
+- [ ] Independently check the conditioning argument and the treatment of colliding seeds.
 - [ ] Settle whether the conjectured construction should be required to preserve homomorphism. The source's parenthetical suggests not; a version that does preserve it is a stronger and possibly more useful statement.
 - [ ] Prove or refute the implication.
 - [ ] Re-run the forward literature check against work citing ePrint 2024/1545.

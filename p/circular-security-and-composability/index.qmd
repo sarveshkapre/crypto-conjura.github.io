@@ -35,14 +35,13 @@ first observed that the standard correctness definition does not compose at
 all — the ciphertexts an evaluation accepts and the ones it produces need not
 even have the same shape — and proposed $i$-hop correctness as a fix.
 
-The circular-security side developed independently and almost entirely in the
-negative direction: Koppula, Ramchen and Waters (TCC 2015), Koppula and
-Waters (CRYPTO 2016), Alamati and Peikert (CRYPTO 2016), Goyal, Koppula and
-Waters (PKC 2017 and EUROCRYPT 2017) and Hajiabadi and Kapron (EUROCRYPT
-2017) between them show that IND-CPA security implies nothing about cycles,
-at length one, at length two, and at every length. Positive results exist
-only from concrete assumptions — Boneh–Halevi–Hamburg–Ostrovsky from DDH,
-Applebaum–Cash–Peikert–Sahai from LWE and LPN — never from another primitive.
+Counterexamples by Koppula, Ramchen and Waters, Koppula and Waters,
+Alamati and Peikert, Goyal, Koppula and Waters, and Hajiabadi and Kapron
+illustrate how specific cycles can be unsafe. They do not rule out a
+transformation to another scheme. In particular,
+[Hajiabadi and Kapron](https://eprint.iacr.org/2017/146), footnote 3,
+describe a full-length seed test. Perfect correctness when seeds collide
+is a separate issue.
 
 Micciancio's *Fully Composable Homomorphic Encryption*
 ([ePrint 2024/1545](https://eprint.iacr.org/2024/1545), IACR Communications in
@@ -62,8 +61,8 @@ is asked to produce.
 
 | | Produce: a circular-secure scheme | Produce: a partner scheme making a $2$-cycle safe |
 |---|---|---|
-| **From: a fully composable homomorphic scheme** | [c/0054](/c/0054/) — open | *unstated* (strictly easier than c/0055; nobody has asked it for the composable hypothesis alone) |
-| **From: an arbitrary IND-CPA scheme** | *unstated*, and false as stated — this is exactly what the counterexample literature refutes | [c/0055](/c/0055/) — open |
+| **From: a fully composable homomorphic scheme** | [c/0054](/c/0054/) — open | Special case of c/0055 |
+| **From: an arbitrary IND-CPA scheme** | Conditional construction for full-length messages below | [c/0055](/c/0055/) — open |
 
 Two further axes vary inside c/0055 and are not separate leaves yet: the
 cycle length (the source names $>2$ as a variant), and whether the partner
@@ -73,24 +72,21 @@ $\mathsf{Enc}'_{sk'}(sk), \mathsf{Enc}_{pk}(sk')$ as a variant). Both are
 
 ## How the two relate
 
-Neither statement implies the other, and the temptation to draw an edge
-between them should be resisted. [c/0055](/c/0055/) is about publishing a
-cycle across two schemes and says nothing about composability on its own —
-the source is explicit that it "does not by itself imply the existence of
-composable FHE schemes", because the partner may make the bootstrapping
-computation fall outside what the starting scheme can evaluate.
-[c/0054](/c/0054/) runs in the opposite direction, from composability back to
-circular security. What they share is the question in the section title: one
-asks whether circular security is necessary, the other whether it is
-generically achievable.
+**A conditional link.** Use the generation seed as the first secret key.
+Suppose [c/0055](/c/0055/) holds for this version with efficient decoders
+that recover both keys from their encodings with inverse-polynomial joint
+probability. For a scheme with two known distinct equal-length messages,
+the [construction](/c/0054/pdf/proof.pdf) gives a perfectly correct scheme
+that safely encrypts its own key as one full-length message. This meets the
+existential conclusion of [c/0054](/c/0054/) without using evaluation.
+The extra decoding hypothesis is why there is no unconditional edge here.
 
-There is one conditional link worth recording. The source observes that if
-the starting scheme in c/0055 is already (non-composable) fully homomorphic,
-so that the function set is everything, then a proof of c/0055 "would be
-enough to achieve full composability" — that is, it would give composable FHE
-from plain FHE. That is a consequence of c/0055, not a relation to c/0054.
+**Bootstrapping asks more.** Micciancio's §6 observation concerns obtaining
+composable FHE. The first scheme must be able to evaluate a computation
+involving the partner's decryption. The construction above only needs to
+decrypt the cycle and does not retain homomorphism.
 
 ## Statements in this hub
 
-- [Every Fully Composable Homomorphic Encryption Scheme Yields a Circular-Secure One](/c/0054/) — open with no partial result in either direction; the converse is the source's own Theorem 6.
-- [A Safe Two-Scheme Key Cycle for Every Encryption Scheme](/c/0055/) — open in both directions; the known separations have the opposite quantifier shape.
+- [Every Fully Composable Homomorphic Encryption Scheme Yields a Circular-Secure One](/c/0054/) — conditional full-length construction, general case open.
+- [A Safe Two-Scheme Key Cycle for Every Encryption Scheme](/c/0055/) — open. A partner may depend on the first scheme.
