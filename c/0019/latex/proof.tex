@@ -1,0 +1,342 @@
+\documentclass{aicr-solution}
+\runninghead{AUXILIARY BREAKING RELATIONS}
+\hypersetup{pdftitle={When a second oracle changes the breaking relation}}
+\newcommand{\PT}{\mathrm{PPT}}
+\newcommand{\PS}{\mathrm{PSPACE}}
+\newcommand{\TQ}{\mathrm{TQBF}}
+\newcommand{\aux}{\mathcal Z}
+\newcommand{\oo}{\mathcal F}
+\newcommand{\eps}{\varepsilon}
+\begin{document}
+\cjkicker{AICR 0019 AND 0020 \textperiodcentered{} PROPOSED ARGUMENTS}
+\cjtitle{When a second oracle changes\\what counts as a break}
+
+\noindent Suppose an auxiliary primitive is secure against algorithms
+with access to its implementation $z$. Must it remain secure when
+the same algorithms also have access to an independent random function?
+For the definition by an arbitrary relation, the answer is no.
+With access to the function, the algorithm can supply its entire
+graph as a predicate. The graph of a random function almost surely
+lies outside polynomial space. The graph of a deterministic algorithm
+with only a quantified Boolean formula oracle cannot do so.
+
+\paragraph{Claims for review.}
+We use Definitions 2.1--2.3 and 3.1--3.2 of Couteau, Farshim and
+Mahmoody [1] as transcribed in the two AICR statements.
+An implementation set must include a PPT member. There is no
+efficiency or game requirement on the breaking relation.
+The security algorithm can use both components of a joint oracle.
+All relations below concern the functions supplied, never program
+text. For a deterministic component we require point-mass output
+on each input, even from a randomized machine. Inversion success
+includes the coins of the PPT inverter as in [1, Definition 2.6].
+
+\begin{enumerate}
+\item For 0020 we give a counterexample to the universal implication.
+The joint protocol is perfectly correct, sends two messages and
+does not even call the one-way function. The proof uses its oracle.
+\item For 0019 we give an auxiliary primitive witnessing helpfulness
+even for arbitrary finite output lengths. The reduction
+supplies a function one symbol at a time. Inversion time is
+polynomial in the full challenge length, as on page 2.
+\end{enumerate}
+
+Each example admits a jointly secure oracle pair (page 6).
+Neither is a construction from standard assumptions. Both use the
+fact that an abstract relation can test a global property of a
+submitted function. They leave the questions for ordinary security
+games open. The two auxiliaries are different. Page 7 gives a sufficient
+condition that restores the missing inference for two classes of games.
+
+\newpage
+\section{A counterexample for key agreement}
+
+Use a tagged auxiliary primitive. A dummy implementation returns
+zeros and is broken by everyone. This supplies a PPT implementation.
+Each other implementation $z$ provides a fixed $\TQ$ decision
+oracle $V$ for true quantified Boolean formulas, plus two tables
+$P_n$ and $D_n$. Write $n$ for the security parameter. The first
+table permutes $n$-bit strings. For an arbitrary $n$-bit label $K_n$
+on each unordered pair (allowing repeats), the second returns
+\[
+             D_n(a,v)=K_n(\{P_n(a),v\}).
+\]
+Here and below all interfaces have distinct tags and canonical
+encodings. Large tables may be supplied bit by bit.
+
+\paragraph{The reference protocol.}
+Alice and Bob independently choose uniform $n$-bit strings $a,b$.
+They exchange $u=P_n(a)$ and $v=P_n(b)$ and output $D_n(a,v)$
+and $D_n(b,u)$, respectively. The outputs always agree. For the
+dummy both output zero. A breaker of a non-dummy $z$ consists of
+a pair $(B,E)$ satisfying both conditions below.
+\begin{enumerate}
+\item $B$ is a deterministic Boolean predicate outside $\PS$.
+\item $E$ breaks the reference protocol at correctness one, by the
+key-agreement relation in 0020.
+\end{enumerate}
+
+\paragraph{Joint implication.}
+Use the reference protocol for every $(F,z)$. If some PPT observer
+with both oracles breaks it, take that observer as $E$. Consider
+$B_F(x,y)=[F(x)=y]$. One oracle call and reading at most $|y|+1$
+symbols suffice. If $B_F$ lies outside $\PS$, the pair $(B_F,E)$
+breaks $z$. Otherwise, for every proposed prefix $w$, the language
+\[
+ \{(1^n,y,w):\exists x\in\{0,1\}^n,\ w\preceq x,\ B_F(x,y)=1\}
+\]
+belongs to $\PS$ by enumeration in polynomial space.
+Reduce it to $\TQ$ and recover a preimage bit by bit.
+The inverter succeeds with probability one on the challenge
+distribution. The choice of the reduction can depend on $F$ in
+a semi-black-box proof. Time is polynomial in the input length
+$n+|y|$. No uniform decision about $B_F\in\PS$ is needed.
+
+\newpage
+\section{Why the auxiliary alone fails}
+
+Set $P_n$ to the identity and every $K_n$ to zero. Call this
+implementation $z_0$. Any deterministic Boolean predicate delivered
+by a PPT machine with this oracle lies in $\PS$, since
+$\mathrm P^{\TQ}=\PS$. If it is delivered with probability one on
+each input, run the machine with zero coins. Thus $z_0$ is secure.
+
+\paragraph{Every proposed protocol fails at this same $z_0$.}
+Fix any pair of oracle PPT parties with independent private coins
+and public communication. Pad their tapes to polynomial lengths.
+For a transcript $t$ of positive probability, the pairs of tapes
+consistent with $t$ form a rectangle. Each party checks its own
+outgoing messages against the fixed incoming history with deterministic
+oracles. Include the public coins and the stopping information in $t$.
+Consequently the two keys are conditionally independent given $t$.
+Writing $p_A,p_B$ for their conditional laws, we get
+\[
+ \Pr[K_A=K_B\mid t]=\sum_k p_A(k)p_B(k)
+                      \le \max_k p_B(k).
+\]
+The observer can find the lexicographically first maximizing key.
+Enumerate candidate keys and consistent tapes and count in polynomial
+space. Simulating the parties' $V$ queries also uses polynomial space.
+Output bits of the maximizer, with a length delimiter, are therefore
+computable by a PPT observer with $V$ via standard $\PS$ completeness.
+
+Its overall success is at least the actual agreement probability,
+hence at least the promised $\eps(n)$. Even if $\eps(n)=0$, a
+maximizer has positive probability. Thus the required upper bound
+$\eps(n)/2$ fails. No protocol at $z_0$ meets the security implication,
+even if chosen after $z_0$. This refutes 0020 under the stated relation
+model.
+
+\paragraph{Where the distinction enters [1].}
+Section 4.1.2, second case on page 13, infers insecurity of $z$ from
+insecurity of the pair and security of the random oracle. The
+resulting breaker of $z$ still has access to that random oracle.
+For $z_0$, its graph predicate lies outside $\PS$ almost surely by
+countability, and the reference key is always zero. No breaker of
+$z_0$ alone exists. The argument for ordinary Merkle-type protocols
+in Theorem 4.12 also needs care about this distinction. This example
+does not concern the validity of the protocol analysis for
+independently specified, conventional games.
+\newpage
+\section{A different witness for collision resistance}
+
+Use $n$-bit keys and $(n+1)$-to-$n$-bit hashes. Allow any fixed
+polynomially bounded key and input lengths with strict compression
+in an auxiliary-only construction. Let $z$ contain arbitrary keyed
+hash tables $H_n$ of the first format and an arbitrary table
+\[
+           U(1^n,y,r)\in\{0,1\}^n,\qquad |r|=n^2 ,
+\]
+for all strings $y$. The all-zero tables are efficient.
+Represent any deterministic finite-string function $g$ by the
+symbol oracle $(x,1^i)\mapsto g(x)_i$ for $i\ge1$, returning an
+end marker at every position beyond its length. Require a valid
+encoding on all inputs. There is no bound on $|g(x)|$.
+
+\paragraph{A fixed test.}
+On input $(1^n,y)$, the algorithm $J^{z,g}$ does the following.
+\begin{enumerate}
+\item If $|y|<2^n$, draw a uniform $n^2$-bit $r$ and return
+$U(1^n,y,r)$.
+\item Otherwise enumerate all $n$-bit strings until finding a
+preimage, returning $0^n$ if none exists. Compare each image to
+$y$ using at most $|y|+1$ symbols.
+\end{enumerate}
+This is polynomial in $n+|y|$, since enumeration occurs only
+when $2^n\le |y|$. Write
+\[
+ p_n(g,z)=\Pr_{x\leftarrow\{0,1\}^n,\,J}
+       [g(J^{z,g}(1^n,g(x)))=g(x)] .
+\]
+A breaker of $z$ is a pair consisting of such a $g$ with negligible
+$p_n(g,z)$ and a collision adversary breaking $H$.
+The second requirement prevents an automatic joint break.
+
+\paragraph{Joint fully black-box reduction.}
+Project $H$ as the hash. Given a collision adversary $A$, always
+supply the two components $J^{z,F}$ and $(F,A)$.
+If $p_n(F,z)$ is nonnegligible, the first breaks $F$.
+Otherwise the second breaks $z$. To supply symbol $i$ of $F(x)$,
+query $F$ and inspect at most $i$ symbols. A collision answer has
+fixed polynomial format and malformed answers can be rejected
+after a bounded read. The reduction is uniform and needs no test
+of negligibility.
+
+\newpage
+\section{Why no fully black-box reduction works alone}
+
+Suppose a construction $C$ and security reduction $S$ work from
+$z$ alone. Keep $H$ zero. Build $U$ and a single adversary $A$
+by finite extensions with default zeros for unassigned entries.
+Keep all frozen entries fixed. Neither oracle needs to be efficient.
+Alternate infinitely many stages of each kind, with strictly
+increasing parameters.
+
+\paragraph{Collision stages.}
+Choose $m$ larger than every frozen adversary parameter.
+For each key choose a collision of $C^z$ in the current completion.
+Such pairs exist by strict compression. Record them in $A$ and
+freeze the construction queries on both inputs for every key.
+The hash implements a function on every completion. For point-mass
+outputs take zero coins. These finitely many assignments preserve
+success one at $m$.
+
+\paragraph{Inversion stages.}
+Choose $n$ larger than all frozen first indices of $U$.
+Run the symbol component of $S^{z,A}$ with zero coins for every
+$n$-bit $x$ at every position $1$ through $2^n$. Freeze all queries
+to both oracles. Even with unary positions, the total number of
+queries is at most
+\[
+       2^n\,2^n\,\mathrm{poly}(n+2^n)=2^{O(n)}.
+\]
+Take $n$ large enough that this is below $2^{n^2-1}$.
+Over half of all $n^2$-bit seeds $r$ have no query to
+$U(1^n,y,r)$ for any $y$. Their entries in this layer are free.
+
+Read each output up to its first end marker, if present.
+For each short value $y$ so obtained pick a representative input
+$x_y$ giving that value. For every untouched seed $r$ set and freeze
+$U(1^n,y,r)=x_y$ for these values. No recorded execution changes.
+
+If the final component is invalid, $S$ already fails.
+Otherwise every short value and its representative are preserved.
+Absence of a marker certifies length at least $2^n$.
+For short images $J$ succeeds on every untouched seed, and for
+long images enumeration always succeeds. Thus $p_n(g,z)>1/2$
+infinitely often while $A$ breaks $C^z$, a contradiction.
+
+\paragraph{A second target.}
+The same argument works for one-way permutations. Replace $H$
+by a length-preserving permutation and the collision requirement
+by inversion on uniform images with nonnegligible success. Use the
+identity for the efficient implementation. At a collision stage,
+now keep the identity and record in $A$ a preimage for each
+$m$-bit image of $C^z$, freezing the queries on those preimages.
+Everything else is unchanged. Independent random permutations for
+$F$ and the auxiliary permutation give secure pairs by the
+inversion bound on page 6. Thus the mechanism does not require
+a special property of collisions.
+
+\newpage
+\section{Nonvacuity and the remaining question}
+
+\paragraph{Secure pairs exist in these oracle models.}
+Choose $F$ as an independent uniform permutation at every length.
+For hashing use independent uniform keyed function tables and $U=0$.
+For agreement choose $P$ and the unordered-pair labels independently
+and uniformly at each length, retaining the fixed $\TQ$ oracle.
+That oracle decides ordinary formulas. It cannot query the sampled
+tables. Tables at other lengths can likewise be fixed independently.
+
+With $q$ queries a PPT observer in either model inverts $F$ with
+average probability at most $(q+1)/2^n$ by deferred decisions.
+For hashing, a collision for a uniform challenge key has average
+probability at most $\binom{q+2}{2}/2^n$, counting both output
+points. This precludes the second part of an auxiliary break.
+
+For agreement, condition on distinct public messages $u,v$.
+Until the observer queries either secret preimage as a permutation
+input or the first argument of $D$, those preimages are uniform
+among untouched positions. Expose $P(x)$ internally whenever $x$
+first occurs in either role. The replies then use only exposed
+images and independent pair labels. The chance of encountering a
+secret preimage is at most $2q/(2^n-q)$ for $q<2^n$.
+Otherwise the label on $\{u,v\}$ is fresh. Add $2^{-n}$ for
+guessing and $2^{-n}$ for coincident public messages. Again the
+second part of an auxiliary break fails.
+
+These are averages over tables. Markov's inequality with threshold
+$2^{-n/3}$ makes the exceptional probabilities summable for each
+PPT machine. A countable intersection gives fixed jointly secure
+pairs. Thus there are secure joint implementations in both examples.
+
+\paragraph{Scope.}
+The issue is the latitude given to the breaking relation. Neither
+example yields practical hashing or key agreement from an ordinary
+one-way function. A useful follow-up is to specify when adjoining
+an independent random oracle preserves auxiliary security.
+Extensionality alone, as discussed in [2, Definition 2.1], does
+not remove the examples. Both depend only on input-output behavior.
+
+\newpage
+\section{A condition that restores the missing inference}
+
+Fix an implementation $z$ secure against all uniform PPT oracle
+algorithms with access to $z$ alone. Suppose the breaking relation
+comes from a security experiment at each parameter $n$. The
+challenger never reads the extra oracle. It interacts with a single
+PPT adversary which can preserve its own state for the whole
+experiment. The following standard simulation and moment arguments
+explain when $z$ stays secure after adjoining a fixed independent
+random function $R$, with probability one over $R$.
+
+\paragraph{Search games.}
+For an algorithm $A^{z,R}$ let $p_R(n)$ be its winning probability,
+averaged over the coins of the game and $A$ for fixed $z,R$.
+Suppose security requires negligible success. A $z$-only algorithm
+uses a private lazy table to simulate the extra random function,
+sampling independent uniform responses of the prescribed, polynomially
+bounded lengths. This takes polynomial time and has success
+$\mathbb E_R p_R(n)$, hence that expectation is negligible.
+
+\paragraph{Bit-guessing games.}
+Suppose security requires negligible absolute bias, the challenger
+and its hidden bit can be sampled efficiently with $z$, and the
+adversary can complement its final bit. The mean bias could cancel.
+Run a private labelled experiment with a fresh copy of $A$, sharing
+only the lazy table with the live execution. Forward the live guess
+if the private guess was correct and complement it otherwise.
+Conditional on the full random function, the two games are independent.
+The resulting success probability is
+\[
+ \mathbb E_R[p_R(n)^2+(1-p_R(n))^2]
+ =\tfrac12+2\mathbb E_R[(p_R(n)-\tfrac12)^2].
+\]
+The second moment is negligible by security against $z$-only PPT.
+
+\paragraph{Fixing one oracle.}
+For each positive integer $d$, Markov's inequality makes the
+probability of success (respectively absolute bias) exceeding
+$n^{-d}$ summable over $n$, using the first (respectively second)
+moment. Borel--Cantelli and countability of the machines and
+exponents imply the assertion. No independence across lengths is
+needed for this step.
+
+This proves stability for the stated classes. A simulation of a
+single experiment does not supply the global graph predicate or
+the asymptotic inversion guarantee in the examples. Stability
+addresses only the oracle-removal inference. Efficient treatment
+of arbitrarily many rounds remains a separate problem.
+
+\medskip
+{\footnotesize
+\noindent [1] G. Couteau, P. Farshim and M. Mahmoody.
+\href{https://eprint.iacr.org/2021/016}{Black-Box Uselessness: Composing Separations in Cryptography}. Full version, 2021/016.\par
+\noindent [2] W. Quach and F. Rohrbach.
+\href{https://eprint.iacr.org/2026/2845}{On Composing Oracle Separations}. 2026/2845, Sections 1.2.1 and 2.\par}
+\smallskip
+{\scriptsize Sarvesh Kapre directed the inquiry. OpenAI Codex developed
+these proposed examples and proofs. Independent review and priority
+checks remain open.}
+\end{document}

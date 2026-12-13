@@ -9,7 +9,7 @@ A black-box separation says that primitive $X$ does not yield primitive $Y$. It 
 
 Uselessness is strictly stronger than separation and is the property a composed statement needs. Helpfulness is its negation, and exhibiting a helpful primitive means exhibiting a genuine inhabitant of the gap between "does not imply" and "does not help" — which is where an unexpected future construction would have to live.
 
-The interesting fact is that the two known answers point in opposite directions. For key agreement the paper conjectures that one-way functions are *useless*, and proves it for three restricted protocol classes. For collision resistance the same authors conjecture the *opposite*, that one-way functions are helpful, because the separation there is Simon's oracle argument and it is not clear how to relativize it. Both conjectures are open, and the second reduces to a hardness question about Simon's oracle that is open in its own right.
+The paper conjectures uselessness for key agreement and helpfulness for collision resistance. A [joint note for review](/c/0019/pdf/proof.pdf) examines both questions under the definition by an unrestricted breaking relation. The examples use properties of whole functions. Conventional game-based auxiliary primitives remain a separate question.
 
 ## Provenance and history
 
@@ -23,16 +23,16 @@ Two of the harvested drafts — `simon-oracle-amplification` and `simon-oracle-s
 
 Two axes: the target primitive, and which way the paper conjectures the answer falls.
 
-| target | conjectured | tracked | settled fragments |
+| target | conjectured | tracked | results in the source |
 |---|---|---|---|
 | **key agreement** | useless | [c/0020](/c/0020/) | three restricted protocol classes (Theorems 4.1, 4.9, 4.12) |
 | **collision-resistant hashing** | helpful | [c/0019](/c/0019/) | two relaxations, both conditional on [c/0021](/c/0021/) |
 | **the hardness question underneath** | — | [c/0021](/c/0021/) | known only without the collision finder, and only when the one-way function is a random oracle |
 
-The paper settles neither headline cell. What it settles are fragments: restricted protocol classes on the uselessness side, and conditional relaxations on the helpfulness side. The third row is not a uselessness question at all — it is the product-hardness statement the helpfulness route runs through, and both of the relaxations the paper proves take it as a hypothesis.
+The note uses the semi-black-box quantifiers for key agreement and the fully black-box quantifiers for hashing. The two arguments use different auxiliary primitives. Neither assumes the product-hardness conjecture.
 
 ## Statements in this hub
 
-- [One-way functions are black-box helpful for collision resistance](/c/0019/) — open; the paper's Conjecture 6.1
-- [One-way functions are black-box useless for key agreement](/c/0020/) — open; the paper's central open problem
+- [One-way functions are black-box helpful for collision resistance](/c/0019/) — proposed witness for unrestricted auxiliary relations
+- [One-way functions are black-box useless for key agreement](/c/0020/) — proposed counterexample for unrestricted auxiliary relations
 - [Product hardness of a one-way function and Simon's oracle](/c/0021/) — open; the paper's Conjecture 6.7, and what [c/0019](/c/0019/)'s two proved relaxations rest on

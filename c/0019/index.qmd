@@ -14,36 +14,38 @@ status:
   statement_informal: ai
   statement_formal: open
   statement_match: open
-  proof_informal: open
+  proof_informal: ai
   proof_review: ai
   proof_formal: open
 difficulty:
   reach: new-idea
-  note: "Both routes the paper offers stall on something unproved. The first needs every pair (one-way function, Simon's oracle) to be product one-way, which is c/0021 and is open even without the collision finder for an arbitrary one-way function. The second needs a communication-complexity conjecture about backdoored random oracles, and delivers a helpful idealized primitive rather than helpful one-way functions. Refuting the conjecture is no easier: it means proving a uselessness theorem, and the paper says outright that it is not clear how to relativize Simon's separation."
+  note: "The draft uses a breaking relation that tests an entire submitted function. The finite extension argument and the intended scope of that relation require review."
   by: ai
-status_summary: "Open in both directions. Two relaxations — distributional and class-reduction helpfulness — are proved conditional on the Simon-oracle amplification conjecture; neither yields the universal auxiliary primitive the full statement needs."
-status_updated: 2026-08-19
+status_summary: >-
+  Proposed witness using a global test on a submitted function. The argument allows arbitrary finite output lengths. Open for conventional security games.
+status_updated: 2026-12-13
 relations: []
 lean:
   mode: none
 sources:
+  - {cite: "Quach and Rohrbach, On Composing Oracle Separations, Cryptology ePrint Archive, Paper 2026/2845", url: "https://eprint.iacr.org/2026/2845"}
   - {cite: "Couteau, Farshim, Mahmoody, Black-Box Uselessness: Composing Separations in Cryptography, Cryptology ePrint Archive, Report 2021/016", url: "https://eprint.iacr.org/2021/016"}
 revision: 1
 statement_sha: "21b9f3544aa37a3711ce616ef9f81e9188caa6d2436046f9773f2d91f07b79e5"
-status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>"
+status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>"
 ---
 
 <!-- status:start -->
-<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>
+<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>
 
-*Statement: AI-written, not yet formalized. Proof: open -- no attempt yet.*
+*Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized.*
 <!-- status:end -->
 
 <!-- topics:start -->
 <div class="cj-tags cj-page-topics"><a class="cj-tag cj-tag-topic" href="/problems/by-topic/black-box-separations/">Black Box Separations</a><a class="cj-tag cj-tag-topic" href="/problems/by-topic/collision-resistant-hashing/">Collision Resistant Hashing</a><a class="cj-tag cj-tag-topic" href="/problems/by-topic/one-way-functions/">One Way Functions</a></div>
 <!-- topics:end -->
 
-Simon proved that collision-resistant hashing cannot be built from one-way functions in a black-box way. This asks the composed question: is a one-way function not merely insufficient, but *useless* — never turning an inadequate auxiliary primitive into an adequate one? The paper conjectures no. It conjectures that some auxiliary primitive $\mathcal{Z}$ exists from which collision resistance cannot be built, but from which it can once any one-way function is added. That would be the first natural inhabitant of the gap between separation and uselessness, and would explain how one-way functions might yet appear in a future construction of collision resistance from apparently weaker ingredients.
+Can a one-way function give a black-box construction of collision-resistant hashing when an auxiliary primitive alone cannot? The joint note with [c/0020](/c/0020/) investigates what the definition allows the auxiliary breaking relation to test.
 
 ::: {.panel-tabset}
 
@@ -70,33 +72,23 @@ Two things in the transcription are the drafter's rather than the paper's, and a
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[View PDF](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · Formal proof — *not yet formalized*
 
-Open, and open in both directions.
+**Proposed argument, pages 4–6.** The auxiliary oracle provides a hash and a table for one randomized inverter. To break the auxiliary, supply both a collision adversary for the hash and a deterministic function that this inverter inverts only with negligible probability. In the joint reduction either the inverter succeeds against the supplied function or that function completes the auxiliary break. For the auxiliary alone, a finite extension argument preserves collisions while making the submitted function invertible infinitely often.
 
-**Why the obvious route to a refutation is blocked.** Refuting the conjecture means proving that one-way functions are black-box *useless* for collision resistance. Simon's separation is an oracle separation — a random permutation $\pi$ together with an oracle $\mathsf{Coll}^{\pi}$ returning collisions for any circuit built from it — and the paper's uselessness results all lift *compiling-out* separations, which this is not. In the authors' words, "it is not clear how one would extend Simon's strategy"; they conjecture the failure is inherent.
-
-**The first route to a proof.** Take $\mathcal{Z}$ to be Simon's pair $(\pi, \mathsf{Coll}^{\pi})$ itself. Holmgren and Lombardi proved that exponentially secure one-way *product* functions black-box imply collision-resistant hashing, so it would suffice to show that for every one-way function $\mathsf{F}$ the pair $(\mathsf{F}, (\pi, \mathsf{Coll}^{\pi}))$ is product one-way. That is exactly [c/0021](/c/0021/), which the authors could not prove.
-
-**The second route.** In the backdoored random oracle model of Bauer, Farshim and Mazaheri the leakage oracle is strong enough to implement Simon's collision finder, and two independent instances combine into a collision-resistant hash function under a communication-complexity conjecture. This gives a helpful *idealized* primitive, not helpful one-way functions, so it does not settle the statement above.
-
-**What is actually proved.** Two relaxations, both conditional on [c/0021](/c/0021/). Theorem 6.8 gives the distributional version, where reductions need only work for a measure-one set of implementations; Theorem 6.12 gives the class-reduction version in the sense of Shaltiel, where they need only work for efficient implementations, via a Borel–Cantelli argument over the countable class of efficient one-way functions.
+The reduction supplies one symbol at a time. Short values leave most inverter seeds untouched. For very long values exhaustive search takes polynomial time in the challenge length. Page 5 also treats one-way permutations as a second target. Page 6 checks that jointly secure oracle pairs exist.
 
 ## Discussion
 
-The gap between separation and uselessness is known to be non-empty, but so far only for contrived reasons: the joint primitive consisting of a collision-resistant hash function and a trapdoor permutation is not implied by either component alone, yet each component is trivially helpful for it. A proof here would give what the paper calls "a natural (and important) example of a primitive which does not black-box imply another primitive, yet is black-box helpful for it".
+This is an example with a global relation on functions. It gives no practical construction from standard assumptions. [Couteau, Farshim and Mahmoody](https://eprint.iacr.org/2021/016) study another route. Under Conjecture 6.7, tracked as [c/0021](/c/0021/), Theorems 6.8 and 6.12 give distributional and class variants. The measure-one set can depend on the one-way function. Restricting to a countable class allows intersection of these sets. The present argument is independent of that conjecture.
 
-The reason the distributional relaxation does not upgrade to the full statement is worth stating precisely, because it is the whole difficulty: the measure-one set of auxiliary implementations depends on the one-way function, so no single universal $\mathcal{Z}$ can be extracted. Restricting to *efficient* one-way functions is what recovers one, and that restriction is the content of the class-reduction relaxation rather than a technicality of its proof.
-
-A solver should be clear which direction they are attacking. The conjecture and its negation are both strong unproved statements, and neither follows from the absence of progress on the other.
-
-**Checked against the literature, 2026-08-19.** Checked Semantic Scholar's citation graph for the source paper (Couteau–Farshim–Mahmoody, ePrint 2021/016) directly and searched for post-2018 work generalizing Holmgren–Lombardi's one-way-product-functions route to an arbitrary one-way function; only two papers cite the source (one on differential privacy, unrelated, and Lin–Mook–Wichs, EUROCRYPT 2025, which reuses the "black-box uselessness" terminology for doubly-efficient PIR rather than this conjecture), and nothing extends the collision-resistance route. The conjecture remains open.
+The companion [key-agreement example](/c/0020/) uses a different auxiliary and the semi-black-box quantifiers. The last page gives a sufficient condition for ordinary search and bit-guessing games to retain security after an independent random oracle is added.
 
 ## Open obligations
 
-- [ ] Prove or refute the conjecture: exhibit an auxiliary primitive $\mathcal{Z}$ as above, or prove one-way functions are fully black-box useless for collision resistance.
-- [ ] Settle [c/0021](/c/0021/), which would upgrade both relaxations and is the paper's own preferred route.
-- [ ] Decide whether the reconstruction of $\mathcal{CRH}$ used here — keyed, generic compression — is neutral for the statement, as the drafter believes but did not verify.
-- [ ] Formalize the statement in Lean. Primitives, joint primitives and fully black-box reductions all need writing first.
+- [ ] Check the breaking relation and the running time convention on page 4.
+- [ ] Review the query count and preservation of all earlier assignments on page 5.
+- [ ] Determine what happens when the auxiliary relation must arise from a conventional game.
+- [ ] Formalize the reductions and infinite construction.
 
 :::

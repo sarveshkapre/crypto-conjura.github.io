@@ -14,36 +14,39 @@ status:
   statement_informal: ai
   statement_formal: open
   statement_match: open
-  proof_informal: open
+  proof_informal: ai
+  proof_direction: refutes
   proof_review: ai
   proof_formal: open
 difficulty:
   reach: new-idea
-  note: "The paper names the obstruction rather than leaving it implicit: the known attacks repeatedly sample protocol views consistent with the transcript, and making those samplers efficient in the presence of the auxiliary primitive means invoking an inverter recursively, whose query complexity to the auxiliary oracle blows up fast enough that only constantly many sampling rounds can be afforded. The adaptivity-reduction technique that would ordinarily replace it needs the low-adaptivity attacker to simulate the original attacker in its head, which is not efficient outside constant-round protocols. The authors judge the general case 'may well be within reach', so this is a new idea rather than a barrier."
+  note: "The proposed counterexample uses an arbitrary relation on adversaries. Its applicability depends on the intended class of auxiliary primitives."
   by: ai
-status_summary: "Open in the general case, which the paper names as the central open problem left by its work. Settled for three restricted protocol classes: constant-query perfect, constant-round constant-query imperfect, and Merkle-type."
-status_updated: 2026-08-19
+status_summary: >-
+  Proposed counterexample for unrestricted auxiliary relations. The general key-agreement question with standard security games remains open.
+status_updated: 2026-12-13
 relations: []
 lean:
   mode: none
 sources:
+  - {cite: "Quach and Rohrbach, On Composing Oracle Separations, Cryptology ePrint Archive, Paper 2026/2845", url: "https://eprint.iacr.org/2026/2845"}
   - {cite: "Couteau, Farshim, Mahmoody, Black-Box Uselessness: Composing Separations in Cryptography, Cryptology ePrint Archive, Report 2021/016", url: "https://eprint.iacr.org/2021/016"}
 revision: 1
 statement_sha: "fd069a04d2fb4d54dc8e803080cb5e44e194dfe942794deda26accc13efc835d"
-status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>"
+status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Refutation: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge cj-refuted' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>"
 ---
 
 <!-- status:start -->
-<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>
+<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Refutation: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge cj-refuted' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>
 
-*Statement: AI-written, not yet formalized. Proof: open -- no attempt yet.*
+*Statement: AI-written, not yet formalized. Refutation: AI draft, not yet independently reviewed, not yet formalized.*
 <!-- status:end -->
 
 <!-- topics:start -->
 <div class="cj-tags cj-page-topics"><a class="cj-tag cj-tag-topic" href="/problems/by-topic/black-box-separations/">Black Box Separations</a><a class="cj-tag cj-tag-topic" href="/problems/by-topic/key-agreement/">Key Agreement</a><a class="cj-tag cj-tag-topic" href="/problems/by-topic/one-way-functions/">One Way Functions</a></div>
 <!-- topics:end -->
 
-Impagliazzo and Rudich showed that one-way functions do not black-box imply key agreement. The composed question is harder and more useful: could a one-way function still *help*, turning some auxiliary primitive that is insufficient for key agreement into one that suffices? The conjecture is that it cannot — that one-way functions are black-box useless for key agreement, for arbitrary two-party protocols with no bound on rounds or query counts. The paper proves it for three restricted classes and names the general case as the central open problem it leaves behind.
+The conjecture quantifies over every auxiliary primitive. The proof tab examines a case where access to a second oracle changes the functions an adversary can supply, even though the parties never query that oracle.
 
 ::: {.panel-tabset}
 
@@ -72,36 +75,25 @@ No restriction is placed on the protocols: the correctness function $\varepsilon
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[View PDF](/c/0019/pdf/proof.pdf) · [LaTeX source](/c/0019/latex/proof.tex) · Formal proof — *not yet formalized*
 
-Open in the general case. Three fragments are settled, and the obstruction to extending them is named rather than guessed at.
+**Proposed counterexample, pages 2–3.** One auxiliary interface decides true quantified Boolean formulas. The breaking relation requires both a successful observer of a fixed two-message protocol and a Boolean predicate outside polynomial space.
 
-**What is settled.**
-
-- **Theorem 4.1** — perfectly correct key agreement in which one party makes a constant number of one-way-function queries.
-- **Theorem 4.9** — constant-round imperfect key agreement in which both parties make a constant number of one-way-function queries.
-- **Theorem 4.12** — Merkle-type protocols, in which all one-way-function queries precede all messages, with *no* query bound.
-
-**Why the general case resists.** The attacks proceed by repeatedly sampling protocol views consistent with the transcript. Making those samplers efficient in the presence of the auxiliary primitive requires invoking an inverter recursively, and the query complexity to the auxiliary oracle blows up — the paper's own example is $O(n^2)$ becoming $O(n^4)$ — so "the recursive argument above can be applied for only a constant number of steps". That is exactly where the constant-round and constant-query hypotheses come from.
-
-**And why the standard repair does not apply.** The adaptivity-reduction technique of Mahmoody, Moran and Vadhan would ordinarily replace a high-adaptivity attacker by a low-adaptivity one, but it "requires the attacker with lower adaptivity to simulate in 'its head' the original attacker which cannot be done efficiently if the protocol was not constant-round".
+With both oracles, either the graph of the supplied function provides that predicate or polynomial-space search recovers a preimage. The semi-black-box quantifiers allow the latter algorithm to depend on the function. With the auxiliary alone, one implementation admits no such predicate, yet an observer can find the most likely key given the transcript for every proposed protocol. Page 6 checks that other implementations admit jointly secure pairs.
 
 ## Discussion
 
-This is the paper's central open problem: "the central open problem left by our work is that of black-box uselessness of OWFs for arbitrary key agreement protocols", with the assessment that "given our BBU results for special classes of KA protocols, this conjecture may well be within reach", while "a straightforward generalization seems to require a refined sampler technique with low adaptivity".
+Section 4.1.2 of [Couteau, Farshim and Mahmoody](https://eprint.iacr.org/2021/016) passes from a joint break with access to a random oracle to a break of the auxiliary alone. The extra oracle can supply a predicate outside polynomial space. The note asks which assumptions justify removing it. Page 7 gives sufficient conditions for search and bit-guessing games.
 
-Note what a candidate proof has to clear. Theorem 4.12 has already removed the query restriction in the Merkle-type case, so a general argument must *subsume* that case rather than reprove it — a technique that only works under a query bound would be a step sideways.
+Theorems 4.1 and 4.9 concern infinitely-often variants. Section 4.2 discusses imperfect correctness while the text of Theorem 4.9 says perfect. Theorem 4.12 uses ordinary primitives and also discusses a two-message extension with adaptive queries by Bob. The distinction about auxiliary relations is separate from the cost of simulating many rounds. The latter remains a problem for conventional games.
 
-The contrast with the sibling statement in this hub is the interesting part. Here the paper conjectures uselessness and proves fragments of it; for [collision resistance](/c/0019/) the same authors conjecture the opposite, because the relevant separation is Simon's oracle argument rather than a compiling-out separation. Uselessness is not a general upgrade of separation — which separation you start from decides whether the upgrade is available at all.
-
-**Checked against the literature, 2026-08-19.** Same citation-graph check as [c/0019](/c/0019/) (only two papers cite the source, neither relevant); the one topically adjacent hit, Brzuska–Couteau–Egger–Quach's "On Bounded Storage Key Agreement and One-Way Functions" (TCC 2024), is a positive construction in the bounded-storage model rather than a black-box-uselessness result in the standard model, and does not appear to bear on this conjecture despite the topical and authorial overlap. Still open.
+The [hashing example](/c/0019/) uses different quantifiers and a different auxiliary.
 
 ## Open obligations
 
-- [ ] Prove or refute the conjecture for arbitrary protocols, with no bound on rounds or queries.
-- [ ] Find a sampler with low adaptivity, or show that no such refinement of the current technique can work.
-- [ ] Settle the infinitely-often reading separately if it is wanted: Remark 4.2 gives one implication only, so the weaker form does not follow from failure of the stronger.
-- [ ] Confirm that the primitive-level breaking relations used in the transcription match the paper's intent — the paper defines the underlying notions but never spells the primitives out as pairs.
-- [ ] Formalize the statement in Lean.
+- [ ] Check whether the intended breaking relation admits a predicate defined by membership outside polynomial space.
+- [ ] Review the graph test, the transcript argument and the independent-oracle condition.
+- [ ] Determine whether the conjecture holds for conventional games and arbitrary polynomial rounds.
+- [ ] Formalize the reductions.
 
 :::
