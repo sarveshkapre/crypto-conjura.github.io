@@ -76,25 +76,18 @@ construction's concrete security rests on.
 
 | | With a random oracle | Standard model |
 |---|---|---|
-| **Superpolynomially many queries** | the source's own result, secure up to $n^{O(\log n / \log \log n)}$ queries (not a leaf here) | [c/0058](/c/0058/) — open, with the obstruction the source names |
-| **Subexponentially many queries** | [c/0057](/c/0057/) — open, and what the earlier candidates from newer assumptions plausibly achieve | *unstated*: the conjunction of both open cells, and nobody has asked for it |
+| **Superpolynomially many queries** | the source's own result, secure up to $n^{O(\log n / \log \log n)}$ queries (not a leaf here) | [c/0058](/c/0058/) — proposed for one common scalar |
+| **Subexponentially many queries** | [c/0057](/c/0057/) — proposed for one common scalar | the same small-field proposal under quantitative hardness |
 | **Polynomially many queries** | a pseudorandom correlation generator, known from sparse LPN since 2018 (not a leaf here) | likewise known (not a leaf here) |
 
-The bottom row is why the superpolynomial clause matters in c/0058: drop it
-and the question is already answered.
+The [shared note](/c/0057/pdf/proof.pdf) uses [Roy’s construction](https://eprint.iacr.org/2022/192) as formulated by [Ishai, Krawczyk and Rabin](https://eprint.iacr.org/2026/1355), Corollary B.1. Both statements allow a small field. A single regular sparse LPN distribution supplies the four secret functions. The argument keeps one multiplier across labels, consistent with the source construction. The reading with a fresh multiplier at every label remains open.
 
-## Why the two open cells are different problems
+## The two obstacles in the source construction
 
-They look like two ways of asking for a better construction, and they are
-not. The query ceiling in [c/0057](/c/0057/) is a *counting* constraint: the
-number of queries the construction absorbs is the row count of its outermost
-matrix, which grows with the recursion depth $L$, while evaluating one output
-entry costs $k^{L}$ operations and so caps $L$ at $O(\log n / \log k)$. The
-source names no obstruction beyond its own shortfall, and both directions are
-unattempted.
+The query ceiling in [c/0057](/c/0057/) comes from the row count of the outermost matrix. Evaluation costs $k^L$ operations and limits the recursion depth to $O(\log n / \log k)$.
 
 The oracle in [c/0058](/c/0058/) is a *structural* constraint, and the source
-says why. In every earlier PCF the oracle did one job — hash the input, to
+says why. In several earlier PCFs the oracle did one job — hash the input, to
 turn security-on-random-inputs into security-on-chosen-inputs — so settling
 for the weak notion removed it and left a standard-model construction. Here
 the oracle instead *samples the sparse code*, consistently across inputs, via
@@ -125,6 +118,6 @@ that picks its sparsity and noise weight.
 
 ## Statements in this hub
 
-- [A Pseudorandom Correlation Function from Sparse LPN Secure Against Subexponentially Many Queries](/c/0057/) — open in both directions, no obstruction named by anyone.
-- [A Weak Pseudorandom Correlation Function from Sparse LPN in the Standard Model](/c/0058/) — open, with an obstruction the source names and an independent construction that hit the same wall.
+- [A Pseudorandom Correlation Function from Sparse LPN Secure Against Subexponentially Many Queries](/c/0057/) — proposed small-field reduction with explicit query loss.
+- [A Weak Pseudorandom Correlation Function from Sparse LPN in the Standard Model](/c/0058/) — proposed small-field reduction for polynomial-size observers.
 - [The Binary Dual-Distance Bound Never Exceeds the Bound Over a Larger Field](/c/0059/) — open, asserted rather than asked, and refutable by one computation if it is false.

@@ -15,15 +15,15 @@ status:
   statement_informal: ai
   statement_formal: open
   statement_match: open
-  proof_informal: open
+  proof_informal: ai
   proof_review: ai
   proof_formal: open
 difficulty:
   reach: new-idea
   by: ai
-  note: "The source names the obstruction and it is not the usual one: its random oracle samples the sparse code itself, adaptively and consistently across inputs via a k-ary hash tree, and the reduction programs that oracle to plant a challenge. A standard-model substitute must be publicly reproducible by both parties and still leave the reduction a handle on the code's distribution; the one candidate the source considers, a keyed PRF, buys a non-standard 'sparse-LPN with pseudorandom matrix' assumption instead. No primitive is known that does both."
-status_summary: "Open, posed by the source as its second open question with an obstruction it names explicitly; the affirmative direction is this page's reading. An independent follow-up construction reports the same random oracle as inherent to the same recursion."
-status_updated: 2026-08-23
+  note: "The source recursion uses the oracle to sample its matrix. The common-scalar specialization uses a polynomial-size public matrix sampled by key generation. A fresh scalar on every label changes the problem."
+status_summary: "A proposed standard-model specialization of Roy’s construction uses ordinary sparse LPN for a small field and a common scalar. The guarantee is for polynomial-size observers. Fresh scalars remain open."
+status_updated: 2026-12-13
 relations:
   - {kind: variant-of, target: "0057", note: "Same construction question, different axis: this page removes the random oracle and keeps the query regime, c/0057 asks for more queries and keeps the oracle."}
 lean:
@@ -32,14 +32,17 @@ sources:
   - {cite: "Braun, Couteau, Melissaris, Riahinia, Sadeghi, Fast Pseudorandom Correlation Functions from Sparse LPN, IACR ePrint 2025/1644; ASIACRYPT 2025", url: "https://eprint.iacr.org/2025/1644"}
   - {cite: "Brzuska, Couteau, Egger, Karanko, Meyer, Instantiating the Hash-Then-Evaluate Paradigm: Strengthening PRFs, PCFs, and OPRFs, SCN 2024, Part II", url: "https://eprint.iacr.org/2023/1145"}
   - {cite: "Hasler, Reisert, Pseudorandom Correlation Functions for Multiparty Beaver Triples from Sparse LPN, IACR ePrint 2025/2002", url: "https://eprint.iacr.org/2025/2002"}
+  - {cite: "Roy, SoftSpokenOT, CRYPTO 2022", url: "https://eprint.iacr.org/2022/192"}
+  - {cite: "Ishai, Krawczyk, Rabin, Compressing Correlations via Secret Replication, ITC 2026", url: "https://eprint.iacr.org/2026/1355"}
+  - {cite: "Goldreich, Goldwasser, Micali, How to Construct Random Functions, JACM 1986", url: "https://doi.org/10.1145/6490.6503"}
 statement_sha: "9d45f87ba6ab9c8fd9685f24df65d08cb8024dca7a9ef6d31760e4036a304ea1"
-status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>"
+status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>"
 ---
 
 <!-- status:start -->
-<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>
+<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>
 
-*Statement: AI-written, not yet formalized. Proof: open -- no attempt yet.*
+*Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized.*
 <!-- status:end -->
 
 <!-- topics:start -->
@@ -70,37 +73,25 @@ Most random oracles in this literature are doing one small job, and everyone kno
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[View PDF](/c/0057/pdf/proof.pdf) · [LaTeX source](/c/0057/latex/proof.tex) · Formal proof — *not yet formalized*
 
-Open, with a named obstruction and no attempt at either direction.
+**Proposed answer for a common scalar.** [Roy](https://eprint.iacr.org/2022/192) gives the small-domain construction. [Ishai, Krawczyk and Rabin](https://eprint.iacr.org/2026/1355) give the explicit binary subfield version in Corollary B.1. This page permits a field of four elements. A length-doubling generator from the stated regular sparse LPN distribution supplies the secret functions via [Goldreich, Goldwasser and Micali](https://doi.org/10.1145/6490.6503).
 
-**What the oracle is actually doing.** The construction needs a code matrix per level, and a matrix per PCF input at the outermost level; at superpolynomial stretch these cannot be written down. So the $i$-th row of $A^{(\ell)}$ is *defined* as $H_{A}^{(\ell)}(i)$, and the outermost row for input $x$ as $H_{A}^{(L)}(x)$. Given $x$, the corresponding row of each partial product $A^{(L)} A^{(L-1)} \cdots A^{(L-r)}$ is then assembled by a $k$-ary tree of oracle calls, and the two parties assemble the same one because the oracle is public. The property being bought is consistency: every input's sampled vector has to be a row of *one and the same* product of sparse matrices, chosen on the fly and never materialized.
+**Which samples are fresh?** Use one uniform $\Delta$ per key pair, fresh $(u,v)$ at each new label and consistent repeats in every game. [Boyle et al.](https://eprint.iacr.org/2020/1417) describe this setup before Remark 4.2. Braun et al. use a single multiplier in Section 3. If $\Delta$ is redrawn per label, comparing two scalars distinguishes this proposal. If a reverse oracle resamples $u$ even on a repeated label, querying twice distinguishes any deterministic evaluation.
 
-**Why the standard-model toolkit does not obviously supply it.** A substitute has to be publicly reproducible — both parties, and any later evaluation, must derive the same code — and must still leave the reduction a handle on the code's distribution, because the reduction plants a sparse-LPN challenge matrix inside the tree by programming the oracle. The source's account of the second half: "The reduction from sparse-LPN requires programming the RO, and it is unclear how the reduction would work otherwise". The obvious candidate fails on exactly that: a keyed PRF with the key known to all parties is reproducible, but then the code is pseudorandom rather than random, and security becomes a new assumption — "a new `sparse-LPN with pseudorandom matrix' assumption, a plausible but non-standard variant of LPN".
+**What the query bound means.** Key generation samples a single polynomial-size matrix and includes it in both keys. The proof in [c/0057](/c/0057/) bounds the loss by the number of visited tree nodes and a negligible sampling error. For $N=2^{\lfloor\lambda/3\rfloor}$, a polynomial-size observer can make only polynomially many queries, so ordinary hardness suffices. This does not confer security against a superpolynomial-time observer.
 
-**An independent construction hit the same wall and called it inherent.** Hasler and Reisert, building a PCF for OLE from sparse LPN by the same recursion, list among their limitations: "The random oracle is inherent to our construction, since the inputs to the random oracles can overlap across different PCF queries. Therefore, we do not obtain a weak PCF in the standard model, unlike \[BCG+20a, OSY21, BCG+22, BCM+24, HRK25\]". That is two independent constructions of the same shape, both unable to shed the oracle, and it is the strongest evidence available that the obstruction is structural rather than an artefact of one write-up. It is not a barrier: neither paper proves that no construction can.
-
-**Which direction the evidence points.** The list Hasler and Reisert give is a list of constructions that *are* standard-model weak PCFs — from variable-density LPN, from DCR, from expand-accumulate LPN, from constrained Naor–Reingold. So the property is not exotic; it is what every other route delivers. The question is specifically whether sparse LPN can be had that way, and the reason to doubt it is that sparse LPN is the assumption whose matrix is *sparse*, hence large to describe and awkward to generate pseudorandomly without changing the assumption.
-
-**Checked against the literature, 2026-08-23.** No work found that constructs a weak PCF from sparse LPN in the standard model. ePrint 2025/2002 (December 2025) inherits the obstruction, as quoted. ePrint 2026/1355 (Ishai, Krawczyk and Rabin, July 2026) constructs PCFs for small-domain VOLE-style correlations from symmetric cryptography alone, and is the nearest thing to a standard-model answer in this space, but it is a different assumption and a different correlation regime — its own note is that it uses a random oracle only under "a broader interpretation of this term", and it does not address sparse LPN. **This is a targeted check, not an exhaustive sweep.**
+**Cost of replication.** Pages 4–6 of the note address the question in Section 6 of Ishai, Krawczyk and Rabin. For a scalar with $q$ possible values and a fixed sender projection, their independent-key method needs at least $q$ sender keys, even if the receiver can combine many source coordinates. The note gives the random-projection bound and a separate obstruction to fresh scalars for independent roots. Other compression methods remain possible.
 
 ## Discussion
 
-**The distinction this page turns on is easy to lose.** Two different jobs a random oracle can do in a PCF: boost weak security to strong by hashing the input, or generate the construction's own public randomness. The first is well studied and sometimes removable — that is what Brzuska et al. is about. The second is what the source does, and it is why "settle for weak security" does not buy the standard model here the way it does everywhere else in this literature. Anyone reading the source's open question quickly will mis-file it as the first kind.
-
-**Why the superpolynomial clause is not a technicality.** A weak PCF supporting polynomially many inputs is exactly a pseudorandom correlation generator with the outputs indexed rather than expanded, and sparse LPN has given those since Boyle–Couteau–Gilboa–Ishai. So the entire content of the question lies in the regime where the code cannot be written down — which is the regime that forced the oracle in the first place. The clause is where the difficulty lives, and it is this page's addition to the source's one-sentence question.
-
-**The classification here is arguable**, on the same grounds as its companion: `non-falsifiable` because settling either direction yields a theorem rather than an exhibitable object.
-
-**What a reviewer should be suspicious of, in order.** First, the weak-PCF definition: the source cites Boyle et al. for it and prints only the parenthetical "that is only required to be secure on random inputs", so the definition on this page is assembled from the source's Definition 9 plus that parenthetical, and should be checked against Boyle et al.'s own. Second, the superpolynomial-$N$ clause, which is the page's and not the source's. Third, whether "standard model" should be read to exclude a *common reference string*: the source does not discuss a CRS, and a construction that sampled the code from a CRS would be a genuinely different — and interesting — answer that this statement as written does not clearly permit or forbid.
+**What the oracle is actually doing.** The construction needs a code matrix per level, and a matrix per PCF input at the outermost level; at superpolynomial stretch these cannot be written down. So the $i$-th row of $A^{(\ell)}$ is *defined* as $H_{A}^{(\ell)}(i)$, and the outermost row for input $x$ as $H_{A}^{(L)}(x)$. Given $x$, the corresponding row of each partial product $A^{(L)} A^{(L-1)} \cdots A^{(L-r)}$ is then assembled by a $k$-ary tree of oracle calls, and the two parties assemble the same one because the oracle is public. The property being bought is consistency: every input's sampled vector has to be a row of *one and the same* product of sparse matrices, chosen on the fly and never materialized.
 
 ## Open obligations
 
-- [ ] Pin the weak-PCF definition to Boyle–Couteau–Gilboa–Ishai–Kohl–Scholl's own, rather than to Definition 9 plus the source's parenthetical.
-- [ ] Decide, and state, whether a common reference string counts as standard model here. As written the statement is silent, and a CRS-sampled code is the most plausible route to an affirmative answer.
-- [ ] Check whether the "sparse-LPN with pseudorandom matrix" assumption the source names has been studied since — if it has, the question's shape changes, because the cost of the obvious substitution becomes measurable.
-- [ ] Ask whether the obstruction can be made a barrier: is there a black-box separation between sparse LPN and standard-model weak PCFs with superpolynomial stretch?
-- [ ] Prove or refute the statement.
-- [ ] Formalize the statement in Lean; nothing here has been formalized.
+- [ ] Confirm whether the statement intends one multiplier per setup and cached reverse answers.
+- [ ] Check the reduction, the cost bound and their scope independently.
+- [ ] Resolve the independent-scalar variant beyond the replication model.
+- [ ] Formalize the statement and the relevant proof.
 
 :::
