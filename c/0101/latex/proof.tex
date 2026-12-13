@@ -196,6 +196,11 @@ where the guard makes the target one. Mark all appended gates.
 The suffix grows strictly. No further gate was cleaned away at equal
 length, and unchanged gates retain their relative order.
 
+For example, at the same length a marked OR cannot be the
+other input of an unmarked AND lying earlier in the order. In an
+OR move all changed values have $h=1$, so the bound on the
+surviving marked ORs is preserved there as well.
+
 There are at most $(s+1)^2$ trials of this loop, by lexicographic
 descent of length and then unmarked length. Each recursion loses
 an edge. All operations take polynomial time. On inputs violating
@@ -214,6 +219,17 @@ time. $M$ is polynomially bounded and at least a positive power of
 the instance length. Repeat literals to fill short clauses. An empty
 clause certifies a negative instance and can be handled separately.
 
+The point of Theorem 24 is its third clause even on \emph{yes}
+instances. Its decoder, obtained via the PCP witness map of
+[1, Corollary 23], accepts any sufficiently good assignment.
+In Lemma 25 replace a variable's copies by their majority.
+The expander has at least one crossing edge per minority copy.
+Each such edge repairs one violated equality clause and each changed
+copy costs at most one original clause. Hence the number of violations
+cannot rise. With degree $d$ and $1+kd$ times as many clauses,
+one can take $\eta=2^{-(k+1)}/(1+kd)$ after padding the original
+width to $k\ge 2$ before variable splitting.
+
 \paragraph{Vertices.}
 As in [1, Lemmas 27--28], form a clique of $k$ literal occurrences
 for every clause and connect complementary occurrences in different
@@ -229,7 +245,7 @@ partial assignment arbitrarily and decode as above.
 Replace each edge by a path of length seven on six new internal
 vertices, disjoint across edges. The graph $H$ satisfies Section 1.
 A cover of $G$ extends using three internal vertices per path, by
-alternation starting from an endpoint in the cover. Conversely, the
+alternation choosing internal positions $2,4,6$ counted from a covered endpoint. Conversely, the
 three disjoint internal edges require at least three internal vertices.
 With neither endpoint chosen the two endmost internal vertices are
 forced and the middle four require at least two more. Thus from any
@@ -274,16 +290,29 @@ infinitely-often universal one-way hash family. This is the precise
 quantifier bridge we use. The ordinary one-way function version of
 [3, Theorem 4.1] assumes hardness against infinitely-often BPP.
 
-For clarity, if Theorem 15 is used with square circuits, obfuscate
-each output separately with fresh coins after padding the individual
-circuits to the same size. The union bound for correctness and the
-hybrid changing one coordinate at a time give polynomial-overhead
-square iO. Only this invocation needs that scheme. For a fixed
-security parameter and arbitrarily large numbers of outputs, one may
-use internal parameter $\lambda+n$ for $n$ outputs to keep the
-correctness error uniformly negligible. Security is tested for
-$n\le s\le\poly(\lambda)$, where the parameters are polynomially
-related.
+\paragraph{Reduction to the square case of [1, Definition 7].}
+Let the square circuit have $n$ inputs, $n$ outputs and $s$ gates.
+If $n>s$, return it unchanged. Functionality is exact and the size
+is $s$. Definition 7 imposes indistinguishability only for $n\le s$.
+This case matters because projecting a free input to an output
+costs no gates.
+
+For $n\le s$, keep the $s$ gates for each individual output, padding
+if needed. Obfuscate these $n$ single-output circuits independently
+at parameter $L=\lambda+s$ and combine them, sharing input wires.
+The size is at most $s((1+\epsilon)s+L^c)$, polynomial in $\lambda,s$.
+For negligible single-output failure $\alpha$, the union bound gives
+$n\alpha(L)\le L\alpha(L)$, uniformly negligible in $\lambda$ even
+when $s$ is unrestricted.
+
+For security $s\le\poly(\lambda)$. If a square distinguisher had a
+nonnegligible gap, switching one output at a time would yield a gap
+at least its absolute value divided by $n$ on one pair of equivalent
+single-output circuits. Fix the other obfuscations by averaging.
+A nonuniform distinguisher at parameter $L$ can hardwire them, the
+coordinate and the square test. Select one failing instance per
+distinct $L$ along an infinite sequence. Since $\lambda\le L\le
+\poly(\lambda)$ the gap is nonnegligible in $L$, a contradiction.
 
 \newpage
 \section*{One bit of compression suffices}
