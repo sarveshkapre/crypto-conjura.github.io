@@ -14,19 +14,24 @@ status:
   statement_informal: ai
   statement_formal: open
   statement_match: open
-  proof_informal: open
+  proof_informal: ai
   proof_review: ai
   proof_formal: open
 difficulty:
-  reach: new-idea
+  reach: adaptation
   by: ai
-  note: "The source names two obstructions rather than one gap. Its algebraic MAC and its linearly-homomorphic extractable commitment are known from DDH but not black-box from DL; and the message-dependent punctured statement that makes the four-move DL scheme work forces the message into the first move, which is what costs the extra rounds. Gluing the known techniques together is explicitly said not to reach it."
-status_summary: "Open: three moves, black-box in the group, ROM only, from DL alone. Three moves is achieved from DDH in the ROM and from DL in AGM+ROM; four moves is achieved from DL in the ROM."
-status_updated: 2026-08-19
+  note: "Chairattana-Apirom, Reichle and Tessaro give the construction in ePrint 2026/2309. The comparison with the PDF needs a perfect-completeness argument and a convention for hashing opaque group elements."
+status_summary: >-
+  Three moves from DL in the ROM are due to Chairattana-Apirom, Reichle and Tessaro.
+  The source comparison addresses the stronger correctness clause in the PDF under
+  the usual convention for hashing opaque group elements. Independent review remains open.
+status_updated: 2026-12-13
 relations: []
 lean:
   mode: none
 sources:
+  - {cite: "Chairattana-Apirom, Reichle, Tessaro, Three-Move Blind Signatures from DL, Cryptology ePrint Archive, Paper 2026/2309", url: "https://eprint.iacr.org/2026/2309"}
+  - {cite: "Bobolz et al., Multi-Verifier Keyed-Verification Anonymous Credentials, Cryptology ePrint Archive, Paper 2025/2156, April 2026 version, p. 38", url: "https://opencryptology.org/2025/2156/versions/20260428T172000Z.pdf#page=38"}
   - {cite: "Chairattana-Apirom, Reichle, Tessaro, Playing Tag with Okamoto-Schnorr: Three-Move Pairing-Free Blind Signatures from DDH, CRYPTO 2026", url: "https://eprint.iacr.org/2026/571"}
   - {cite: "Chen, Three-Move Blind Signatures in Pairing-Free Groups, Cryptology ePrint Archive, Paper 2026/593", url: "https://eprint.iacr.org/2026/593"}
   - {cite: "Klooss, Lai, Reichle, Blind Signatures from Arguments of Inequality, CRYPTO 2026", url: "https://eprint.iacr.org/2025/1886"}
@@ -34,20 +39,20 @@ sources:
   - {cite: "Tessaro, Zhu, Short pairing-free blind signatures with exponential security, EUROCRYPT 2022, LNCS 13276, pp. 782-811", url: "https://doi.org/10.1007/978-3-031-07085-3_27"}
 revision: 1
 statement_sha: "dbdfc5984f345e5229bf0207ce78ef21655314cc1e13ddc9bdc3bf71620a506c"
-status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>"
+status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>"
 ---
 
 <!-- status:start -->
-<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>
+<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>
 
-*Statement: AI-written, not yet formalized. Proof: open -- no attempt yet.*
+*Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized.*
 <!-- status:end -->
 
 <!-- topics:start -->
 <div class="cj-tags cj-page-topics"><a class="cj-tag cj-tag-topic" href="/problems/by-topic/blind-signatures/">Blind Signatures</a><a class="cj-tag cj-tag-topic" href="/problems/by-topic/random-oracle-model/">Random Oracle Model</a><a class="cj-tag cj-tag-topic" href="/problems/by-topic/signature-schemes/">Signature Schemes</a><a class="cj-tag cj-tag-topic" href="/problems/by-topic/tight-reductions/">Tight Reductions</a></div>
 <!-- topics:end -->
 
-Discrete log is the weakest and oldest assumption available in a pairing-free group, and three moves is the fewest possible for a scheme that treats the group as a black box. The source paper reaches three moves in the random oracle model alone — removing the algebraic group model that every previous three-move scheme needed — but under decisional Diffie–Hellman rather than plain discrete log. One cell of the table is therefore still empty, and the source paper calls filling it the dream result of the area.
+Chairattana-Apirom, Reichle and Tessaro give a [three-move construction from discrete log](https://eprint.iacr.org/2026/2309) in the random oracle model. Their result appeared after the original statement. The web text and the statement PDF ask for different correctness guarantees. The Proof tab treats both.
 
 ::: {.panel-tabset}
 
@@ -80,37 +85,22 @@ Four parts of the quantification are the statement rather than decoration.
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[View PDF](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · Formal proof — *not yet formalized*
 
-Open. The surrounding cells are all settled, which is what makes this one sharp.
+**Prior result.** Chairattana-Apirom, Reichle and Tessaro, [*Three-Move Blind Signatures from DL*](https://eprint.iacr.org/2026/2309), Figures 9–10 and Theorems 5.3–5.5. Fix the common information to one public string. The scheme then gives ordinary blind signatures. It has negligible correctness error, statistical blindness even for a malicious key, and one-more strong unforgeability from DL in the ROM. Distinct messages give distinct message–signature pairs. Figure 1 allows the sessions to interleave and counts completed sessions at the fixed string.
 
-**What the source achieves.** Three moves, pairing-free, black-box in the group, random oracle model only, with full unbounded-concurrency one-more *strong* unforgeability — but under DDH. Two instantiations: one with computational blindness and signatures of $15$ group elements plus $22$ scalars, and one with statistical blindness and signatures of $21$ group elements plus $35$ scalars; communication is $17$ group elements plus $14$ scalars in both.
-
-**Concurrent work reaches the same cell.** Chen achieves three moves in the ROM from DDH by a different route, via one-time signatures plus encrypted-message blind signatures.
-
-**What is known from DL alone.** In the ROM, the best is four moves (Klooß, Lai and Reichle). At three moves, DL suffices only with the algebraic group model on top of the ROM (Abe; Tessaro and Zhu; Snowblind).
-
-**Why three is the floor.** Two moves is impossible for group-black-box schemes in GGM+ROM, at least for logarithmic query budgets — see [c/0013](/c/0013/), which is the open form of that impossibility. So this statement asks for the optimal round complexity under the minimal assumption.
-
-**The two named obstructions.** The source does not present this as a gap to be closed by assembling existing pieces, and says so explicitly:
-
-- Its algebraic MAC and its linearly-homomorphic extractable commitment are known from DDH but not black-box from DL.
-- The message-dependent punctured statement that makes the four-move DL scheme work forces the message into the first move, and that is precisely what costs the extra rounds.
+**The stronger reading.** The linked statement PDF requires probability one. The attached note applies the witness fallback described by [Bobolz et al., p. 38](https://opencryptology.org/2025/2156/versions/20260428T172000Z.pdf#page=38) to the proof system used in Section 5.1 of the DL paper. It checks adaptive zero knowledge and relaxed straight-line extraction. The construction and the fallback both come from prior work.
 
 ## Discussion
 
-This is the last empty cell of an otherwise complete table, and both outcomes are substantial. A construction would give the area its round-optimal scheme under its minimal assumption, in the weakest idealisation the community accepts for these schemes. An impossibility would be the first separation between DL and DDH for a natural primitive at fixed round complexity, which is a considerably stronger statement than anything currently known in that direction.
+The note assumes a hash query can include an opaque group element as a field, with a consistent encoding supplied by the interface. The algorithms never inspect the encoding. If the bit-string syntax in the statement PDF forbids passing such fields, this argument leaves that stricter version open.
 
-The gap is exactly one assumption wide and one round deep, and the two obstructions the source names are concrete enough to attack separately: either build the missing algebraic MAC and commitment from DL black-box, or find a punctured statement that does not need the message in the first move.
-
-**Checked against the literature, 2026-08-19.** Fetched and read directly both cited 2026 three-move constructions — Chairattana-Apirom, Reichle, and Tessaro (eprint 2026/571) and Chen (eprint 2026/593) — confirming from their actual text that both rely on DDH rather than plain DL and both explicitly avoid the AGM, while Klooß, Lai, and Reichle (eprint 2025/1886) achieve DL-alone security only at four moves; a further search for newer eprints, CRYPTO 2026 rump-session mentions, and general discussion of three-move DL-based pairing-free schemes turned up no black-box construction from DL alone at three moves. Still open, checked with high confidence since the candidate papers were read directly rather than judged by headline claim.
+The two-move impossibility in [c/0013](/c/0013/) has a separate query restriction. The three-move result does not settle it.
 
 ## Open obligations
 
-- [ ] Construct a three-move, group-black-box, pairing-free blind signature proved blind and one-more unforgeable under DL in the ROM, or prove no such scheme exists.
-- [ ] Build a linearly-homomorphic extractable commitment and an algebraic MAC from DL with black-box use of the group, or show they are not obtainable that way.
-- [ ] Find a punctured statement for the four-move DL scheme that does not force the message into the first move, which is what the extra rounds currently pay for.
-- [ ] Settle whether perfect correctness, which the source achieves under DDH, is compatible with DL at three moves, or whether the relaxation this statement allows is necessary.
-- [ ] Formalize the statement in Lean. The three-move syntax, black-box group access, blindness and one-more unforgeability under unbounded concurrency all need writing first.
+- [ ] Reconcile the two correctness clauses and clarify the random-oracle input convention.
+- [ ] Review the comparison, especially the adaptive failure bound on page 3.
+- [ ] Formalize the statement and proof.
 
 :::

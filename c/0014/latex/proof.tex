@@ -1,0 +1,134 @@
+\documentclass{aicr-solution}
+\runninghead{THREE MOVES FROM DISCRETE LOG}
+\hypersetup{pdftitle={Three moves from discrete log and the correctness clause in AICR 0014}}
+\begin{document}
+\cjkicker{AICR 0014 \textperiodcentered{} SOURCE COMPARISON}
+\cjtitle{Three moves from discrete log\\and the correctness clause}
+
+\noindent Chairattana-Apirom, Reichle and Tessaro [1] give the
+three-move construction sought in 0014. Their Theorems 5.3--5.5
+cover correctness up to negligible error, one-more strong unforgeability
+under discrete log (DL) and statistical blindness in the random oracle
+model. The web statement allows ordinary correctness. The linked
+LaTeX definition requires success with probability one for every
+honestly generated parameter and key pair. Pages 2--3 explain how to
+apply a known perfect-completeness trick [2] to that stronger reading.
+
+\paragraph{The interface matters.}
+We use the convention of [1, Figures 9--10] that an oracle query can
+contain opaque group elements as fields, as in [3]. The oracle hashes
+an unambiguous tuple, with a consistent encoding of each group element.
+Protocol algorithms can pass those fields through without inspecting
+their bits. Adversaries see real group descriptions and may use the
+representations. The statement PDF specifies bit strings for oracle
+inputs and also opaque handles. If it forbids even passing handles to
+the hash interface, the argument below does not cover that reading.
+
+\paragraph{A single scheme.}
+Fix the common information in [1] to one public string throughout.
+For every prime-order group in 0014 use the same Figures 9--10 with
+$n=\lceil\log_2 p\rceil=\Theta(\lambda)$ and the parameters on page 2.
+The generator supplies the group, order and generator element.
+The construction uses group arithmetic, sampling and equality.
+Scalar bit decompositions use ordinary field representatives.
+The three messages are signer, user, signer. No pairing or algebraic
+restriction on the adversary enters the proof.
+
+\paragraph{One random oracle.}
+Use disjoint input tags for $H,H_{\rm pb},H_{\rm sle}$ and a product
+range of the three required ranges, projecting to the designated
+coordinate for each tag. Distinct inputs give independent answers.
+In a reduction, unused coordinates can be sampled independently and
+remembered on demand, including for adversary queries. Use the usual
+uniform sampling convention of [1].
+
+\newpage
+\section{Perfect completeness for this proof system}
+
+Write $R=R_{\rm sle}$ and $\widehat R=R\cup R_{\rm zero}$ as in
+[1, Section 5.1]. The honest witness is a vector of six scalars.
+Membership in $R$ is checked by the group equations in [1, (11)--(13)].
+We use the witness fallback in [2, p.~38]. The extra salt below makes
+the error estimate for adaptive requests explicit.
+
+\paragraph{A fresh proof domain.}
+Apply [1, Lemmas 5.1--5.2] to the padded statement $(x,s)$, with
+$s\in\{0,1\}^n$, ignoring $s$ in both relations and in the underlying
+$\Sigma$-protocol. Correctness, simulation, commitment entropy and
+extraction for that protocol are unchanged. In the randomized Fischlin
+transform hash the \emph{entire} statement, including $s$, as in the
+proof of Lemma 5.2. Thus different salts use disjoint oracle inputs.
+Call this proof system $P$.
+
+For example take $k=\log_2 p$, $b=1$, $r=n$ and
+$t=1+\lceil\log_2 n\rceil$ for sufficiently large $n$. Then $t\le k$,
+$2^t\le 4n$, and the lemma bounds the honest failure probability by
+$\epsilon\le n\exp(-n)$ and extraction error by $Q2^{-n}$ for $Q$
+hash queries. Its zero-knowledge bound is negligible by Lemma 5.1
+and $k=\Theta(n)$. For the finitely many small orders where the
+parameter conditions fail, use only the witness branch below.
+This preserves correctness and has no asymptotic effect.
+
+\paragraph{Modified proof.}
+On a valid $(x,w)$ draw a uniform independent salt $s$ and produce
+$\pi$ using $P$ on $(x,s)$ with witness $w$. Run its deterministic
+verifier. Return $(0,s,\pi)$ on acceptance and $(1,w)$ otherwise.
+The new verifier accepts a canonically parsed first form exactly when
+$P$ accepts and a second form exactly when $R(x,w)$ holds. Reject all
+other forms. Include the whole tagged proof wherever [1] uses the
+proof, including in the outer challenge hash. Every honest proof now
+verifies for every oracle. The fallback can reveal the witness on a
+rare event. This is a theoretical existence argument.
+
+\newpage
+\section{Security and the two signing games}
+
+\paragraph{Adaptive zero knowledge.}
+Compare the real oracle in [1, Definition 3.23] with one always
+returning the first form for valid inputs. Both reject invalid requests.
+Suppose the adversary makes at most $q$ direct proof-hash queries and
+$m$ proof requests. Before each fresh salt is drawn, at most $q+m$
+salts have been touched, counting previous provers and their checks.
+Condition on the history just before that draw. Outside those salts the
+proof-hash domain is fresh even for an adaptively chosen $(x,w)$.
+By Lemma 5.2 and a union bound the two games differ by at most
+\[
+               m\big((q+m)2^{-n}+\epsilon\big).
+\]
+Running the local check has no visible side effect with a fixed random
+function. For the always-first game, sample $s$ and forward the padded
+instance to the proof oracle of $P$. Its simulator gives the required
+simulator with the same padding, up to the lemma's zero-knowledge error.
+
+\paragraph{Straight-line extraction.}
+In [1, Definition 3.24], forward first-form checks to the corresponding
+verification or extraction oracle for $P$ on $(x,s)$. Its extracted
+witness satisfies the same relaxed relation after dropping $s$.
+For a valid second form the extractor returns $w$ directly, which
+satisfies $R\subseteq\widehat R$. This branch needs no proof-hash
+query and agrees in both games, even for adversarial proofs.
+
+\paragraph{Transfer.}
+Section 6 of [1] proves the other verification equations identically.
+Theorem 5.3 thus gives perfect correctness. With fixed information,
+Figure 2 permits a malicious key, interleaving and the same joint
+failure rule as 0014. Theorem 5.5 gives blindness. Figure 1 counts
+completed sessions at the fixed string. Their indices are recoverable
+by counting starts. Distinct messages give distinct pairs, so Theorem
+5.4 suffices. The query count used in the reduction's trapdoor sampling
+in Section 7.2 is absent from real setup. Any polynomial interleaving
+is allowed. None of this rules out two moves in 0013.
+
+\medskip
+{\footnotesize
+\noindent [1] Chairattana-Apirom, Reichle and Tessaro.
+\href{https://eprint.iacr.org/2026/2309}{Three-Move Blind Signatures from DL}.\par
+\noindent [2] Bobolz et al.
+\href{https://opencryptology.org/2025/2156/versions/20260428T172000Z.pdf\#page=38}{Multi-Verifier Keyed-Verification Anonymous Credentials},
+April 2026 version.\par
+\noindent [3] Dietz, Kastner and Tessaro.
+\href{https://eprint.iacr.org/2026/090}{On the Impossibility of Round-Optimal Pairing-Free Blind Signatures in the ROM}.\par}
+\smallskip
+{\scriptsize Sarvesh Kapre directed the inquiry. OpenAI Codex prepared this
+comparison and adaptation for review. No originality claim is made.}
+\end{document}
