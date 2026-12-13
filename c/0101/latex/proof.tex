@@ -1,0 +1,384 @@
+\documentclass{aicr-solution}
+\runninghead{SINGLE-OUTPUT OBFUSCATION}
+\hypersetup{pdftitle={A proposed linear overhead bound for single-output obfuscation}}
+\begin{document}
+\cjkicker{AICR 0101 \textperiodcentered{} PROPOSED PROOF}
+\cjtitle{A linear overhead bound for\\single-output obfuscation}
+
+\noindent A vertex cover gives a small circuit for the Boolean function
+that asks whether the selected vertices span an edge. On sufficiently
+subdivided graphs we can also go backwards. Given \emph{any} correct
+circuit, we recover a cover in polynomial time, paying one vertex for
+each gate beyond a fixed baseline. This recovery step lets us apply
+the witness argument of Lu, Mazor, Oliveira and Pass [1] directly
+to a single output bit.
+
+\paragraph{Claim.}
+Use fan-in-two AND and OR, unary NOT, free inputs and constants,
+and count every gate. Use the single-output version of [1, Definition 7],
+including negligible probability of failure of whole-circuit equivalence,
+polynomial-time generation and security against nonuniform polynomial
+size. If $\mathrm{NP}\not\subseteq\mathrm{BPP}$, there is an absolute
+$\epsilon>0$ for which no such obfuscator has the uniform output bound
+\[
+                      (1+\epsilon)s + \lambda^c
+\]
+for any fixed $c>0$, where $s$ is input gate count and $\lambda$
+is the security parameter. This excludes the size bound in 0101.
+This is a worst-case size constraint with a small positive constant. It leaves larger
+multiplicative factors open.
+
+\paragraph{Credit and scope.}
+The circuit lower bound, local moves and extremal argument come from
+the OpenGoat / PEqualNP project [2], especially L-meta-204.
+Our step is to give a terminating recovery algorithm on the supplied
+circuit, including nonminimal circuits, and use it for obfuscation.
+The input to this reduction is a graph. Its function has a succinct
+description and can have exponentially many truth-table entries.
+Nothing here establishes hardness of ordinary truth-table MCSP.
+
+Here iO abbreviates indistinguishability obfuscation. Sections 1--3 give the algorithm. Sections 4--5 translate it into
+a witness-preserving gap and then the claimed impossibility. The
+argument is a draft for independent verification.
+
+\newpage
+\section{Extracting a cover}
+
+Let $G=(V,E)$ be simple, with every cycle of length at least seven
+and any two distinct vertices of degree at least three at distance
+at least seven. Let $A$ consist of isolated vertices. Assume $A$ or
+$E$ is nonempty. Write
+\[
+ F_{G,A}(x)=\bigvee_{a\in A}x_a\ \lor\
+                  \bigvee_{uv\in E}(x_u\land x_v).
+\]
+\textbf{Extraction lemma.} From $G,A$ and a circuit of $s$ gates for
+$F_{G,A}$ one can compute in polynomial time a vertex cover $T$ with
+\[
+                    |A|+|E|+|T|\le s+1.                 \tag{1}
+\]
+The numerical inequality follows from [2, Theorem 5.0.1]. We need the actual
+set $T$, with no access to a minimum circuit or a minimum cover.
+First clean the circuit as specified in Section 2.
+
+\paragraph{Recursion.}
+Remove edges incident to deleted vertices, retaining their input
+positions. Subgraphs preserve the graph conditions. With no edges
+return the empty cover. A connected fan-in-two output cone with
+$s$ gates can use at most $s+1$ distinct inputs, and every member of
+$A$ matters. For a sole edge and empty $A$, return either endpoint.
+
+Let $l$ be a leaf at $p$. If $p$ has a second leaf $l'$, set $x_l=0$.
+At least one gate goes, since the input matters. Recurse without $l$.
+If the returned cover omits $p$, replace $l'$ by $p$. The size does
+not increase and the lost edge is covered.
+
+Otherwise use a leaf with $\deg(p)\le2$ if one exists. Both restrictions
+are nonconstant outside the base cases. At least one removes two gates.
+If a NOT reads $x_l$, that gate and a successor go. Otherwise force
+a binary reader to its absorbing value, removing it and a successor.
+A forced constant cannot be the output. At zero delete $l$. At one
+delete $l,p$ and add $p$ to $A$. In either case add $p$ to the
+returned cover. At zero the left side of (1) grows by at most two on
+lifting. At one it grows by at most $2+1-1=2$.
+
+\newpage
+\section{The run and the circuit}
+
+If neither leaf rule applies, find six consecutive distinct vertices
+of degree two. Indeed, from a vertex of degree at least three one
+can start along a degree-two neighbor, since at most one neighbor is
+a leaf. Follow the path without backtracking. A leaf next to a
+degree-two vertex was excluded. Reaching another high-degree vertex
+or closing a cycle too early violates the distance or girth condition.
+If there are no high-degree vertices, the nontrivial components are
+cycles. This search is polynomial.
+
+Write the run as $a',a,b,c,d,d'$ and put $D=\{a,b,c,d\}$.
+We will find $y\in D$ and a circuit for one of the two restrictions
+with the following savings.
+\[
+\begin{array}{c|c|c|c}
+ x_y & \text{gates saved} & \text{vertices deleted} & \text{add to cover}\\
+ \hline
+ 0 & \ge 3 & y & y\\
+ 1 & \ge 4 & y\text{ and }N(y) & N(y)
+\end{array}
+\]
+At zero two edges disappear. At one insert both neighbors into $A$,
+since their bits alone now suffice. At most four edges disappear
+and the increase in (1) on lifting is at most $4+2-2=4$.
+This proves (1) by recursion once the savings are justified.
+
+\paragraph{Cleaning.}
+Use topologically ordered gates with all dead gates discarded.
+Propagate constants, equal operands, double negations and local
+triangles. In a triangle a gate reads $x$ and a direct reader of $x$.
+For a NOT reader the result is constant. For a binary reader it is
+$x$ or the reader by absorption or idempotence. These are local
+rewrites, each deleting a gate. No semantic equivalence test is used.
+
+Try both restrictions at all four inputs, cleaning each time. If none
+saves enough gates, keep the current circuit and perform the move on the next page.
+Every restriction under discussion is nonconstant. One can turn on
+an edge away from $y$, or turn off every other bit. Every $y$ matters
+by turning on just one neighbor before changing $x_y$.
+
+\newpage
+\section{Finding a restriction that saves enough gates}
+
+\paragraph{Multiple readers.}
+Suppose two gates read $x_y$. If one is a NOT, fixing zero removes
+both readers and a successor of that NOT. The successor is distinct
+by triangle cleaning. The same three-gate saving holds for two binary
+readers if either is AND. If both are OR, fix one. Both become
+constant. They have successors. Two distinct successors suffice. If
+they share a successor, it too becomes constant and has a successor,
+giving four deletions. A NOT of $x_y$ with two readers also saves
+three at zero. Thus after unsuccessful trials each $x_y$ and any
+immediate negation have only one reader.
+
+\paragraph{The first binary gate reached from $D$.}
+Track syntactic dependence in topological order. The first such
+gate $m$ receives a literal of some $y\in D$. Its other operand
+$h$ cannot be a second such literal. Indeed all influence of those
+two inputs would pass through $m$, so three of their four restrictions
+would agree. But the restrictions $00,10,01$ are pairwise distinct.
+For each of the two vertices there is a neighbor different from and
+nonadjacent to the other, by degree two and absence of triangles and
+four-cycles. Turning on just that neighbor distinguishes its singleton
+from both other cases. The same-input case is removed by cleaning.
+Consequently $h$ has no syntactic dependence on $D$.
+
+If $h$ has the absorbing value of $m$, then $F_{G,A}=1$.
+Otherwise take a zero of the function with $h$ absorbing. Turn off
+all of $D$, preserving that zero by monotonicity. Inside $D$ turn
+on just a neighbor of $y$ whose neighbors are both in $D$ (one of
+$b,c$). The function stays zero but would become one on turning
+on $y$. This is impossible since $h$ stays fixed and all influence
+of $y$ passes through $m$.
+
+\paragraph{OR.}
+Delete $m$, redirect its uses to the literal, and append the OR
+of the resulting output with $h$. At $h=0$ this preserves the old
+calculation. At $h=1$ it gives the required one. Clean and retry.
+
+\newpage
+\section*{AND and termination}
+
+For an AND frontier we have $\neg h\le F_{G,A}$. In particular $h$
+is a gate, since the all-zero assignment gives zero and constants were
+cleaned. If only $m$ reads $h$, force the literal to zero. Since $m$ cannot be the output, this removes $h,m$ and at least
+one successor of $m$. If the literal
+is negated we also remove its NOT, giving four deletions at $x_y=1$.
+So $h$ has at least two readers when no trial saves enough.
+
+Replace the wire $h$ by one in all its original readers, retaining the
+subcircuit for $h$. Append the OR of the new output with $\neg h$
+and clean. At $h=0$ the guard ensures correctness. At $h=1$ the old computation is unchanged. Each original reader simplifies away. Thus two
+added gates cost at most the savings. Equality requires exactly two
+readers, both AND gates. Indeed an OR or NOT reader becomes constant,
+deleting a further successor outside the reader set by triangle
+cleaning. If that reader is the output, the guarded constant also
+saves a gate.
+
+\paragraph{Why this is an algorithm.}
+The extremal proof in [2, Section 5.7] selects a least circuit with a
+longest suitable tail. We instead start the supplied clean circuit with
+an empty marked suffix. Maintain that suffix as OR and NOT gates,
+each marked OR computing a function bounded by the target $F_{G,A}$ pointwise.
+When length falls, erase the marks. At equal length the OR move
+cannot delete a marked OR. The frontier OR becomes one on making
+the literal true with every other input zero, while the target is zero.
+The equal-length AND move deletes only AND gates. The surviving
+marked ORs keep their bound because their values can change only
+where the guard makes the target one. Mark all appended gates.
+The suffix grows strictly. No further gate was cleaned away at equal
+length, and unchanged gates retain their relative order.
+
+There are at most $(s+1)^2$ trials of this loop, by lexicographic
+descent of length and then unmarked length. Each recursion loses
+an edge. All operations take polynomial time. On inputs violating
+the promise, stop on any failed check or exceeded bound.
+
+\newpage
+\section{A gap with efficient witness recovery}
+
+We use [1, Theorem 24 and Lemma 25] for Circuit-SAT with its usual
+assignment witness. They give fixed $k\ge2$, $B$ and $\eta>0$ and
+a polynomial-time reduction to $M$ clauses of width at most $k$,
+each variable in at most $B$ clauses. A witness yields a satisfying
+assignment. From \emph{any} assignment satisfying more than
+$(1-\eta)M$ clauses we can recover an original witness in polynomial
+time. $M$ is polynomially bounded and at least a positive power of
+the instance length. Repeat literals to fill short clauses. An empty
+clause certifies a negative instance and can be handled separately.
+
+\paragraph{Vertices.}
+As in [1, Lemmas 27--28], form a clique of $k$ literal occurrences
+for every clause and connect complementary occurrences in different
+clauses. The graph $G$ has $v=kM$ vertices, no isolates and
+$m=O(M)$ edges by bounded occurrence. Set $K=v-M$.
+A satisfying assignment selects one true occurrence per clause,
+whose complement gives a cover of size $K$. A cover of size less
+than $K+\eta M$ leaves a consistent independent set of more than
+$(1-\eta)M$ occurrences from distinct clauses. Extend the corresponding
+partial assignment arbitrarily and decode as above.
+
+\paragraph{Seven-edge paths.}
+Replace each edge by a path of length seven on six new internal
+vertices, disjoint across edges. The graph $H$ satisfies Section 1.
+A cover of $G$ extends using three internal vertices per path, by
+alternation starting from an endpoint in the cover. Conversely, the
+three disjoint internal edges require at least three internal vertices.
+With neither endpoint chosen the two endmost internal vertices are
+forced and the middle four require at least two more. Thus from any
+cover $U$ of $H$ we keep its original vertices and add one endpoint
+per originally uncovered edge, obtaining a cover of size at most
+$|U|-3m$.
+
+\paragraph{Circuit.}
+For every cover, assign each edge to one covered endpoint. For each
+nonempty group AND its center with the OR of its leaves. OR the
+group outputs. This costs one gate per edge plus one per nonempty
+group minus one [2, L-meta-154].
+
+\newpage
+\section*{The size calculation}
+
+The target function for each instance is the one bit $F_{H,\varnothing}$,
+independent of the assignment. From a satisfying witness form the
+circuit above. Pad it with harmless gates to exactly
+\[
+                   s=7m+3m+K-1=10m+K-1 .
+\]
+Its input count $v+6m$ is at most $s$, since $v\le2m$ and $m\ge1$.
+From any equivalent circuit of size $s+t$, (1) gives a cover of
+$H$ of size at most $3m+K+t$, hence a cover of $G$ of size at
+most $K+t$. Whenever $t<\eta M$ the decoder returns a valid original
+assignment. Nothing in this argument supposes the supplied circuit
+came from the cover construction.
+
+Choose an absolute $C$ with $s\le CM$, using the fixed Circuit-SAT
+reduction, and take $\epsilon=\eta/(4C)$. Then a circuit of size at
+most $(1+2\epsilon)s$ is within the decoding radius. All operations
+on the graph are polynomial in its description length.
+
+\section{The obfuscation contradiction}
+
+\paragraph{Imported implication.}
+Use [1, Theorems 15 and 6] in their infinitely-often form. Under
+$\mathrm{NP}\not\subseteq\mathrm{BPP}$, polynomial-size efficient
+imperfect iO implies an infinitely-often one-way function and hence an
+infinitely-often universal one-way hash family. This is the precise
+quantifier bridge we use. The ordinary one-way function version of
+[3, Theorem 4.1] assumes hardness against infinitely-often BPP.
+
+For clarity, if Theorem 15 is used with square circuits, obfuscate
+each output separately with fresh coins after padding the individual
+circuits to the same size. The union bound for correctness and the
+hybrid changing one coordinate at a time give polynomial-overhead
+square iO. Only this invocation needs that scheme. For a fixed
+security parameter and arbitrarily large numbers of outputs, one may
+use internal parameter $\lambda+n$ for $n$ outputs to keep the
+correctness error uniformly negligible. Security is tested for
+$n\le s\le\poly(\lambda)$, where the parameters are polynomially
+related.
+
+\newpage
+\section*{One bit of compression suffices}
+
+Write $H_k$ for the public hash at input length $N$, allowing the
+key to be empty. For a uniform $N$-bit input $x$ and an independently
+sampled key $k$, the task is to find $x'\ne x$ with
+$H_k(x')=H_k(x)$. Output length at most $N-1$ suffices. The following
+version of the witness argument [1, Section 3.3] has constant success
+at every sufficiently large length.
+
+Set $z=H_k(x)$ and form a Circuit-SAT instance with predicate
+$H_k(w)=z$. Use a deterministic description depending only on
+$k,z,N$, padded to at least $N$ bits. The hash is efficiently computable, so this description has polynomial length. Use the known witness $x$ to
+produce the size-$s$ circuit of Section 4. Obfuscate that single-output
+circuit, run the cover decoder and return the decoded witness if valid.
+Use a failure symbol otherwise. In particular the decoder does not
+receive $x$ or a description of the original cover.
+
+For fixed constants $a,b>0$ we have $N^a\le s\le N^b$ eventually.
+Take $\lambda=\lceil N^\rho\rceil$ for a positive rational
+$\rho$ with $\rho c<a$. Thus $s$ is polynomial in $\lambda$ and
+$\lambda^c\le\epsilon s$ eventually. On whole-circuit correctness
+the decoder always succeeds. The failure probability is negligible
+in $N$.
+
+For analysis only, fix one representative $x_z$ for each nonempty
+fiber of each keyed function. Replace the circuit built from $x$
+by the one built from $x_z$. They agree on every input and have equal
+size. The probability of decoding exactly $x$ changes negligibly.
+Indeed the equality test with $x,k,z,N$ hardwired is polynomial size.
+A nonnegligible discrepancy on any sequence could be selected by
+nonuniform advice, contrary to iO.
+
+After replacement the output distribution $P_{k,z}$ is independent
+of the particular input in that fiber. For each fixed key,
+\[
+ 2^{-N}\sum_z\sum_{x:H_k(x)=z}P_{k,z}(x)
+            \le 2^{-N}|\operatorname{im} H_k|\le 1/2.
+\]
+Averaging over keys, the original procedure gives another preimage with probability
+at least $1/2$ minus negligible error, contradicting infinitely-often
+security. This proves the claim subject to the imported results.
+
+\newpage
+\section*{What to check}
+
+\paragraph{Recovery.}
+The graph inequalities and both circuit transformations are from
+[2]. The important additional requirement is that recovery run on
+the actual circuit in polynomial time. Check the cleaning rules,
+the two-reader case, and that the equal-length moves preserve a
+growing suffix without needing to decide any semantic predicates.
+The accompanying Python file implements the procedure on promised
+inputs. Invalid inputs may be rejected, since correctness is used
+only when the obfuscator preserves the function. Finite examples
+cannot certify the theorem.
+
+\paragraph{Which gap?}
+The Levin maps are for a \emph{succinctly specified} Boolean function
+and exact functional equivalence, with a small constant multiplicative
+size gap. The implicit minimization problem studied by Juvekar,
+Kabanets and Goldberg [4] instead allows approximation in the
+negative case up to substantially larger sizes. No hardness for
+that promise or for explicitly tabulated functions is asserted.
+
+\paragraph{A second consequence.}
+For the square-output model of [1], repeat the single output on all
+wires for free, obfuscate, then keep just the first output. Equivalence,
+the gate bound and security are preserved. Thus the same proposed
+constant also applies there. This observation uses the precise size
+measure in [1] and concerns no superlinear lower bound.
+
+\medskip
+{\small
+\noindent [1] Z. Lu, N. Mazor, I. C. Oliveira and R. Pass.
+\href{https://eprint.iacr.org/2024/1524}{Lower Bounds on the Overhead
+of Indistinguishability Obfuscation}. Especially Sections 2--4,
+Theorems 6, 15 and 24 and Lemmas 25, 27 and 28.\par
+\smallskip
+\noindent [2] OpenGoat / PEqualNP.
+\href{https://pequalnp.com/papers/note-1.pdf}{Lower bounds for the
+edge function}. 24 November 2026. Sections 2 and 5, including the
+work underlying L-meta-154 and L-meta-204. The Lean checks reported
+there concern the earlier bounds.\par
+\smallskip
+\noindent [3] I. Komargodski, T. Moran, M. Naor, R. Pass, A. Rosen
+and E. Yogev. \href{https://eprint.iacr.org/2014/347}{One-Way Functions
+and (Im)perfect Obfuscation}.\par
+\smallskip
+\noindent [4] M. Juvekar, V. Kabanets and H. Goldberg.
+\href{https://eccc.weizmann.ac.il/report/2026/091/}{Non-Levin NP-Hardness
+of Implicit MCSP and PAC Learning under Few Assumptions}.\par}
+\medskip
+{\scriptsize Sarvesh Kapre directed the investigation. OpenAI Codex
+developed the algorithmic adaptation, reduction and tests. Independent
+review of the argument and priority remains open.}
+\end{document}

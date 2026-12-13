@@ -48,13 +48,14 @@ NP-hardness of MCSP for single-output Boolean functions".
 Worth separating from that: one padding obstacle *was* cleared. Going from
 arbitrary multi-output shapes $C : \{0,1\}^\ell \to \{0,1\}^m$ to the square case
 is solved by a padding argument, exploiting that the input to an obfuscator is a
-circuit rather than a truth-table. It is the drop to a single output bit that is
-open, not the shape of the multi-output case.
+circuit rather than a truth-table. The source leaves the drop to a single bit open.
 
 The paper also proves a single-output result in a different model: it rules out iO
 for single-output *database-aided* circuits at arbitrary polynomial overhead,
 strengthening Goldwasser and Rothblum from exponential-length oracle-accessed
 databases to polynomial-size ones readable in full.
+
+The [proposed proof for c/0101](/c/0101/pdf/proof.pdf) uses a graph with an efficient description in place of a truth table. It builds on [OpenGoat’s edge-function argument](https://pequalnp.com/papers/note-1.pdf). The step requiring review is efficient recovery of a vertex cover from a supplied circuit, even when it contains negations and redundant gates. Repeating the single output on every output wire would transfer the same bound to square circuits under the source’s gate measure.
 
 ## Parameter lattice
 
@@ -63,21 +64,21 @@ Overhead lower bounds, by circuit type and model.
 | Setting | Overhead ruled out | Status |
 |---|---|---|
 | **Multi-output, database-free** | $s + o(s/\log s)$ | proved under $\mathsf{NP} \not\subseteq \mathsf{BPP}$ |
-| **Multi-output, database-free** | $(1+\Omega(1))\cdot s$ | open — encoding-argument bottleneck |
-| **Single-output, database-free** | $s + o(s/\log s)$ | [c/0101](/c/0101/) — open |
+| **Multi-output, database-free** | $(1+\epsilon)s$ for some $\epsilon>0$ | proposed consequence of [c/0101](/c/0101/) |
+| **Single-output, database-free** | $s + o(s/\log s)$ | [c/0101](/c/0101/) — proposed stronger bound |
 | **Single-output, database-aided** | arbitrary polynomial | proved |
 | **Multi-output, unbounded fan-in size measure** | — | not handled |
 | **Any, if $\mathsf{NP} \subseteq \mathsf{BPP}$** | nothing | zero-overhead scheme exists |
 
-The dependencies that make the open rows open:
+The original truth-table approach has the following dependencies.
 
 | Needed | Status |
 |---|---|
 | Gap Multi-MCSP NP-hard under Levin reductions | proved (this paper, extending ILO20) |
 | Multi-MCSP hard on square functions $F : \{0,1\}^n \to \{0,1\}^n$ | open — "an important step towards" MCSP NP-hardness |
 | MCSP NP-hard (single-output) | open for decades |
-| Additive gap of the form $\Omega(s)$ in the Levin reduction | blocked by the encoding argument |
+| Additive gap of the form $\Omega(s)$ in the Levin reduction | blocked in the source’s encoding argument |
 
 ## Statements in this hub
 
-- [Obfuscation Overhead for Single-Output Circuits](/c/0101/) — open
+- [Obfuscation Overhead for Single-Output Circuits](/c/0101/) — proposed proof awaiting review

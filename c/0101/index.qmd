@@ -15,20 +15,18 @@ status:
   statement_informal: ai
   statement_formal: open
   statement_match: open
-  proof_informal: open
+  proof_informal: ai
   proof_review: ai
   proof_formal: open
 difficulty:
   reach: barrier
   by: ai
-  note: "The source's route needs NP-hardness of a gap Multi-MCSP under Levin reductions; the single-output analogue is NP-hardness of MCSP, open for decades and widely regarded as a barrier problem. The source's own intermediate step -- retaining Multi-MCSP hardness on square functions -- it calls a challenging open problem and an important step toward exactly that. So a proof by this route carries a major complexity result with it. The way out would be a route to obfuscation lower bounds that avoids meta-complexity, and none is known."
+  note: "The original argument uses truth tables. The proposed proof instead decodes a vertex cover from an arbitrary circuit on a graph with long subdivided edges. Polynomial time recovery is the step to review."
 status_summary: >-
-  The first of the source's named main open problems. Its main theorem gives an
-  $\Omega(s/\log s)$ additive overhead lower bound for iO on multi-output circuits under NP
-  not in BPP -- an assumption that is minimal, since a zero-overhead scheme exists if NP is
-  in BPP. The single-output case is not covered, and the source says why: its route runs
-  through NP-hardness of Multi-MCSP.
-status_updated: 2026-08-28
+  Proposed linear overhead bound for ordinary single-output circuits under $\mathsf{NP} \not\subseteq \mathsf{BPP}$.
+  The argument uses the OpenGoat edge-function bound and a proposed polynomial-time cover extraction algorithm.
+  Independent review is open.
+status_updated: 2026-12-13
 relations: []
 lean:
   mode: none
@@ -37,14 +35,16 @@ sources:
   - {cite: "Mazor, Pass, Gap MCSP is not (Levin) NP-complete in Obfustopia, CCC 2024", url: "https://doi.org/10.4230/LIPIcs.CCC.2024.36"}
   - {cite: "Ilango, Loff, Oliveira, NP-hardness of Circuit Minimization for Multi-Output Functions, CCC 2020", url: "https://doi.org/10.4230/LIPIcs.CCC.2020.22"}
   - {cite: "Goldwasser, Rothblum, On Best-Possible Obfuscation, TCC 2007", url: "https://doi.org/10.1007/978-3-540-70936-7_11"}
+  - {cite: "OpenGoat / PEqualNP, Lower bounds for the edge function, 24 November 2026, sections 2 and 5", url: "https://pequalnp.com/papers/note-1.pdf"}
+  - {cite: "Komargodski, Moran, Naor, Pass, Rosen and Yogev, One-Way Functions and (Im)perfect Obfuscation", url: "https://eprint.iacr.org/2014/347"}
 statement_sha: "f78c425731d39d8abdd067cca02969bcda8eb91b0656919e7e564b860179dfe2"
-status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>"
+status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>"
 ---
 
 <!-- status:start -->
-<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>
+<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>
 
-*Statement: AI-written, not yet formalized. Proof: open -- no attempt yet.*
+*Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized.*
 <!-- status:end -->
 
 <!-- topics:start -->
@@ -59,7 +59,7 @@ obfuscator for circuits with many output bits must add $\Omega(s/\log s)$ gates.
 Their argument goes through the hardness of deciding whether a multi-output
 function has a small circuit. For circuits with a single output bit the
 corresponding hardness question is one of the famous open problems of complexity
-theory, and the overhead question is open with it.
+theory. The proposed proof uses graphs to describe the target functions succinctly.
 
 ::: {.panel-tabset}
 
@@ -136,58 +136,25 @@ phrase "our (database-free) impossibility results".
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[View PDF](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · Formal proof — *not yet formalized*
 
-Open, and blocked on a barrier problem.
+**Proposed result.** For some fixed $\epsilon>0$, the note rules out an output bound of $(1+\epsilon)s+\lambda^c$ for any fixed $c>0$ in the stated gate model, assuming $\mathsf{NP}\not\subseteq\mathsf{BPP}$. It uses the whole-circuit correctness and nonuniform security conventions in [Lu, Mazor, Oliveira and Pass](https://eprint.iacr.org/2024/1524), Definition 7, adapted to one output.
 
-**Why the route is blocked.** The proof reinterprets Mazor and Pass — who showed
-iO plus sub-exponentially secure one-way functions imply a gap version of
-$\mathrm{MCSP}$ is not NP-hard under Levin reductions — as a tool for
-impossibility. That needs a meta-computational problem whose NP-hardness *is*
-known, and Multi-MCSP is the only one available. For single-output circuits there
-is no such problem: NP-hardness of $\mathrm{MCSP}$ is precisely what is missing,
-and by the source's own assessment its intermediate step would already be "an
-important step towards" it. So a proof by this route carries a major complexity
-result with it.
+**Where recovery enters.** The [OpenGoat / PEqualNP note](https://pequalnp.com/papers/note-1.pdf), especially §5 and L-meta-204, gives the circuit lower bound and the local transformations for graphs with widely separated high-degree vertices and long cycles. A bound on the minimum cover size alone cannot recover an assignment. Pages 2–5 adapt those transformations to the given circuit. Each iteration removes gates or lengthens a marked suffix at the same size. This is intended to recover an actual vertex cover in polynomial time without optimizing the circuit.
 
-**The way out, if there is one.** A route to obfuscation overhead lower bounds
-that does not pass through meta-complexity. None is known, and finding one would
-be the more interesting outcome than the conjecture itself.
-
-**Checked against the literature, 2026-08-28.** No single-output overhead lower
-bound found, and $\mathrm{MCSP}$ NP-hardness remains open. Targeted check on this
-line and the meta-complexity results the source builds on, not an exhaustive
-sweep.
+**The gap.** Use the witness-preserving bounded-occurrence reduction in the source. Replace each graph edge by a seven-edge path. A cover of size $K$ in a graph with $m$ edges yields a circuit of size $10m+K-1$ after padding. From any equivalent circuit with $t$ extra gates the algorithm recovers a cover of size at most $K+t$. A small linear allowance fits the original decoding radius. Pages 7–8 apply the source's obfuscation argument with one bit of hash compression.
 
 ## Discussion
 
-**The neighbouring parameter question, with its own named bottleneck.** The
-second of the source's main open problems is iO for multi-output circuits with
-output size $(1+\Omega(1))\cdot s$ — a constant *multiplicative* overhead rather
-than the additive $o(s/\log s)$ ruled out. The source locates the bottleneck: "The
-choice of parameters governing this gap are constrained by the encoding argument
-presented near the end of the proof, which does not seem to allow an additive gap
-of the form $\Omega(s)$." It also notes the overhead in its Theorems 1 and 2 can
-be slightly improved, from $\Omega(s/\log s)$ to $\Omega(s\log\log s/\log s)$.
-Different statement, not published here.
+A graph specifies one Boolean function on all vertex assignments. The reduction can construct a circuit from a witness and can run the decoder on an obfuscated circuit without ever writing a truth table. The usual single-output MCSP hardness question remains open in this argument.
 
-**Why the assumption is worth noting.** $\mathsf{NP} \not\subseteq \mathsf{BPP}$
-is a *worst-case* assumption, which is unusual for a result about a cryptographic
-primitive, and it is minimal in the precise sense above. A resolution that needed
-a stronger assumption would be a materially weaker result.
-
-**What a reviewer should be suspicious of, in order.** First, whether a claimed
-result is for single-output or multi-output circuits — the whole content is that
-distinction. Second, whether it is database-free, since the database-aided
-single-output case is already settled. Third, whether the size measure is the
-number of AND/OR/NOT gates, since the source flags that unbounded fan-in is
-another case it cannot handle.
+The final page explains a consequence for square circuits with free output wires. The proposed bound excludes a sufficiently small constant fraction of overhead. It leaves larger factors and unbounded fan-in open. The graph proof in the cited work has Lean support. The new algorithm and cryptographic reduction remain informal.
 
 ## Open obligations
 
-- [ ] Prove the $\Omega(s/\log s)$ overhead lower bound for single-output circuits under $\mathsf{NP} \not\subseteq \mathsf{BPP}$ — or find a route avoiding meta-complexity.
-- [ ] Or settle the source's intermediate step: does Multi-MCSP retain its hardness on input functions $F : \{0,1\}^n \to \{0,1\}^n$?
-- [ ] Separately: settle iO for multi-output circuits at output size $(1+\Omega(1))\cdot s$, past the encoding-argument bottleneck.
-- [ ] Formalize the statement in Lean; nothing here has been formalized.
+- [ ] Review the local simplifications and termination argument on arbitrary nonminimal circuits, especially page 5.
+- [ ] Check the witness maps, security parameters and infinitely-often implications against the source.
+- [ ] Check prior work on efficient cover recovery and implicit minimization.
+- [ ] Formalize the full statement and proof.
 
 :::
