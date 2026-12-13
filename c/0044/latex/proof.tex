@@ -1,0 +1,206 @@
+\documentclass{aicr-solution}
+\runninghead{NOISY POINTS AND QUADRATIC IMAGES}
+\hypersetup{pdftitle={Noisy points and quadratic images}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\Bin}{\operatorname{Bin}}
+\begin{document}
+\cjkicker{AICR \textperiodcentered{} PARTIAL RESULT 0044}
+\cjtitle{Noisy points and quadratic images}
+
+\noindent\textbf{Question.}
+Given $m$ quadratic polynomials in $n$ variables, can one tell a
+point on their image from one perturbed by independent integer
+noise? Barak, Hopkins, Jain, Kothari and Sahai [1, Hypothesis 1]
+ask this for arbitrary polynomials and arbitrary bounded input
+laws. We take the intended algorithm to be uniform.
+
+\paragraph{Partial result.}
+Let $Q=(q_1,\ldots,q_m)$ have degree at most two.
+Under the coefficient and input bounds of c/0044, for $m/n\to\infty$
+a single deterministic test accepts every $Q(x)$ and accepts
+$Q(x)+\Delta$ with probability at most $\exp(-m/80)$ for all
+sufficiently large $n$. It suffices that after fixing $x$ and any
+positive-probability prefix of the noise, each possible value of
+the next noise coordinate has probability at most $9/10$.
+In particular the independent noise in the question qualifies.
+
+For $n<m\le n^2$ in this range the bit cost is
+\[
+       \operatorname{poly}(m,n,\log(2+\Lambda))\,
+       \exp\!\left(O\!\left(\frac{n^2}{m}\log\frac mn\right)\right).
+\]
+It is polynomial for $m\ge a n^2$ for every fixed $a>0$,
+including $m>n^2$. At $m=\lceil n^{1+\varepsilon}\rceil$ with
+$0<\varepsilon<1$ this gives $\exp(O(n^{1-\varepsilon}\log n))$.
+A polynomial bound throughout that interval remains open.
+
+If a different unbounded description is allowed for each fixed
+instance, its finite image on the input box can be stored in a
+trie. Conditional on $x$, the chance of hitting that image after
+noise is at most $(2\Lambda+1)^n(9/10)^m$ by a union bound.
+This observation gives no uniform polynomial bound.
+
+\paragraph{Idea.}
+A relation vanishing on the image can vanish on almost all noisy
+points too. Use all relations in a bounded degree at once.
+The vectors of low-degree monomials on image points span a
+space of small dimension. A set often reached under the noise law must have
+large dimension in the same matrix. The second assertion is a
+weighted version of the connection between Hilbert functions
+and downward closed families.
+
+\paragraph{Scope.}
+There is no assumption on the rank or randomness of the
+coefficients. No recovery of $x$ is needed. The proof uses the same
+degree count as in algebraic dependence methods [2]. The comparison
+with finite-field results [2,3] is on page 3.
+
+\newpage
+\paragraph{A weighted rank bound.}
+For finite $S\subseteq\F^m$ over any field, let $\HH_d(S)$
+be the rank on $S$ of the squarefree monomials of degree at most
+$d$, including $1$. Set $\HH_{-1}=0$. Suppose $Y$ takes finitely
+many values and for every prefix of positive probability its
+next conditional atom sizes are at most $1-\tau$, $0<\tau<1$.
+For $1\le d\le r\le m$ we claim
+\[
+ \HH_d(S)<\binom rd
+ \quad\Longrightarrow\quad
+ \Pr[Y\in S]\le \Pr[\Bin(m,\tau)<r].
+\]
+Here is a direct compression proof. Write $T$ for the projection
+of $S$ onto the first $m-1$ coordinates and $U\subseteq T$ for the
+prefixes with at least two extensions in $S$. Recursively form a
+family of subsets of $[m]$ by
+\[
+ \DD(S)=\DD(T)\ \cup\ \{A\cup\{m\}: A\in\DD(U)\}.
+\]
+At dimension zero take $\{\varnothing\}$ for a nonempty set
+and the empty family otherwise. This construction preserves
+inclusion by induction. Hence $\DD(U)\subseteq\DD(T)$, so
+$\DD(S)$ is downward closed.
+
+For $Y'$ the prefix of $Y$ of length $m-1$, the atom bound gives
+\[
+ \Pr[Y\in S]\le(1-\tau)\Pr[Y'\in T]+\tau\Pr[Y'\in U].
+\]
+The prefix inherits the hypotheses. Induction bounds the last
+expression by the probability that a subset of $[m]$ formed with
+independent inclusion probabilities $\tau$ belongs to $\DD(S)$.
+
+On the other hand,
+\[
+ \HH_d(S)\ \ge\ \HH_d(T)+\HH_{d-1}(U).
+\]
+Indeed, lift independent functions on $T$ unchanged and multiply
+independent functions on $U$ by the last variable, choosing
+squarefree polynomial representatives in the first $m-1$ variables.
+In a relation on $S$, subtracting at two extensions of each
+prefix in $U$ forces the second combination to vanish on $U$.
+The first must then vanish on $T$. Thus both sets of coefficients
+are zero. Induction gives $\HH_d(S)\ge|\{A\in\DD(S): |A|\le d\}|$.
+A member of size $r$ would contribute all its $d$-subsets.
+This proves the claim.
+
+\newpage
+\paragraph{Application.}
+Form $v_d(y)=(\prod_{i\in A}y_i)_{|A|\le d}$.
+Expand $v_d(Q(X))$ in the formal input variables and let $V$ be
+the span of its coefficient vectors. Accept iff $v_d(y)\in V$.
+Every image point passes, and
+$\dim V\le\binom{n+2d}{2d}$ by counting input monomials.
+For each fixed $x$ let $S$ be the set of accepted points in the
+finite support of $Q(x)+\Delta$. Then $\HH_d(S)\le\dim V$.
+
+Take $r=\lfloor m/20\rfloor$ and $d=\lceil200n^2/m\rceil$.
+As $m/n\to\infty$, eventually $2d\le n$, $r\ge m/21$ and $d\le r$.
+Consequently
+\[
+ \binom{n+2d}{2d}\le(en/d)^{2d}
+ <(r/d)^d\le\binom rd ,
+\]
+since $rd\ge 200n^2/21>e^2n^2$. The weighted bound with
+$\tau=1/10$ and the lower-tail Chernoff inequality give
+$\Pr[Y\in S]\le\exp(-m/80)$ for $Y=Q(x)+\Delta$.
+Averaging over $x$ completes the probability estimate.
+
+\paragraph{Cost.}
+The numbers of rows and columns are at most $\binom{n+2d}{2d}$
+and $\sum_{i=0}^d\binom mi\le (em/d)^d$.
+Expansion by successive multiplication uses polynomially many
+operations in these dimensions and the input length. Product
+coefficients and evaluation entries have
+$O(d\log((n+2)(\Lambda+2)))$ bits by the coefficient one-norm
+bound and the bound on $x$. Exact rational rank is polynomial
+in these sizes by fraction-free elimination and the determinant
+bound on minors. For $m\le n^2$, $d=O(n^2/m)$ and
+$m/d\le(m/n)^2$. For $m\ge a n^2$, $d$ is bounded in terms
+of $a$ alone. This gives the claimed bit costs.
+
+\paragraph{Related work.}
+\"Unal [2, Theorems 1 and 2] counts relations and tests a single
+relation over a large field. The later [3, Definition 4 and
+Theorem 6] treats uniform finite-field outputs via extensions.
+The comparison law here is an arbitrary noisy translate. For
+uniform binary coordinates, standard Hilbert function bounds
+[4, Lemma 3.2] already relate rank to downsets. Page 2 uses
+prefix probabilities and works with nonuniform, dependent
+coordinates and arbitrary finite alphabets in a field.
+
+\newpage
+\paragraph{A further consequence over finite fields.}
+Let the output polynomials have any fixed degree at most $h\ge2$
+over a finite field. Use uniform comparison points and count
+field operations. The same argument needs only
+$\binom{n+hd}{hd}<\binom rd$. Take $r=\lfloor m/4\rfloor$,
+$\tau=1/2$ and
+\[
+ d=\left\lceil\left(10(2e/h)^h n^h/m\right)^{1/(h-1)}\right\rceil .
+\]
+For $m/n\to\infty$ we eventually have $hd\le n$, $r\ge m/5$
+and $d\le r$. Then
+\[
+ \binom{n+hd}{hd}\le(2en/(hd))^{hd}<(r/d)^d\le\binom rd.
+\]
+The probability of accepting a uniform point is at most
+$\exp(-m/16)$. This works even for a binary field. Formal
+expansion suffices because membership in the coefficient span
+is necessary for all evaluations, regardless of field identities.
+
+For $m=nf$, $f\to\infty$, $m\le n^h$, the field operation count is
+\[
+\operatorname{poly}(n,m)\exp(O_h(n f^{-1/(h-1)}\log f)).
+\]
+Indeed $d=O_h(n f^{-1/(h-1)})$ and
+$m/d=O_h(f^{h/(h-1)})$. Thus the exponent is $o(n)$ even
+for arbitrarily slowly growing $f$. At $m\ge a n^h$ for
+fixed $a>0$, the test uses polynomially many field operations.
+For comparison, the hypothesis of [3, Theorem 6] is
+$m=\omega(n\max(1,\log n/\log|\F|))$. Alternatively, sample
+two distinct uniform symbols per coordinate and then choose
+one of each pair fairly. On each binary grid [4, Lemma 3.2]
+suffices in place of page 2.
+
+\paragraph{References.}
+[1] B.~Barak, S.~B.~Hopkins, A.~Jain, P.~Kothari and A.~Sahai.
+\emph{Sum-of-Squares Meets Program Obfuscation, Revisited}.
+\href{https://eprint.iacr.org/2018/1237}{ePrint 2018/1237},
+Hypothesis 1 and Theorem 2.
+
+\smallskip\noindent
+[2] A.~\"Unal. \emph{Worst-Case Subexponential Attacks on PRGs of
+Constant Degree or Constant Locality}.
+\href{https://eprint.iacr.org/2023/119}{ePrint 2023/119}.
+
+\smallskip\noindent
+[3] A.~\"Unal. \emph{New Baselines for Local Pseudorandom Number
+Generators by Field Extensions}.
+\href{https://eprint.iacr.org/2023/550}{ePrint 2023/550}, May 26, 2023.
+
+\smallskip\noindent
+[4] A.~Golovnev, Z.~Guo, P.~Hatami, S.~Nagargoje and C.~Yan.
+\emph{Hilbert Functions and Low-Degree Randomness Extractors}.
+\href{https://arxiv.org/abs/2405.10277}{arXiv 2405.10277}, Section 3.
+\end{document}

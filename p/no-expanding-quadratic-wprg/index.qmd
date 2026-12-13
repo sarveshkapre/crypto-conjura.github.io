@@ -16,15 +16,12 @@ only that the output be indistinguishable from itself plus small
 independent integer noise — nothing needs to look uniform, and the input
 need not be recoverable even in principle.
 
-The question this hub tracks is whether that retreat helps at all: is
-there *any* choice of quadratic polynomials and *any* bounded input
-distribution, at this stretch, that survives every efficient distinguisher?
-If the answer is no — as the source paper conjectures — every degree-two
-route to iO via this template is dead, and the obstruction is now a
-statement about the algorithmic limits of semidefinite programming on
-planted rank-one problems, independent of cryptography. If the answer is
-yes, the construction is exactly the missing ingredient for iO from
-bilinear maps plus LWE.
+The [partial result](/c/0044/pdf/proof.pdf) gives a uniform test for
+arbitrary quadratic maps. It takes polynomial time whenever
+$m\ge a n^2$ for any fixed $a>0$, and subexponential time when
+$m=\lceil n^{1+\varepsilon}\rceil$ with $0<\varepsilon<1$.
+The test uses a rank bound on the image, so it applies even when
+the input cannot be recovered.
 
 ## Provenance and history
 
@@ -65,20 +62,12 @@ possibly fail against *any* candidate of this shape.
 
 ## Parameter lattice
 
-Only one statement occupies this hub. The hypothesis is a single
-implication over four independent parameters ($n$, $m$, $\varepsilon$,
-$\Lambda$) rather than a family varying along a small number of discrete
-axes, so a lattice table would mostly restate the statement's own
-quantifiers. The one genuine dichotomy the source paper itself draws is:
-
-| axis | values | tracked here |
+| Family | Output count | Scope |
 |---|---|---|
-| polynomial family | i.i.d. draws from a *nice* distribution (settled, Theorem 2); arbitrary / adversarially correlated polynomials | **arbitrary polynomials** ([c/0044](/c/0044/)) — the nice i.i.d. case is a proved special case, not itself conjectural |
+| Nice i.i.d. quadratics as in the source | Near-linear up to logarithmic factors | Recovery under Theorem 2 |
+| Arbitrary quadratics | $m=\Omega(n^2)$ | Proposed polynomial-time distinction |
+| Arbitrary quadratics | $m=\lceil n^{1+\varepsilon}\rceil$, $0<\varepsilon<1$ | Proposed subexponential bound |
 
 ## Statements in this hub
 
-- [No Expanding Weak Quadratic Pseudorandom Generators](/c/0044/) — open:
-  whether every family of quadratic $\Lambda(n)$-bounded polynomials at
-  stretch $m \ge n^{1+\varepsilon}$ admits an efficient distinguisher from
-  the same family perturbed by bounded independent noise; settled only in
-  the i.i.d.-nice special case.
+- [No Expanding Weak Quadratic Pseudorandom Generators](/c/0044/) — polynomial time throughout the smaller stretch range remains open.
