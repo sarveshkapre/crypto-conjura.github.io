@@ -1,0 +1,362 @@
+\documentclass{aicr-solution}
+\runninghead{CLASSICAL RECOVERY FROM A FINAL TRANSCRIPT}
+\hypersetup{pdftitle={Classical recovery from a final transcript}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\bad}{\mathrm{fail}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\begin{document}
+\cjkicker{AICR 0022 \textperiodcentered{} PARTIAL RESULT FOR REVIEW}
+\cjtitle{Classical recovery from\\a final transcript}
+
+\noindent Suppose Alice sends one bit on each of $\lceil\log_2\kappa\rceil$
+turns. Bob can send long messages, retain arbitrary quantum memory,
+and make quantum queries throughout. Alice can ask polynomially many
+classical queries to an oracle with very long answers. Can a classical
+observer recover Alice's key even if the parties occasionally disagree?
+
+We obtain a polynomial query bound in this example. More generally
+we give a sufficient condition on Alice's response to a fixed
+transcript. The number of rounds does not enter the estimate. The
+condition can still be expensive, and the unrestricted question is open.
+
+\paragraph{Setting.}
+Use the classical-Alice, quantum-Bob model of [1] and c/0022. The
+parties start independently. All messages are classical. A uniformly
+random function $H:X\to\{0,1\}^m$ is shared, with standard XOR
+queries. Write $a,b$ for the respective query bounds, $K_A,K_B$ for
+the keys and $\gamma=\Pr[K_A\ne K_B]$. Work at one security
+parameter with finite protocols, counting only oracle queries.
+The observer receives the full transcript $t$.
+
+\paragraph{Two consequences.}
+For every $\eps>0$ the observer's failure probability in guessing
+$K_A$ is at most $(\sqrt{\gamma}+\eps)^2$. Its expected number
+of classical queries is at most
+\[
+      \frac{8\max(1,a)^2 b}{\eps^2}
+      \min\big\{2^L,\, 2^{ma}\big\}
+\]
+when Alice sends at most $L$ bits in a public binary protocol tree.
+The second bound needs no communication limit. Either $L$ or $ma$
+may be logarithmic in $\kappa$ while the other is unbounded.
+Page 5 gives stronger conditions including predictable messages.
+
+\paragraph{What changes.}
+We learn coordinates of Bob's final amplitude for the given
+transcript. Each decision uses the actual probability of reaching
+that node. A swap of two random functions controls errors before
+normalization. This lets us pay once for a rare acceptance event.
+
+\newpage
+\section{The weighted bound}
+
+Fix $t$. Run Alice with the incoming messages in $t$, discarding
+runs whose outgoing messages disagree with $t$. Let $A_{t,k}(H)$
+be the probability left with key $k$, and $A_t=\sum_k A_{t,k}$.
+Similarly let $B_t(H)$ be Bob's unnormalized final vector on the
+specified message branch. Purify private measurements, keeping
+the classical output key in a separate register. With $B_{t,j}$
+its key-$j$ component, the probability of $(t,k,j)$ for fixed $H$ is
+\[
+                 A_{t,k}(H)\norm{B_{t,j}(H)}^2 .
+\]
+Indeed, fixing the messages turns each side into a local sequence
+of operations. Probabilities multiply on the two independent
+initial states. In particular no conditional normalization of Bob's
+vector is performed.
+
+\paragraph{Sufficient condition.}
+Allow a preliminary deterministic observer to obtain a partial table
+$h_0$ by at most $s$ real queries given $t$. At each such root
+$u=(t,h_0)$ suppose a classical randomized procedure $C_u$ asks at
+most $d\ge1$ questions of a completion $H$ of $h_0$. It returns a
+key or rejects. For a constant $c_u>0$ it must satisfy
+\[
+       c_u\Pr[C_u^H=k]=A_{t,k}(H)
+       \qquad\text{for every completion and key}.
+\]
+Here $c_u$ is a scale factor, which can be below one. Let
+$\mu(h)$ be the probability a fresh uniform function extends $h$,
+and $\E_h$ the uniform expectation over its completions. Set
+\[
+       W=\sum_{u=(t,h_0)}\mu(h_0)c_u
+                      \E_{h_0}\norm{B_t(H)}^2 .
+\]
+One may omit a set of roots of total honest probability $\eta$,
+counting them as failures. Omit zero-mass roots freely.
+
+\paragraph{Theorem.}
+There is a classical observer with
+\[
+ \Pr[\bad]\le\eta+(\sqrt\gamma+\eps)^2,\qquad
+ \E[\text{queries}]\le s+8d^2 bW/\eps^2 .
+\]
+The observer computes conditional quantities offline. Its actual
+oracle calls are just the preliminary queries and the learner on
+page 4. The procedures $C_u$ are used in the analysis and can
+be simulated on fresh completions.
+
+\newpage
+\section{An adaptive change of variables}
+
+At a descendant $(t,h)$ of $u$, fix all coordinates in $h$. Abbreviate
+$B=B_t$. For each remaining $x$ put
+\[
+ w_x=\E_h\norm{B(H)-\E_{H(x)} B(H)}^2 ,
+\]
+where the inner average varies only coordinate $x$. Take independent
+uniform completions $H,G$. Fix the coins of $C_u$ and cache
+repeated queries, answering known coordinates locally. Run it on
+$G$ and swap $H(x)$ with $G(x)$ at every fresh address on that path,
+obtaining $H',G'$. Then
+\[
+  C_u^{H'}=C_u^G,\qquad
+  \E\norm{B(H')-B(H)}^2 \le 2d^2\max_x w_x.             \tag{1}
+\]
+The maximum is zero for an empty set.
+
+\paragraph{Proof.}
+All answers on the path agree for the two indicated executions.
+To see that the change preserves uniform measure, implement the
+swaps in reverse order. For the $i$th operation recompute the
+address of the $i$th fresh query on the current $G$, doing nothing
+if it does not exist. Later fresh addresses never occur in the
+earlier prefix, so the recomputed address is the intended one.
+Each operation is an involution, since its address is determined
+before that fresh coordinate is read. The full map is a bijection.
+
+Each individual operation, applied to an untouched uniform pair,
+changes the function $(H,G)\mapsto B(H)$ in squared $L^2$ norm
+by at most $2\max_x w_x$. Indeed, conditional on the earlier
+answers in $G$, the new symbol is uniform and independent of $H$.
+The mean squared difference of two independent copies conditional
+on the other coordinates is twice the conditional variance.
+Composition with a measure-preserving operation is an isometry.
+Telescoping the product of these isometries and using the triangle
+inequality gives (1). Average over the coins.
+
+\paragraph{Why order matters.}
+Choosing addresses on an already modified forward path can change
+later choices. The reverse order avoids any assumption that the
+set of addresses is independent of the answers.
+
+\newpage
+\section{The learner and its cost}
+
+At a node $e=(t,h)$ under root $u$, set
+\[
+    P_e=\E_h[A_t(H)\norm{B_t(H)}^2],\qquad
+    \theta_e=\frac{\eps^2 P_e}{8d^2 c_u}.
+\]
+The true probability of reaching this node is $\mu(h)P_e$. This
+uses a deterministic tree for each transcript, so agreement with
+the recorded answers forces the entire path. Stop on zero mass.
+Otherwise query any fresh $x$ with $w_x>\theta_e$, using fixed
+tie breaking, and repeat. When there is none, guess a most likely
+key among the accepting outputs of $C_u$ on a uniform completion
+of $h$. Ties and empty cases may be settled arbitrarily.
+
+\paragraph{Cost.}
+In the product Fourier basis for the remaining oracle coordinates,
+write $\Phi_e=\sum_x w_x$. Each Fourier coefficient contributes
+its squared norm times its support size. A query to the XOR oracle,
+written in the response Fourier basis, multiplies each addressed
+component by a character at one point. Hence support size grows
+by at most one per query. Local linear maps, projection onto a
+message, and fixing coordinates cannot increase this degree.
+Consequently $\Phi_e\le b\,\E_h\norm{B_t(H)}^2$.
+
+For a query $x$ the potential of the children averaged over a
+\emph{uniform} symbol is $\Phi_e-w_x$. Indeed $x$ disappears and
+every other conditional variance averages to its old value.
+Weight the potential by $\mu(h)c_u$. Its drop across the children
+is therefore at least
+\[
+          \mu(h)c_u\theta_e
+               =\frac{\eps^2}{8d^2}\Pr[\text{reach }e].
+\]
+Summing over internal nodes charges expected queries under the
+real execution to initial potential at most $bW$. This accounts
+for all transcripts, even those made very unlikely by Alice.
+
+\paragraph{Prior ingredients.}
+The Fourier learner follows [1, Lemma 4.12] and [2, Lemma 6.4].
+The record-dependent threshold and the use of the unnormalized
+final branch allow this accounting without alternating learners.
+
+\newpage
+\section{Accuracy and consequences}
+
+At a terminal node of positive mass, compare the two vectors
+$\sqrt{c_u}B(H')$ and $\sqrt{c_u}B(H)$ on the probability space
+of page 3, including the procedure's coins. Retain only accepting
+outcomes of $C_u^G$. For the first vector, squared norms of key
+events are exactly the real masses divided by $\mu(h)$, by the
+bijection and the scaling identity. For the second vector, Alice's
+accepted key and Bob's key have a product law up to normalization.
+By (1) the $L^2$ distance is at most
+$\sqrt{2c_u d^2\theta_e}=\eps\sqrt{P_e}/2$.
+This bound holds after projection on any key event.
+
+Write $F,D$ for the real masses, divided by $\mu(h)$, of a wrong
+guess and honest disagreement, and $F_0,D_0$ for the corresponding
+product masses. In the product law, the most likely Alice key
+does at least as well as Bob's independent guess, so $F_0\le D_0$.
+Twice applying the norm bound gives
+\[
+     \sqrt F\le\sqrt{F_0}+\eps\sqrt{P_e}/2
+               \le\sqrt D+\eps\sqrt{P_e}.
+\]
+Multiply by $\sqrt{\mu(h)}$ and take the Euclidean norm over leaves.
+The retained probabilities sum to at most one and disagreement
+mass to at most $\gamma$. Adding the omitted mass proves the theorem.
+
+\paragraph{Few or predictable messages.}
+Replay Alice, rejecting a mismatch, with $c_t=1$ and $d=\max(1,a)$.
+Let $\pi(t)$ be the product of probabilities assigned to Alice's
+moves by any public strategy that sees the prefix but never queries
+the oracle. For each fixed $H$, summing
+$\pi(t)\norm{B_t(H)}^2$ over $t$ gives one, by running this strategy
+against Bob. Hence keeping only $\pi(t)\ge2^{-L}$ gives $W\le2^L$.
+Fair guesses give the stated binary-tree result. More generally,
+if $\E_{\rm real}[-\log_2\pi(t)]=O(\log\kappa)$, Markov's inequality
+permits any fixed positive omission budget with $L=O(\log\kappa)$.
+This allows long predictable messages. Branching, timing and
+termination choices by Alice must be included in the strategy.
+
+\newpage
+\section{Counting private answers and the limit}
+
+Let $M=2^m$. At each $t$ run Alice against the fixed incoming
+messages with an independent uniform oracle. Write $r_t=\E A_t$
+for the probability of matching all her outgoing messages.
+Condition on such a match, skipping $r_t=0$. Draw a full Alice
+path from this conditional law offline. If it used $j$ distinct
+addresses, check those $j$ answers against the supplied completion
+and output the path's key only if all match and an independent
+coin succeeds with probability $M^{j-a}$.
+
+A path has sampling weight equal to its private coin probability
+times $M^{-j}/r_t$. On acceptance, for a consistent path this
+becomes the coin probability divided by $r_tM^a$. Thus
+$c_t=r_t M^a$. Since $\sum_t r_t\E\norm{B_t}^2=1$ by running
+the parties with independent oracles, $W\le M^a$.
+
+Only the path through Alice's last outgoing message needs to be
+guessed. Use the same check with $a$ in the acceptance coin and
+scale replaced by a bound $a_0$ on distinct queries through that
+point, then continue Alice directly on the supplied oracle.
+The total procedure still uses at most $a$ queries on accepted
+paths, and $W\le M^{a_0}$. Queries on public addresses can also
+be learned in advance. For example, for a fixed public set of $s$
+addresses, condition both independent oracles on their common
+answers there and count only the other queries in $a_0$.
+
+\paragraph{Scope.}
+Take $\eps=\sqrt{\lambda}/2$ for a fixed target failure $\lambda$
+and no omissions. For negligible $\gamma$ the failure is eventually
+at most $\lambda$. With omissions or truncation of expected
+queries, reserve part of $\lambda$ for each. The eavesdropper is
+unbounded locally. Exact comparisons suffice in the finite query
+model. With computable finite input laws one can instead search
+through the finite deterministic observer trees for strict bounds
+with arbitrarily small positive slack, using approximations to
+their costs and success probabilities in parallel.
+
+\newpage
+\section{A limit on the sufficient condition}
+
+The cost $W$ depends on how Alice's behavior is represented.
+If Alice sends the answer to one fixed query with $M$ possible
+values, replay alone gives $W=M$ when Bob is silent. Learning
+that address first gives $W=1$. This suggests optimizing over
+preliminary queries. The following example shows a limit even
+after this optimization.
+
+\paragraph{An uninformative message.}
+Let $|X|=N=2^\kappa$ and $M=N^3$. Alice chooses a uniform
+private $x$, sends $t=H(x)$ and outputs zero. Bob makes no
+queries, sends nothing and outputs zero. The observer needs
+no queries to recover the key.
+
+For any deterministic preliminary tree of depth $s<N$, the
+probability of querying $x$ is at most $s/N$. Indeed, sample
+$t$ uniformly and $x$ independently, then set $H(x)=t$ and
+fill the rest uniformly. Until the tree reaches $x$, it runs as
+on a fresh independent table. The probability of seeing $t$
+elsewhere is at most $s/M$. The total honest mass retained on
+roots where no answer was $t$ is at least
+$1-\eta-s/N-s/M$.
+
+At such a root with $r$ queried addresses, the average chance
+over uniform completions of producing $t$ is $(1-r/N)/M$.
+But on the completion setting every unqueried value to $t$ it is
+$1-r/N$. The scaling identity therefore forces $c_u\ge1-r/N$.
+Bob's vector has norm one. The contribution to $W$ is at least
+$M$ times the root's honest probability. Thus
+\[
+                  W\ge M(1-\eta-s/N-s/M).
+\]
+This is a lower bound on the parameter in this theorem, even for
+unlimited local computation and arbitrarily large sampler depth.
+It is no lower bound on the query cost of recovering the key.
+
+\paragraph{Direction for improvement.}
+The large scale comes from insisting on the exact response law
+for every completion. An approach that controls only the
+key-relevant correlations could ignore the entire message in this
+example. That distinction is invisible to $W$.
+
+\newpage
+\section{Relation to earlier results}
+
+Austrin et al. [1, Theorem 3.1] prove a stronger query bound under
+perfect completeness without a restriction on communication.
+Their consistency argument needs equality on every consistent
+execution. Our comparison instead charges the actual disagreement
+probability.
+
+Kitagawa et al. [2, Theorem 6.11 and Corollary 6.15] give a
+classical observer for a fixed number of Alice stages with
+classical queries by Alice, including quantum local computation.
+They allow unrestricted classical communication in those stages.
+Their conclusion targets Bob's key. Passing to Alice's key costs
+at most the honest disagreement probability. Their remark on
+growing round counts explains the dependence of the exponent on
+the number of stages. Their Lemma 6.4 already uses a Fourier
+learner and swaps for adaptive classical queries. Our argument
+uses a final transcript, a scale factor for Alice's local experiment
+and a squared norm bound on accepted events. It does not
+supersede the constant-round result.
+
+Cakan, Khurana and Tomer [3, Theorem 8.1] treat public-key
+encryption, and Cojocaru [4, Theorem 4.2 and Section 9] treats
+two-message key agreement with a memory condition and discusses
+the question of more rounds. Those results accommodate kinds of
+quantum access beyond the present argument.
+
+\paragraph{Open question.}
+Can one replace the exact transcript likelihood by a quantity
+that measures only the dependence of the key on the oracle? A proof for the restricted regimes above does not
+answer c/0022 in full.
+
+\medskip
+{\footnotesize
+\noindent [1] P. Austrin, H. Chung, K.-M. Chung, S. Fu,
+Y.-T. Lin and M. Mahmoody.
+\href{https://eprint.iacr.org/2022/218}{On the Impossibility of Key Agreements from Quantum Random Oracles}.
+CRYPTO 2022, full version 2022/218.\par
+\noindent [2] F. Kitagawa, R. Nishimaki, A. Vill\'anyi and T. Yamakawa.
+\href{https://arxiv.org/abs/2608.17610v3}{Towards the Impossibility of Imperfectly Complete Key Agreement in the QROM}.
+December 1, 2026, version 3.\par
+\noindent [3] A. Cakan, D. Khurana and K. Tomer.
+\href{https://arxiv.org/abs/2612.06198}{Impossibility of PKE from Quantum Random Oracles via a Strong Aaronson-Ambainis Simulation Theorem}.
+December 3, 2026.\par
+\noindent [4] A. Cojocaru.
+\href{https://arxiv.org/abs/2612.11454}{Classical Eavesdroppers Break Public-Key Encryption from Quantum Random Oracles}.
+December 7, 2026.\par}
+\smallskip
+{\scriptsize Sarvesh Kapre directed the inquiry. OpenAI Codex developed
+the argument. Independent proof and priority review remain open.}
+\end{document}

@@ -14,36 +14,38 @@ status:
   statement_informal: ai
   statement_formal: open
   statement_match: open
-  proof_informal: open
+  proof_informal: ai
   proof_review: ai
   proof_formal: open
 difficulty:
   reach: new-idea
-  note: "The known proof does not degrade gracefully — it stops. Its last step argues that if some full oracle is consistent with both the eavesdropper's sampled fake Alice view and Bob's registers, then the fake key equals Bob's key, and that inference is valid only because perfect completeness leaves no room for a consistent oracle on which the two disagree. Any completeness error, however small, admits such oracles and the step evaporates. What makes this a new idea rather than a barrier is that the paper's own barrier for the fully quantum case does not reach here: it is built on a protocol in which both parties run the hard-to-simulate quantum algorithm, which a classical Alice cannot do."
+  note: "The proposed bound uses a weight that can grow exponentially even when the agreed key is always zero. The unconstrained many-round question remains open."
   by: ai
-status_summary: "Open. Settled for perfect completeness by the source paper's Theorem 3.1; the argument's final step uses perfect completeness in a way that no known weakening survives, and the paper's Simulation-Conjecture barrier does not cover this party structure."
-status_updated: 2026-08-19
+status_summary: >-
+  Prior work covers constant rounds. A proposed bound allows growing rounds with few or predictable Alice messages or few private answer bits. Open in general.
+status_updated: 2026-12-13
 relations: []
 lean:
   mode: none
 sources:
+  - {cite: "Kitagawa, Nishimaki, Villányi and Yamakawa, Towards the Impossibility of Imperfectly Complete Key Agreement in the QROM, v3", url: "https://arxiv.org/abs/2608.17610v3"}
   - {cite: "Austrin, Chung, Chung, Fu, Lin, Mahmoody, On the Impossibility of Key Agreements from Quantum Random Oracles, Cryptology ePrint Archive, Report 2022/218; CRYPTO 2022, pp. 165-194", url: "https://eprint.iacr.org/2022/218"}
 revision: 1
 statement_sha: "6d592ebd2e9c0c51bc58b28ef2fbebbeffb028947fe0e10b1d1b5dfd02f7d54a"
-status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>"
+status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>"
 ---
 
 <!-- status:start -->
-<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>
+<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>
 
-*Statement: AI-written, not yet formalized. Proof: open -- no attempt yet.*
+*Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized.*
 <!-- status:end -->
 
 <!-- topics:start -->
 <div class="cj-tags cj-page-topics"><a class="cj-tag cj-tag-topic" href="/problems/by-topic/quantum-key-agreement/">Quantum Key Agreement</a><a class="cj-tag cj-tag-topic" href="/problems/by-topic/quantum-query-complexity/">Quantum Query Complexity</a><a class="cj-tag cj-tag-topic" href="/problems/by-topic/quantum-random-oracle-model/">Quantum Random Oracle Model</a></div>
 <!-- topics:end -->
 
-Merkle's protocol buys a quadratic gap between honest parties and an eavesdropper out of a random oracle alone, and classically that gap is optimal. The source paper carries the upper bound into the quantum world for the asymmetric case that matches reality — a quantum-capable server talking to a classical client — and shows that if Alice is classical, Bob is quantum, and they *always* agree on a key, a classical eavesdropper still wins. The conjecture is that "always" can be dropped. Nobody has managed it, because the final step of the known proof is not merely tuned to perfect completeness but logically dependent on it.
+Alice uses a random oracle classically and Bob can query it in superposition. If their keys almost always agree, can a classical observer learn Alice's key with polynomially many queries? The remaining difficulty is to cover growing round counts without additional restrictions.
 
 ::: {.panel-tabset}
 
@@ -68,32 +70,29 @@ The query bound is *in expectation*, which is how the settled perfect-completene
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[Partial result](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · [Exact checks](check.py)
 
-Open. The perfect-completeness case is settled and the obstruction to removing that hypothesis is identified rather than guessed at.
+**What was already proved.** [Austrin et al., Theorem 3.1](https://eprint.iacr.org/2022/218) handle perfect completeness. [Kitagawa, Nishimaki, Villányi and Yamakawa, Corollary 6.15](https://arxiv.org/abs/2608.17610v3) handle imperfect completeness with any fixed number of Alice stages. They even allow quantum local computation for Alice with classical queries. Their observer recovers Bob's key with probability at least $\alpha-\xi$ for agreement probability $\alpha$. Losing at most $\gamma$ to switch to Alice's key gives the desired conclusion for negligible $\gamma$ and $\xi=\lambda/2$. The exponent in their equation (18) grows with the number of stages.
 
-**What is settled.** Theorem 3.1 of the source paper: under perfect completeness a classical eavesdropper finds the key with probability $1 - \lambda$ using $d_{\mathsf{A}} \cdot d_{\mathsf{B}} / \lambda$ classical queries. It is unconditional — unlike the paper's other attack, which assumes the [Polynomial Compatibility Conjecture](/c/0023/).
-
-**The three ingredients.** A classical heavy-query learner for Alice, which needs no quantum generalization precisely because Alice is classical; an independence lemma, that conditioned on the transcript and the oracle the two parties' joint state is a product state; and a consistency lemma, that if the eavesdropper's learned partial oracle misses the maximal Fourier monomial of the joint state, some full oracle is consistent with both her sampled fake Alice view and the real execution.
-
-**Where perfect completeness enters, and why it is not cosmetic.** The last step turns that consistency into a win: the mere *existence* of one oracle consistent with the fake Alice view and Bob's registers forces the fake key to equal Bob's key. That inference is sound only when no consistent oracle can make the keys differ — which is exactly what perfect completeness provides. With any completeness error there are consistent oracles on which the keys differ, and the step is simply unavailable.
-
-**Why the paper's barrier does not settle it negatively.** Section 7 shows that if the Simulation Conjecture is false in the polynomial-time form the paper calls Conjecture 7.2, then there is a single-bit QCCC protocol and an infinite set of security parameters on which it has $(1-2^{-\kappa})$-completeness and $2^{-\kappa}$-security against classical polynomial-query eavesdroppers. So a general unconditional attack tolerating imperfect completeness would settle a long-standing question about quantum speedups. But in that construction *both* parties run the hard-to-simulate quantum algorithm and round their own empirical estimates against a common random shift — a classical Alice cannot do her half. The classical-Alice case escapes the barrier.
+**Proposed result for growing round counts.** Suppose Alice sends at most $L$ bits in a public binary protocol tree. Write $a,b$ for the honest query bounds and $m$ for the oracle's answer length. The note proposes failure at most $(\sqrt{\gamma}+\varepsilon)^2$ at expected classical query cost at most
+$$
+\frac{8\max(1,a)^2 b}{\varepsilon^2}\min\{2^L,2^{ma}\}.
+$$
+The second estimate requires no communication bound. Pages 5–6 extend this to predictable messages and public query addresses. The argument uses the full transcript only once, adapting the Fourier learner from the two papers above.
 
 ## Discussion
 
-The interest of this cell is that it is squeezed from both sides and neither squeeze reaches it. The positive result covers it only under perfect completeness; the barrier covers imperfect completeness only when both parties are quantum. What sits in between is a party structure that is both the practically realistic one and the one where neither existing technique applies.
+The observer learns influential coordinates of Bob's final state for each transcript. A threshold using the probability of reaching the current node accounts for rare transcripts. The adaptive swap on page 3 compares the real experiment with independent responses. The weighted bound on page 2 can be exponential even when both parties always output zero. Page 7 gives an example and explains the limitation.
 
-A solver should be clear that the difficulty is not quantitative. The bound $d_{\mathsf{A}}d_{\mathsf{B}}/\lambda$ is not fragile; the *inference* at the end of the argument is what fails, and repairing it means finding a way to certify the eavesdropper's key without appealing to the non-existence of a consistent oracle that disagrees. That is the same shape of obstruction that appears in [c/0018](/c/0018/), where perfect uniqueness plays the role perfect completeness plays here.
+[The original paper, §7](https://eprint.iacr.org/2022/218) also studies a conditional barrier when both parties are quantum. [Turturean's proof of the Aaronson–Ambainis conjecture](https://arxiv.org/abs/2611.09773) addresses the simulation premise. The public-key encryption results of [Cakan, Khurana and Tomer](https://arxiv.org/abs/2612.06198) and [Cojocaru](https://arxiv.org/abs/2612.11454) allow additional quantum access in specific communication patterns. Neither gives this arbitrary-round conclusion.
 
-**Checked against the literature, 2026-08-19.** Searched forward citations of Austrin–Chung–Chung–Fu–Lin–Mahmoody (ePrint 2022/218), QCRYPT 2024/2025 programs, "classical-Alice quantum-Bob" plus completeness-error search terms, and the authors' own subsequent papers; found nothing addressing imperfect-completeness CAQB key agreement specifically. One tangential hit, Mazor's "Key-Agreement with Perfect Completeness from Random Oracles" (ITC 2025, ePrint 2023/1265), asks the converse question and doesn't touch this conjecture. Still open.
+For the stated quantification over every constant failure target, a polynomial expected bound implies a polynomial worst-case bound by first halving the target and then truncating by Markov's inequality. This conversion does not preserve a specific numerical query budget.
 
 ## Open obligations
 
-- [ ] Prove or refute the conjecture for negligible completeness error, with Alice classical and Bob quantum.
-- [ ] Decide whether the expected-query bound can be upgraded to worst case, which the settled result does not claim.
-- [ ] Determine whether a barrier can be built for the classical-Alice structure at all, given that the known one needs both parties quantum.
-- [ ] Settle the intermediate regimes — constant, or inverse-polynomial, completeness error — which may separate from the negligible case.
-- [ ] Formalize the statement in Lean. The QROM, purified views and expected-query accounting all need writing first.
+- [ ] Review the unnormalized transcript weights, adaptive swap and stopping threshold.
+- [ ] Find a bound that remains polynomial with unrestricted messages and private answers, or refute the conjecture.
+- [ ] Check whether a criterion based only on key-relevant dependence avoids the example on page 7.
+- [ ] Formalize the oracle amplitudes, observer and query accounting.
 
 :::

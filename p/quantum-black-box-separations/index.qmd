@@ -9,7 +9,7 @@ Classical black-box separations from a random oracle rest on a move that quantum
 
 The rebuild, due to Austrin, Chung, Chung, Fu, Lin and Mahmoody, works in the purified view of the honest party and represents the oracle register in the Fourier basis, following Zhandry's compressed-oracle technique. A $d$-query algorithm then has a sparse Fourier representation, and each branch of the purified party becomes a *distribution over degree-$d$, unit-norm, low-influence functions* on the oracle domain. Two things one wants to hold simultaneously — two openings of a commitment, two consistent executions — become one combinatorial question about such distributions: can one always find a function in the support of each, and a point where both are non-zero?
 
-That question is the **Polynomial Compatibility Conjecture**, and it is what several quantum separations are currently waiting on. This hub holds it, together with the one attack in the same line of work that needs no conjecture at all and is blocked instead by a hypothesis nobody has been able to remove: perfect completeness.
+This is the **Polynomial Compatibility Conjecture**. The related key-agreement question now has a [constant-round result for imperfect completeness](https://arxiv.org/abs/2608.17610v3). A [proposed bound for restricted many-round protocols](/c/0022/pdf/proof.pdf) studies the cost of using a final transcript.
 
 ## Provenance and history
 
@@ -27,8 +27,8 @@ Where the two statements sit, and what separates the settled cells from the open
 | question | regime | status |
 |---|---|---|
 | classical attack on classical-Alice / quantum-Bob key agreement | perfect completeness | settled — ACC+22 Theorem 3.1, $d_{\mathsf{A}}d_{\mathsf{B}}/\lambda$ queries |
-| the same | negligible completeness error | **open** — [c/0022](/c/0022/) |
-| the same, both parties quantum | imperfect completeness | barrier — a classical-query attack would settle the Simulation Conjecture |
+| the same | negligible completeness error | fixed rounds by [Kitagawa et al.](https://arxiv.org/abs/2608.17610v3), open in general — [c/0022](/c/0022/) |
+| the same, both parties quantum | imperfect completeness | [simulation work](https://arxiv.org/abs/2611.09773) addresses the earlier conditional barrier, general recovery remains open |
 | polynomial compatibility | $\delta$ exponentially small | settled — ACC+22 Theorem 4.4, $\delta < \lvert\mathcal{Y}\rvert^{-d}/d$ |
 | the same | $\delta = 1/\mathrm{poly}(d)$ | **open** — [c/0023](/c/0023/) |
 | the same | $\delta \ge 1/(2d)$ | false — ACC+22 Appendix B |
@@ -37,5 +37,5 @@ The second table is the more interesting one: the conjecture is known at one end
 
 ## Statements in this hub
 
-- [Classical attacks on classical-Alice quantum-Bob key agreement without perfect completeness](/c/0022/) — open; the paper's own "intriguing question for future work"
+- [Classical attacks on classical-Alice quantum-Bob key agreement without perfect completeness](/c/0022/) — open for unrestricted growing round counts
 - [The Polynomial Compatibility Conjecture](/c/0023/) — open in the inverse-polynomial regime; load-bearing for both source papers
