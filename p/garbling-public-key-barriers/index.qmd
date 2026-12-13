@@ -19,7 +19,7 @@ Public-key encryption is exactly two-message key agreement, so the natural axis 
 | $2m$, $m$ constant in $\kappa$ | **Sketched** in the paper's appendix, by iterating the compilation; no theorem is stated and security is deferred to the PKE proof. |
 | $\omega(1)$ in $\kappa$ | **Open** — [c/0017](/c/0017/) |
 
-The reason the table stops is mechanical, and the authors say so. The proof removes garbling-evaluation queries one round at a time, and each removal inflates the protocol's communication by a polynomial factor. A constant number of rounds compounds to a polynomial; a growing number compounds to a tower of polynomials, and the argument dies.
+The authors identify polynomial growth in communication at each iteration. A [proposed analysis of the compiler](/c/0017/pdf/proof.pdf) also gives an example where the local error is inverse polynomial for a polynomial sampling budget. The general separation remains open.
 
 That looks like an artifact rather than a feature of the world. For plain random oracles the corresponding impossibility — no key agreement, whatever the round complexity — has been known since Impagliazzo–Rudich, with no dependence on the number of rounds at all. The open cell asks whether GC-OWF behaves the same way once the accounting is done differently.
 

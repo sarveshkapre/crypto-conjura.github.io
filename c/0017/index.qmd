@@ -14,15 +14,16 @@ status:
   statement_informal: ai
   statement_formal: open
   statement_match: open
-  proof_informal: open
+  proof_informal: ai
   proof_review: ai
   proof_formal: open
 difficulty:
   reach: adaptation
   by: ai
-  note: "The obstruction is named and quantitative rather than conceptual: the compilation removes garbling-evaluation queries one round at a time and inflates communication by a polynomial factor per round, so a super-constant number of rounds compounds into a tower of polynomials. A proof needs an accounting that does not pay per round, not a new separation technique. That the plain-random-oracle analogue has been round-free since Impagliazzo-Rudich is the reason to expect one exists."
-status_summary: "Open for round complexity growing with the security parameter. Proved in full for two messages, which is public-key encryption; the constant-round extension is sketched in the paper's appendix without a theorem, its security half deferred to the PKE proof."
-status_updated: 2026-08-19
+  note: "Controlling the error and query cost of repeated compilation remains open. A proposed example tests the single-step estimate."
+status_summary: >-
+  Open for growing rounds. A proposed lower bound on the error of the Appendix A compiler leaves the separation unresolved.
+status_updated: 2026-12-13
 relations: []
 lean:
   mode: none
@@ -31,13 +32,13 @@ sources:
   - {cite: "Impagliazzo, Rudich, Limits on the provable consequences of one-way permutations, STOC 1989, pp. 44-61", url: "https://doi.org/10.1145/73007.73012"}
 revision: 1
 statement_sha: "f3f0e3d51e4918c86aa317e29de9e6df997ae54f62bfcb2c18aa6515483c5f49"
-status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>"
+status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>"
 ---
 
 <!-- status:start -->
-<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>
+<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>
 
-*Statement: AI-written, not yet formalized. Proof: open -- no attempt yet.*
+*Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized.*
 <!-- status:end -->
 
 <!-- topics:start -->
@@ -70,21 +71,23 @@ No bound is placed on the round complexity beyond the polynomial implied by $A$ 
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[Compiler analysis](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · [Exact checks](check.py)
 
-Open for super-constant round complexity.
+**The separation remains open.** This note concerns the local error in [Appendix A, equation (19)](https://eprint.iacr.org/2018/555.pdf#page=49). Alice sends two garbled circuits, each with one valid garbled input. Bob privately chooses one to evaluate. A simulated choice can miss the real one.
+
+With a uniform number of trials from $1$ to $t$, two fair choices give error $(1-2^{-t})/t$ under the stated hint rule. This is inverse polynomial for a polynomial budget. Page 2 derives the sharp error for any number of choices in this family. Page 3 gives a single family with error above $1/(8t)$ even when the compiler always uses all $t$ trials.
 
 **The two-message case is a theorem.** The paper proves in full that no fully black-box construction of public-key encryption from GC-OWF exists, by exhibiting an oracle relative to which secure garbling exists and public-key encryption does not.
 
-**The constant-round case is only sketched.** The paper's appendix gives a one-round compilation procedure and correctness lemmas, and states that iterating it yields the constant-round key-agreement case; the security half is deferred with the remark that it "follows almost exactly the same as in the PKE case". No theorem is stated. A would-be prover should not treat constant-round key agreement as settled, and this page does not.
+**The constant-round case is sketched.** Lemmas A.7–A.9 give an estimate that can be tuned for a prescribed inverse-polynomial error. A fixed polynomial budget giving negligible error would be stronger. The example tests that stronger reading of Lemma A.4. The security step is deferred to the public-key encryption argument.
 
-**Why the argument stops.** The compilation removes garbling-evaluation queries one round at a time, and the paper states the polynomial parameter blow-up per iteration as the reason iteration cannot be carried a super-constant number of times. A growing number of rounds compounds the blow-up into a tower of polynomials, and the argument no longer closes.
+**Why the argument stops.** Compiling one more evaluation step can multiply the communication by a polynomial. The proof has no polynomial bound for an unbounded number of iterations.
 
 **Why the conjecture is nonetheless plausible.** For plain random oracles the corresponding statement — no key agreement, regardless of round complexity — has been known since Impagliazzo and Rudich, with no dependence on the number of rounds. The round restriction here therefore looks like an artifact of a per-round accounting rather than a feature of the primitive.
 
 ## Discussion
 
-The interesting feature of this problem is that the obstruction is named, quantitative and local. It is not that nobody knows how to separate GC-OWF from key agreement — that is done for two messages — but that the technique pays a polynomial per round and there is no budget for super-constant rounds. A solution most likely replaces the per-round accounting with something amortised, rather than inventing a new separation.
+Two questions about the compiler are separate. A small local loss might be sufficient for a fixed number of steps. Controlling total cost as the number of rounds grows also requires a bound on the sizes of the simulated protocols.
 
 One definitional point is unresolved in the source and inherited here. The conjecture requires the constructed protocol to be correct in the $\delta = 1/p(\kappa)$ sense, whereas the paper's black-box definition for public-key encryption demands $(1 - 2^{-\kappa})$-correctness with a remark that this is without loss of generality by majority-boosting. The paper never states a black-box definition for key agreement, so which bar the conjecture inherits cannot be settled from the text. The choice made here makes the impossibility formally stronger, since it rules out more constructions.
 
@@ -94,6 +97,7 @@ A different open question in the same paper, which this is not: garbling circuit
 
 ## Open obligations
 
+- [ ] Check how the sampler records simulated evaluations and whether an accuracy-dependent choice of parameters suffices for the constant-round proof.
 - [ ] Prove or refute the separation for round complexity growing with $\kappa$. The target is an argument whose cost does not scale with the number of rounds.
 - [ ] Turn the constant-round case into an actual theorem, with the security half written out rather than deferred to the PKE proof.
 - [ ] Settle which correctness bar the black-box definition for key agreement should carry, $\delta = 1/p(\kappa)$ or $(1 - 2^{-\kappa})$, and confirm the majority-boosting remark transfers to the interactive setting.

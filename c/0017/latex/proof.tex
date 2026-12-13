@@ -1,0 +1,139 @@
+\documentclass{aicr-solution}
+\runninghead{THE COST OF SAMPLING HELPER TUPLES}
+\hypersetup{pdftitle={The cost of sampling helper tuples}}
+\begin{document}
+\cjkicker{AICR 0017 \textperiodcentered{} COMPILER ANALYSIS FOR REVIEW}
+\cjtitle{The cost of sampling helper tuples}
+
+\noindent Alice sends two garbled circuits, each with one valid
+garbled input. Bob privately chooses one circuit and returns the
+result of evaluating it. If Alice prepares hints by simulating Bob
+once, she misses his choice half the time.
+
+This example tests the single-step compilation in Appendix A of
+Garg, Hajiabadi, Mahmoody and Mohammed [1]. The compiler picks a
+uniform number of simulations from $1$ through $t$. Just the event
+of one simulation contributes error $1/(2t)$. Thus for polynomial
+$t$ the step can have inverse-polynomial error, whereas Lemma A.4,
+equation (19), displays negligible error.
+
+\paragraph{An explicit step.}
+Work in the ideal model of Definition 4.3. Start with an exchange
+of fixed messages and no oracle calls. Bob stores a private choice
+$I$ with distribution $p=(p_1,\ldots,p_k)$ in his previous state.
+Use choices samplable with polynomially many fair bits and
+$2\le k\le 2^\kappa$ polynomially bounded.
+
+Alice uses $k$ distinct seeds with the same one-input circuit
+returning one. For each seed she calls $\mathrm{gc}$ once and
+$\mathrm{gi}$ once for input zero. She sends the resulting $k$
+pairs, without the seeds. The garbled circuits are distinct by
+injectivity. Bob makes exactly one $\mathrm{eval}$ query, on
+pair $I$. He sends one for a valid answer of one and zero otherwise.
+The original message is always one. No query repeats and Bob has
+no generating tuple, as required in Definition 4.12.
+
+\paragraph{Scope.}
+This tests the local message comparison. Both parties could use
+one as the original common output, with compiled Bob using his
+message. This by itself has no secrecy. Alternatively prepend the
+exchange to any candidate protocol with fresh coins, preserving its
+keys. For each fixed oracle the prefix is independently simulatable
+with that oracle, so any observer of the augmented original
+transcript transfers to the original protocol. The local message
+error remains the same. No existence of secure key agreement in
+this oracle model is assumed.
+
+\newpage
+\section{The exact error of the step}
+
+The previous Bob has no queries, so the set of learned heavy
+queries is empty for every positive threshold. Under Definition A.3
+the minimal previous oracle is empty. Every previous tape remains
+consistent with the constant transcript and with the growing set
+of recorded queries. Each fresh sample therefore chooses a new
+index with law $p$, independent of the actual $I$.
+
+The compiler in Section A.2, step 3, has Alice's generating tuples.
+Each sampled evaluation succeeds by Definitions 4.14--4.15.
+Only one input is ever used per circuit, so the second case of
+$\mathrm{ConstHelp}$ (Definition 4.13) cannot apply. Recording the
+simulated queries as in step 3, the hints contain exactly the
+evaluation tuples of the sampled indices. Alice's private list of
+generating tuples is auxiliary input to that rule and is not sent
+wholesale. For any unobserved index the mixed oracle returns
+$\bot$. Even if simulated evaluation tuples were omitted from the
+record, the resulting error would be at least the bound below.
+
+\paragraph{Proposition.}
+For $s$ independent samples the error is $\sum_i p_i(1-p_i)^s$.
+For the uniform stopping rule in [1], it is
+\[
+ D_t(p)=\frac1t\sum_i\big((1-p_i)-(1-p_i)^{t+1}\big)
+ \ \le\ \frac{k-1}{t}\big(1-(1-1/k)^t\big).
+\]
+Indeed, condition on $I=i$. The $s$ samples must all miss $i$.
+Summing the geometric series proves the identity even for $p_i=0$.
+Since $u\mapsto u-u^{t+1}$ is concave on $[0,1]$, averaging at
+$u_i=1-p_i$ gives the bound with equality for uniform choices.
+Take $k$ a power of two for exact uniform sampling from fair bits.
+
+For $k=2$ the exact error is $(1-2^{-t})/t$. More generally, for
+$t\ge k$ the uniform example costs at least $(k-1)/(2t)$, since
+$(1-1/k)^t\le e^{-1}<1/2$. The original parties make $2k+1$
+queries. This realizes the order of the $q/t$ term in Lemma A.9
+when $q$ counts the original queries. This upper bound on $D_t$
+is only for the displayed family.
+
+\newpage
+\section{Always using the full budget}
+
+For two fair choices, using all $t$ trials lowers the error to
+$2^{-t}$. Does that repair the negligible-error statement for
+all protocols? Consider a single protocol family independent of $t$.
+
+Bob stores $\kappa$ uniform bits. Choose index $j$ if the first one
+is in position $j$, and index $\kappa+1$ if the bits are all zero.
+Thus $p_j=2^{-j}$ for $1\le j\le\kappa$. Alice sends the
+$\kappa+1$ pairs as before. For any positive polynomial budget
+$t=t(\kappa)$ and all large enough $\kappa$, there is a $j\le\kappa$
+with
+\[
+             \frac{1}{4t}<p_j\le\frac{1}{2t}.
+\]
+Take the least $j$ with $2^j\ge2t$. Even using all the samples,
+the chance of ever seeing that index is at most $tp_j\le 1/2$.
+The actual choice is independent. The contribution to error from
+this index alone therefore exceeds $1/(8t)$. Stopping early on
+the same sample sequence cannot improve coverage. This argument
+allows only hints obtained from the sampled evaluations as in [1].
+A rule that actively selects indices is a different procedure.
+
+\paragraph{What can be retained.}
+Lemmas A.7--A.9 give the following bound, conditional on their
+hypotheses and estimates, for one step at position $\nu$.
+\[
+  2^{-\kappa/2}+2^{-\kappa/4}+2q/t+3\varepsilon\nu t .
+\]
+For a fixed inverse-polynomial target $\delta$, one may take
+$t\ge 8q/\delta$ rounded up and
+$0<\varepsilon\le\delta/(12\nu t)$ for $\nu\ge1$. The bound is
+then at most $\delta$ for large $\kappa$. This chooses parameters
+for each accuracy target. A single polynomial budget cannot
+achieve negligible local error on all the examples above.
+
+These observations leave Theorem 4.1 on public-key encryption
+untouched. They neither disprove the constant-round separation
+nor establish the polynomial-round separation. A different
+argument for controlling accumulated cost and security remains
+necessary for the latter.
+
+\medskip
+{\footnotesize
+\noindent [1] S. Garg, M. Hajiabadi, M. Mahmoody and A. Mohammed.
+\href{https://eprint.iacr.org/2018/555}{Limits on the Power of Garbling Techniques for Public-Key Encryption}.
+CRYPTO 2018, full version 2018/555, pp. 14, 18--19 and 46--50.\par}
+\smallskip
+{\scriptsize Sarvesh Kapre directed the inquiry. OpenAI Codex developed
+the examples and analysis. Independent review and priority checks remain open.}
+\end{document}
