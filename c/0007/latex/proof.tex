@@ -1,153 +1,194 @@
 \documentclass{aicr-solution}
-\runninghead{THREE-WAY COLLISIONS WITH BOUNDED MEMORY}
-\hypersetup{pdftitle={A memory lower bound for three-way collisions}}
+\runninghead{FINDING ONE COLLISION WITHOUT REPEATED QUERIES}
+\hypersetup{pdftitle={Finding one collision without repeated queries}}
 \newcommand{\EE}{\mathbb E}
-\newcommand{\BB}{\mathcal B}
+\newcommand{\ind}{\mathbf{1}}
 \begin{document}
 \cjkicker{AICR \textperiodcentered{} PROOF NOTE 0007}
-\cjtitle{A memory lower bound for three-way collisions}
+\cjtitle{Finding one collision without repeated queries}
 
-\noindent Order the three returned inputs by their query times, assuming
-all three were queried. Consider the middle time. The program must still be able to name
-the first input. Once we fix the two later times and all other future
-answers, the state just before that query must decode the first input from the
-common value. We bound how many values each state can decode.
+\noindent How much of a random function must a program remember to
+name three inputs that produced the same answer? A key constraint is
+that the program gets to name just one triple. We count a guess only
+when the program uses it in its final output. This gives matching
+memory bounds up to constants, even for a fixed number of matches
+larger than three.
+
+\paragraph{Model.}
+A uniform random function $F:[N]\to[N]$ is queried at $T$ distinct
+inputs, with $N\ge2$. A branching program has width $W$ and space
+$S=\log_2 W$ bits between queries. The level and current state determine
+the next input. Each answer determines a transition to the next level.
+The initial state and any random coins are independent of $F$.
+At the end the program names $r\ge2$ inputs. It wins when they are
+distinct and their images agree. Guesses about unqueried inputs are permitted.
+The no-repeat condition is required on every run.
 
 \paragraph{Theorem.}
-Let $F\colon[N]\to[N]$ be uniform, with $N\ge2$.
-A program starts independently of $F$, makes $T$ queries, has width at most $2^S$ between
-queries, and outputs a triple at the end. It may choose each next
-input as a function of its state and the level. Assume it never
-queries the same input twice along a run. Put
+For success probability $p$,
 \[
- \BB(S)=\inf_{a>1}\frac{S\ln 2+a-1}{\ln a}.
+ p\le\frac1N+\frac{\binom Tr}{N^{r-1}},\qquad
+ (p-1/N)\ln N\le 1+\frac{\binom T{r-1}}{N^{r-1}}\ln W .       \tag{1}
 \]
-The probability $p$ of returning three distinct inputs with a common
-image satisfies
+For any fixed $r$, success at least $1/2$ requires
+$T=\Omega_r(N^{1-1/r})$. Throughout the range
+$C_r N^{1-1/r}\le T\le N$, for a sufficiently large constant $C_r$,
+the minimum space for this success probability is
 \[
- p\le \frac1N+\frac1{N^2}
- \min\left\{\binom T3,\ \binom T2\BB(S)\right\}.
+                  \Theta_r\big((N/T)^{r-1}\log_2 N\big)
+                  \quad\text{bits}.                         \tag{2}
 \]
-Taking $a=2$ and $a=S+2$ gives $\BB(S)\le S+\log_2 e$ and
-$\BB(S)=O((S+1)/\log_2(S+2))$. For $p\ge1/2$ and $N\ge4$,
-\[
- T=\Omega\left(\max\left\{N^{2/3},
-    N\sqrt{\frac{\log_2(S+2)}{S+1}}\right\}\right).
-\]
-This implies the conjecture for a fixed repetition-free schedule.
-Width one cannot achieve $p\ge1/2$ since its output is fixed.
+The upper bound uses a fixed schedule. The lower bound even
+permits adaptive queries without repeats. For pairs this restriction
+excludes cycle-finding methods that revisit inputs.
 
-\paragraph{How much can a state decode?}
-For any fixed map $d\colon[N]\to[N]$ let
-$H_d=\#\{v:F(d(v))=v\}$.
-Equivalently $H_d=\sum_x1_{\{d(F(x))=x\}}$. The indicators are
-independent, even when $d$ has large fibers. Their means
-$p_x=|d^{-1}(x)|/N$ sum to one. Thus
+For $r=3$ the time bound becomes
 \[
- \EE a^{H_d}=\prod_x(1+(a-1)p_x)\le e^{a-1}.
+       T=\Omega\left(\max\left\{N^{2/3},
+                     N\sqrt{(\log_2 N)/S}\right\}\right).
 \]
-For a family of at most $2^S$ fixed decoders,
-$a^{\max_d H_d}\le\sum_d a^{H_d}$. Taking expectations and then
-using Jensen's inequality gives $\EE\max_d H_d\le\BB(S)$.
-A state may depend arbitrarily on the prefix. The maximum pays for
-that dependence without conditioning the function on the state.
+This gives both terms in Farshim's question [1] and makes the bit
+cost explicit. With $T$ of order $N^{3/4}$, for example, the
+required memory is of order $\sqrt N\log_2 N$ bits.
 
 \newpage
-\paragraph{The two later times.}
-Fix the program's coins. After any transcript the answers on all
-unqueried inputs are still independent uniform values. This follows
-by induction, since the next label is determined before its answer.
-In particular the answer stream is independent and uniform.
-If a returned triple uses an unqueried label, condition on the full
-transcript. For a distinct triple that label has probability $1/N$
-of matching a specified other label, even if both are unqueried.
-This accounts for $1/N$. The expected number of triples of equal
-answers in the stream is $\binom T3/N^2$, giving the first bound
-on fully queried successes.
+\paragraph{A partial decoder.}
+Consider a fixed map $d$ from a subset of $[N]$ to $[N]$. Write
+$D_d$ for its domain size and
+$H_d=\#\{v\in\mathrm{dom}(d): F(d(v))=v\}$.
+For each $x$ the event $F(x)\in d^{-1}(x)$ has probability
+$|d^{-1}(x)|/N$. These events are independent and their count is
+$H_d$. Thus
+\[
+ \EE N^{H_d}=\prod_x(1+(1-1/N)|d^{-1}(x)|)\le e^{D_d}.
+\]
+Given at most $W$ fixed decoders, any choice $Z$ depending on
+the function satisfies
+\[
+             \EE[(\ln N)H_{d_Z}-D_{d_Z}]\le\ln W .           \tag{3}
+\]
+Indeed the exponential of the selected score is bounded by the sum
+of the exponentials over all decoders, of expectation at most $W$.
+Apply Jensen's inequality. The subtraction of $D_{d_Z}$ lets each
+state choose on which values to attempt an answer.
 
-Fix $j<k$. Charge a fully queried success here if $j,k$ are the
-second and third query times of its returned labels. Simulate the
-prefix through time $j-1$ using a uniform function $F$. From $j$
-onward give the program a separate tape of independent uniform
-answers, one per query. This has exactly the original transcript
-law by freshness. Keep the prefix function defined on \emph{all}
-inputs, including the unseen ones. We will only use its unseen
-values to upper-bound a count.
+\paragraph{The later positions.}
+Fix all coins. Since every queried input is new, its answer is
+uniform and independent of the transcript so far. Unqueried values
+remain independent and uniform even conditional on the entire
+transcript. If a returned set contains an unqueried label, its
+success probability conditional on that transcript is at most
+$1/N$, by comparison to one other label. The expected number of
+equal $r$-tuples of answers at increasing times is $\binom Tr/N^{r-1}$.
+This proves the first bound.
 
-Fix that tape except for entries $j,k$. For each possible state $z$
-just before $j$ and each $v$, simulate the continuation from $z$
-with both entries set to $v$. The continuation knows the labels
-it queries at $j,k$. If the returned triple is distinct and contains
-both distinct labels, define $d_z(v)$ as its remaining label.
-Use a fixed default on all other continuations. These maps depend
-only on the fixed tape and the program, independently of $F$.
-Unreachable states may be filled out arbitrarily.
+Fix a set $J$ of $r-1$ positions and let $j=\min J$.
+Use a full random function $F$ until just before $j$, then
+independent uniform answers on a fresh tape. This simulates the
+transcript exactly. The unseen entries of $F$ will be used only
+to bound a count.
 
-Let $Z$ be the actual prefix state. Conditional on the prefix
-function and the fixed tape, each pair $(v,v)$ has probability
-$1/N^2$. A charge requires $F(d_Z(v))=v$, since the remaining
-label was queried in the prefix. Its conditional probability is
-therefore at most $H_{d_Z}/N^2$. Average the maximum over $z$
-using page 1 and sum over the $\binom T2$ choices of $j,k$.
-Finally average over the coins. This proves the theorem.
-
-\paragraph{Where the proof stops.}
-A repeated query may require an answer fixed in the prefix.
-An independent continuation tape need not have the correct law in
-that model. In particular, this proof gives no lower bound for
-general algorithms allowed to revisit inputs. The memory counted
-here is the working state, with no oracle-dependent initial advice.
+Fix the tape outside $J$. From each state $z$ and for each common
+answer $v$ at positions $J$, run the continuation. Define $d_z(v)$
+only if the output is distinct and contains all $r-1$ labels from $J$ and
+its remaining label is absent from the entire continuation, starting
+at $j$. Set $d_z(v)$ equal to that remaining label. Invalid runs
+from unreachable states can be discarded.
+The decoders are fixed independently of the prefix function.
 
 \newpage
-\paragraph{More labels, more than one answer, or parallel queries.}
-Let $r\ge2$. Suppose a program returns at most $C$ pairwise disjoint
-$r$-sets at the end. Let $D$ count those that are collisions.
-Allow fixed batches of at most $b$ queries each, keeping $T$ as the
-total number of queries. The entire list of labels for a batch is
-chosen from the state before its answers arrive. The state across
-batch boundaries has width at most $2^S$ and queries remain
-repetition-free. Then
+\paragraph{Using the single output.}
+Let $Z$ be the actual state before $j$. Let $A_J$ be the event
+that the answers at $J$ agree and the decoder is defined for that
+common value. Let $G_J$ be the event that a fully queried winning
+output has $J$ as its last $r-1$ query times. Conditional on $F$
+and the fixed tape, each constant tuple of answers at $J$ has
+probability $N^{-(r-1)}$. Thus
 \[
- \EE D\le \frac CN+\frac1{N^{r-1}}\min\left\{
- \binom Tr,\ \binom T{r-1}(\BB(S)+b-1)\right\}.
+ \Pr(A_J\mid F,\text{fixed tape})=\frac{D_{d_Z}}{N^{r-1}},
+ \qquad
+ \Pr(G_J\mid F,\text{fixed tape})\le\frac{H_{d_Z}}{N^{r-1}} .
+\]
+For the latter event the omitted label must have been queried in
+the prefix and must have image $v$ there. The inequality allows
+additional accidental matches in the unused part of $F$.
+Using (3) and averaging gives
+\[
+       (\ln N)\Pr(G_J)-\Pr(A_J)\le\frac{\ln W}{N^{r-1}} .
 \]
 
-Order positions within each batch. Charge a fully queried output
-to its last $r-1$ positions. At most one returned set can use
-these positions, by disjointness. Cut just before the batch
-containing the first charged position. If the omitted input lies
-before this batch, fix the suffix tape except for the charged
-positions. Setting them all to $v$ again leaves a unique missing
-label to decode whenever a charge occurs. Each such constant tuple
-has probability $N^{-(r-1)}$. The other possibility is that the
-omitted input lies earlier in the same batch. There are at most
-$b-1$ choices for that position and each full tuple of positions
-has equal answers with probability $N^{-(r-1)}$. Sum these bounds,
-or count all $\binom Tr$ tuples directly. Conditional on the
-transcript each output with an unqueried label costs at most $1/N$.
-This proves the display. The same proof allows the state width to
-vary, using the bound at the corresponding batch boundary in each
-summand.
+The simulations at different cuts all have the actual transcript
+law. Invalid outputs have no attempts. The events $A_J$ are specified by that transcript, so we can
+count them on the same run. If all output labels were queried,
+$J$ must contain their last $r-1$ positions. If exactly one was
+unqueried, $J$ must contain the other $r-1$ positions. If more
+were unqueried, no $J$ works. Thus $\sum_J\Pr(A_J)\le1$.
+Meanwhile $\sum_J\Pr(G_J)\ge p-1/N$. This proves (1) after averaging
+over the coins. For $p\ge1/2$ and sufficiently large $N$,
+$(p-1/N)\ln N-1\ge(\ln N)/4$. Rearranging gives the lower bound in (2).
 
-\paragraph{Scope of the formal verification.}
-For a fixed schedule of distinct queries, Lean proves
+\paragraph{Other output rules.}
+For at most $C$ pairwise disjoint returned $r$-sets, let $Y$ count
+the successful ones. With fixed batches of size at most $b$, choose
+all inputs of a batch before seeing its answers. If width $W$ is
+enforced at batch boundaries, then
 \[
- p\le 1/N+T^2\min(T,s+3)/N^2
+ \left(\EE Y-\frac CN-\frac{(b-1)\binom T{r-1}}{N^{r-1}}\right)\ln N
+ \le C+\binom T{r-1}\frac{\ln W}{N^{r-1}}.
 \]
-for integer $s$ and width at most $2^s$. It counts ordered pairs
-with a looser constant and uses a base-two moment. Taking
-$s=\lceil S\rceil$ suffices. The file covers arbitrary terminal
-triples and includes the average over independent finite coins.
-The adaptive, parallel and multiple-output extensions and the
-optimized logarithmic factor are written proofs only.
+Order positions inside each batch. Charge a fully queried win to
+its final $r-1$ positions $J$. Cut at the start of the batch containing
+$j$. At most one returned
+set can contain the charged labels by disjointness. The remaining
+label either predates the batch, is unqueried, or occurs earlier
+in that batch. The first two cases use the same proof with at most
+$C$ attempts in total. For the last case count at most $b-1$
+additional positions per $J$, each giving equal answers with
+probability $1/N^{r-1}$ for the full tuple.
 
-\smallskip
-{\small
-The question and extensions are motivated by
-\href{https://aicr.info/p/three-way-collision-bounded-memory/}{Farshim's AICR problem and its hub}.
-\href{https://eprint.iacr.org/2020/229}{Dinur (2020)} treats many
-colliding pairs. Theorem 5 of
-\href{https://eprint.iacr.org/2025/1550}{Guo, Nan and Yao (2025)}
-gives a search algorithm with auxiliary hashes, under different query
-rules. Neither comparison supplies the bound proved here.}
+\newpage
+\paragraph{Matching upper bound for a single output.}
+Set $u=\lfloor T/r\rfloor$ and $m=\lceil 2^r(N/u)^{r-1}\rceil$.
+For sufficiently large $C_r$ in (2), $m\le u$. Indeed $u\ge T/(2r)$
+and it suffices that $u^r\ge2^r N^{r-1}$.
+Choose disjoint groups of inputs of sizes $m,u,\ldots,u$ in advance.
+Store the answers for the first group. For each stored answer
+record the first matching position in each subsequent group, if any.
+Keep separate records even for equal answers. A record with all
+$r-1$ matches gives a valid output. Use any spare queries on unused
+labels. All records and the output fit in $O_r(m\log_2 N)$ bits.
+
+Let $Y$ count equal-answer tuples with one input per group.
+Then $\mu=\EE Y=m(u/N)^{r-1}\ge2^r$. For a fixed tuple conditioned
+on equality, a second tuple sharing $h\ge1$ positions is equal with
+probability $N^{-(r-h)}$. For a fixed set of shared positions there
+are at most $u^{r-h}$ such tuples. Disjoint tuples are independent.
+Including the identical tuple gives
+\[
+ \EE Y^2\le\mu^2+\mu\sum_{h=1}^r\binom rh(u/N)^{r-h}
+             \le\mu^2+2^r\mu.
+\]
+Cauchy--Schwarz gives $\Pr(Y>0)\ge\mu^2/\EE Y^2\ge1/2$.
+This proves (2).
+
+\paragraph{Scope of verification.}
+For fixed schedules of distinct queries and $r=3$, the Lean module
+\texttt{Sharp.lean} imports \texttt{Proof.lean} and proves
+\[
+  (p-1/N)\ln N-1\le T^2(\ln W)/N^2 .
+\]
+It charges all ordered pairs, including zero terms. For fixed
+schedules it requires the omitted label to be in the prefix.
+It includes arbitrary sink labels and a finite independent coin
+average. The deterministic corollary gives
+$N^2\ln N\le8T^2\ln W$ when $N\ge4$, $\ln N\ge8$ and $p\ge1/2$.
+The adaptive argument, general $r$, batches, and upper bound are on
+paper. Repeated queries invalidate the fresh tape simulation.
+
+\medskip
+{\footnotesize
+[1] P. Farshim, \href{https://aicr.info/c/0007/}{AICR 0007}, including the target, prior bounds and a matching strategy up to logarithms.\smallskip\par
+[2] \href{https://eprint.iacr.org/2020/229}{Dinur (2020)} treats many pairs.
+\href{https://eprint.iacr.org/2025/1550}{Guo, Nan and Yao (2025), Theorem 5} uses different query rules.\par\smallskip
+Sarvesh Kapre directed the research. OpenAI Codex developed the argument and formalization. Independent review and priority checks remain.}
 \end{document}

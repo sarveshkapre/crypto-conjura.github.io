@@ -68,27 +68,28 @@
   "rebuild": "python3 scripts/build_lean_html.py c/0004/lean   # needs pygments"
  },
  "c/0007": {
-  "input_digest": "7eb869f129eba6f2",
+  "input_digest": "e0359e53643f2f6c",
   "inputs": {
    "c/0007/latex/main.tex": "29c254264f9c2038",
-   "c/0007/latex/proof.tex": "6561652e1b2254c1",
+   "c/0007/latex/proof.tex": "8b71b1387368f12a",
    "latex/cls/aicr-conjecture.cls": "f8be658ffe91e272",
    "latex/cls/aicr-solution.cls": "143707eee68f7937"
   },
   "outputs": {
    "c/0007/pdf/main.pdf": "68dcfa36bb2cda78",
-   "c/0007/pdf/proof.pdf": "67f65f8f6e82e3a7"
+   "c/0007/pdf/proof.pdf": "cbdf2039e61040b1"
   },
   "rebuild": "scripts/build_paper.sh c/0007/latex   # and any other .tex beside it"
  },
  "c/0007/lean/html": {
-  "input_digest": "4c11b4736ee4c678",
+  "input_digest": "4a4328cb687c1e88",
   "inputs": {
    "c/0007/lean/Proof.lean": "c64db66e78571eef",
-   "c/0007/lean/lakefile.toml": "0c350784b1bceccb"
+   "c/0007/lean/Sharp.lean": "3d041eaacce5041b",
+   "c/0007/lean/lakefile.toml": "c9568adbdac745df"
   },
   "outputs": {
-   "c/0007/lean/html/index.html": "ff462e5fc72c80ba"
+   "c/0007/lean/html/index.html": "3ab6094111bd96c0"
   },
   "rebuild": "python3 scripts/build_lean_html.py c/0007/lean   # needs pygments"
  },

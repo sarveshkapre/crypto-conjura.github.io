@@ -1,5 +1,5 @@
 name = "aicr0007"
-defaultTargets = ["Proof"]
+defaultTargets = ["Proof", "Sharp"]
 
 [[require]]
 name = "mathlib"
@@ -8,3 +8,6 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
 name = "Proof"
+
+[[lean_lib]]
+name = "Sharp"

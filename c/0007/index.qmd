@@ -97,9 +97,9 @@ At $k=2$ memory is free: Pollard's rho method with Brent's cycle detection finds
 
 ## Proof
 
-[View PDF](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · [Lean proof](lean/html/) · [Raw source](lean/Proof.lean)
+[View PDF](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · [Lean proof](lean/html/) · [Basic bound](lean/Proof.lean) · [Sharp bound](lean/Sharp.lean)
 
-Order the three returned inputs by when they were queried. Just before the middle query, the state must retain enough information to name the first input. Fix the two later times and the other future answers. Each possible state now gives a decoder from the common value to the first input. A fixed decoder makes one correct guess on average over the whole random function. An exponential moment bounds how many guesses the best of the $W$ decoders can get right.
+Suppose all three returned inputs were queried. Order them by query time. Just before the middle query, the state must retain enough information to name the first input. Fix the two later times and the other future answers. Each possible state now gives a decoder from the common value to the first input. A fixed decoder that attempts every value makes one correct guess on average. An exponential moment bounds how many guesses the best of the $W$ decoders can get right.
 
 For a fixed repetition-free schedule, `ReadOnce.triple_bound` gives
 $$
@@ -109,18 +109,24 @@ $$
 The $1/N$ term allows a returned input that was never queried.
 For $N\ge4$ and success at least $1/2$, `half_success` gives $N^2\le4T^3$ and $N^2\le4T^2(s+3)$. Taking $s=\lceil\log_2 W\rceil$ proves the claimed curve. The file also gives the probability bound with independent coins.
 
+The program can return only one triple. Count only guesses actually selected by the output. The two later query positions are then unique. This gives the stronger result in `ReadOnce.bit_bound`,
+$$
+(p_{\rm success}-1/N)\ln N - 1 \le T^2(\ln W)/N^2.
+$$
+For $\ln N\ge 8$ and success at least $1/2$, `bit_half` gives $N^2\ln N\le 8 T^2\ln W$.
+
 **Formal scope.** Lean checked the finite inequalities for arbitrary fixed schedules without repeats. The correspondence with the branching program definition has an AI check and awaits human review. The [model comparison and build instructions](https://github.com/crypto-conjura/crypto-conjura.github.io/blob/main/c/0007/lean/MATCH.md) describe the encoding of levels, transitions and terminal triples.
 
 ## Discussion
 
 The written proof also allows adaptive choices as long as every query is fresh. This covers schedules that adapt between blocks. A fresh answer is uniform given the transcript, so after the cut one can generate answers independently of the prefix function. A repeated query can require a particular old answer, invalidating this step. The unrestricted adaptive problem remains open.
 
-Page 3 of the note treats parallel batches and disjoint output sets. These extensions and the improved logarithmic factor on page 1 are informal. Compare [Dinur's bound for multiple pairs](https://eprint.iacr.org/2020/229) and [Guo, Nan and Yao, Theorem 5](https://eprint.iacr.org/2025/1550), a search algorithm with auxiliary hashes. See the [problem page](/p/three-way-collision-bounded-memory/) for the other models.
+The written proof gives matching memory bounds up to constants for each fixed collision size, beyond a sufficiently large constant times its birthday threshold. Page 3 treats parallel batches and disjoint outputs. The two-input case is compatible with the discussion of Pollard’s rho above. Cycle finding may revisit inputs. Compare [Dinur's bound for multiple pairs](https://eprint.iacr.org/2020/229) and [Guo, Nan and Yao, Theorem 5](https://eprint.iacr.org/2025/1550), a search algorithm with auxiliary hashes. See the [problem page](/p/three-way-collision-bounded-memory/) for the other models.
 
 ## Open obligations
 
 - [ ] Independently check the match between the Lean theorem and the branching program definition.
-- [ ] Check the fresh-answer argument and the extension to batches, then formalize them.
+- [ ] Check the adaptive argument, the extension to batches and the matching upper bound.
 - [ ] Determine which lower bounds persist when queries can repeat.
 
 :::

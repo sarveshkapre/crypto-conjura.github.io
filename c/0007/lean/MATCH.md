@@ -22,17 +22,30 @@ The proof uses a base-two exponential moment, charges at most $T^2$ pairs, and k
 
 Take $s=\lceil\log_2 W\rceil$. Width one fixes the output for each choice of coins and cannot succeed half the time. Otherwise $S=\log_2 W\ge1$, so $s+3\le5S$. The two inequalities imply $T^3\ge N^2/4$ and $T^2 S\ge N^2/20$. This last translation to real logarithms and asymptotic notation is on paper.
 
-The sharper moment optimization, adaptive queries without repeats, parallel batches and disjoint outputs in the note are outside the formal claim.
+## The stronger bound
+
+`Sharp.lean` imports the basic proof. For the same schedules and arbitrary sink labels, `ReadOnce.bit_bound` gives
+
+$$
+(p - 1/N)\ln N - 1 \le T^2 (\ln W)/N^2.
+$$
+
+`bit_randomized` gives the same inequality after averaging over independent finite coins. For a fixed program, `bit_half` gives $N^2\ln N\le 8T^2\ln W$ when $N\ge 4$, $\ln N\ge 8$ and $p\ge1/2$. Dividing by $\ln 2$ converts both logarithms to bits.
+
+The proof charges only the last two output positions and requires the omitted label to be in the prefix. The schedule is fixed so the decoder can check this condition. The adaptive proof on paper relaxes this to absence from the suffix. The probability estimate in Lean sums over all ordered pairs, with zero terms for pairs out of order.
+
+The general collision size, adaptive queries without repeats, parallel batches, disjoint outputs and matching upper bound are written proofs only.
 
 ## Reproduction
 
 Use the toolchain and Mathlib revision pinned in this directory.
 
 ```sh
-lake build Proof
+lake build Proof Sharp
 lake env leanchecker --verbose Proof
+lake env leanchecker --verbose Sharp
 ```
 
-The three axiom reports in `Proof.lean` contain only `propext`, `Classical.choice` and `Quot.sound`. The checker replays declarations from this module against its imported environment. The repository's top-level Lean workflow does not build this directory.
+The six axiom reports in the two modules contain only `propext`, `Classical.choice` and `Quot.sound`. The checker replays declarations from each module against its imported environment. The repository's top-level Lean workflow does not build this directory.
 
 Sarvesh Kapre directed the investigation. OpenAI Codex developed the argument and Lean proof.
