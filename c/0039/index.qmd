@@ -14,7 +14,7 @@ status:
   statement_informal: ai
   statement_formal: open
   statement_match: open
-  proof_informal: open
+  proof_informal: ai
   proof_review: ai
   proof_formal: open
 difficulty:
@@ -22,12 +22,10 @@ difficulty:
   note: "The one known construction (the source's Theorem 2) runs the witness-encryption extractor directly inside the security reduction: the statement being encrypted to is always true, so plain indistinguishability security is vacuous there and only an extractor recovers the signatures the reduction needs. No known technique reaches the same reduction without extraction, and post-quantum extractable witness encryption itself has no satisfying instantiation, so a positive resolution needs a genuinely different construction or proof strategy, not a tightening of the existing one."
   by: ai
 status_summary: >-
-  Open: whether threshold one-shot decryption (for every corruption threshold $f<1/2$)
-  follows from one-shot signatures and an ordinary, non-extractable witness encryption
-  scheme. The one known construction needs the witness-encryption extractor to run its
-  security reduction, and the source paper leaves open whether extractability can be
-  weakened or dropped altogether.
-status_updated: 2026-08-19
+  The mathematical statement permits a full quorum before any partial
+  decryption. Removing extractability under a cumulative corruption cap
+  remains open.
+status_updated: 2026-12-15
 relations: []
 lean:
   mode: none
@@ -36,13 +34,13 @@ sources:
 tags: [iog]
 revision: 1
 statement_sha: "78e7e0f707dbe22eee6122fe8ded3cc1c07d4e368c034915c55e879a40b963ef"
-status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>"
+status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>"
 ---
 
 <!-- status:start -->
-<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>
+<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>
 
-*Statement: AI-written, not yet formalized. Proof: open -- no attempt yet.*
+*Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized.*
 <!-- status:end -->
 
 <!-- topics:start -->
@@ -73,29 +71,25 @@ This is the harvester's formalization of the strongest reading of the source's o
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[Quorum calculation (PDF)](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · [Lean for finite steps](lean/Quorum.lean) · Full formal proof — *open*
 
-Open. The source proves the positive result only under extractable witness encryption (Theorem 2, p. 20) and reports no progress toward removing that assumption anywhere in the paper — every later result (Theorems 3–5, its three proactive secret sharing protocols) is built on Theorem 2 and inherits the same dependency.
+**A definition issue comes first.** The remark in the [AICR statement](pdf/main.pdf) already identifies the noncumulative count. [Cojocaru, Kiayias, Shen and Wallden](https://eprint.iacr.org/2026/1072) explain the single-receiver obstruction on pages 5 and 16. Together these have a consequence even before the first partial decryption.
 
-**Why the obvious fix does not work.** Indistinguishability security only promises something when the statement being encrypted to is *false*. In this construction the statement is "at least $(1-f)n$ committee members signed this tag," which is true whenever the protocol runs honestly — so an indistinguishability-secure witness encryption scheme gives the reduction nothing to work with once a real adversary is plugged in, and the extractor is not a proof convenience but the entire mechanism that recovers signatures to forge with.
+For $n=5t$ and $f=2/5$, a party can initially hold $2t$ honestly generated private keys. The test $|J'|+1\leq fn$ permits another $t$ unused keys in one phase. This gives a full correctness quorum of $3t$ keys. The note proposes that in the AICR experiment giving both ciphertexts to that party, ordinary correctness with error $\epsilon$ implies joint success at least $1-\epsilon-2\sqrt{\epsilon}$ for two distinct equal-length messages. A cumulative cap forbids this quorum.
 
-**What would count as progress short of a full resolution.** The source's own examples — extractable witness encryption in the algebraic group model, or from lattice-based knowledge assumptions — would weaken the assumption without eliminating it, and the paper counts that as meaningful progress in its own right. The conjecture above is the stronger, cleaner claim: no knowledge-type assumption at all.
-
-**What a negative resolution would look like.** The source never frames the question as a separation or a black-box impossibility, and neither does this page: a negative answer would need to exhibit some constant $f < 1/2$ for which no such scheme follows from these hypotheses, however that is shown.
+Lean checks the counts, the one-phase range, the cumulative exclusion and a norm inequality. The quantum argument is informal.
 
 ## Discussion
 
-The paper's title promises proactive secret sharing without erasures, and it delivers that — but the delivery is bought with a knowledge-type assumption that is, by the paper's own account, only understood post-quantumly from "strong knowledge-type assumptions," with no satisfying instantiation. That leaves the headline feasibility result standing on ground shakier than the primitive it is meant to explain: erasure-freeness is a physical assumption traded for extractability, a cryptographic one, and it is not obvious that is a good trade until someone either removes the second assumption or shows it cannot be removed.
+**Which game?** The source prose on page 17 describes a cumulative restriction on unused keys. Experiment 2, line 14, tests the new batch size plus one. Line 9 omits the challenge ciphertexts from the displayed arguments. The AICR mathematical statement supplies them. The note concerns that explicit AICR version. It does not establish the existence of the primitives in the premise.
 
-The single-receiver impossibility sharpens why the threshold structure is not just a convenience: a lone receiver can run decryption in superposition, measure, and rewind to recover an undisturbed key, which is exactly the attack behind single-decryptor encryption. Thresholding blocks this because a majority of *distinct* one-shot signing keys must be genuinely consumed — but nothing about that argument touches extractability, so the two features of the construction (thresholding, and the extractable-witness-encryption reduction) are solving different problems, and only the second is what this page is about.
-
-**Checked against the literature, 2026-08-19.** Searched "one-shot signatures witness encryption extractability 2026," "threshold one-shot decryption non-extractable witness encryption," and reviewed the recent one-shot-signature literature (Shmueli–Zhandry, CRYPTO 2025; arXiv 2510.10899; arXiv 2507.12456; arXiv 2606.23612); none address removing the extractability requirement from a threshold-one-shot-decryption-style reduction, or building the primitive from indistinguishability-secure witness encryption alone, and the source (eprint 2026/1072) is itself only about three months old. Verdict: still open.
+**The research question remains open.** With a cumulative budget, Theorem 2 of the source uses an extractor to recover signatures from a successful distinguisher. Ordinary witness encryption only promises indistinguishability on false instances. The source also asks about weaker knowledge assumptions. Its construction does not settle the stronger elimination question. The targeted literature check on December 15, 2026 found no resolution of that question.
 
 ## Open obligations
 
-- [ ] Construct threshold one-shot decryption (Definition 10) from one-shot signatures and indistinguishability-secure witness encryption alone, for some constant $f < 1/2$, or show no such construction exists.
-- [ ] Failing full elimination, instantiate the paper's weaker reading: extractable witness encryption from a more structured or restricted knowledge assumption than general knowledge soundness, post-quantum.
-- [ ] Determine whether the reliance on an extractor is inherent to any proof of this shape, or an artifact of this particular reduction.
-- [ ] Formalize the statement in Lean. One-shot signatures, witness encryption, and the threshold one-shot-decryption experiments need writing down first; no formalization of superposition-query security games exists in Mathlib.
+- [ ] Review the experiment with the source authors, including the delivery of residual states and ciphertexts.
+- [ ] Track any change to the corruption rule as a distinct statement.
+- [ ] Prove or refute the existence implication for the intended cumulative budget.
+- [ ] Formalize the experiment and the quantum argument.
 
 :::

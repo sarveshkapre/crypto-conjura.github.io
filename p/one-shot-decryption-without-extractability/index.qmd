@@ -19,11 +19,15 @@ From Cojocaru, Kiayias, Shen and Wallden, [*Proactive Secret Sharing without Era
 
 The construction witness-encrypts to the statement "at least $(1-f)n$ of the committee signed this tag." That statement is always *true* when honestly generated, so plain indistinguishability security of the witness encryption is vacuous against it — the proof needs an actual extractor to pull $(1-f)n$ one-shot signatures out of a successful distinguisher, one of which lets it forge a second signature and break one-shot-ness. There is no known substitute technique, and the paper reports no progress toward one.
 
+## Which corruption rule applies?
+
+The [quorum note](/c/0039/) uses the noncumulative test identified in the AICR statement. With five members, two initial private keys and one further unused key suffice for a quorum. The intended cumulative cap excludes this case. The assumption question concerns the latter reading.
+
 ## What is settled and what is not
 
 | | status |
 |---|---|
-| one-shot decryption from one-shot signatures + *extractable* witness encryption | **proved** — the source's Theorem 2 |
+| one-shot decryption from one-shot signatures + *extractable* witness encryption | Theorem 2 of the source, subject to the experiment clarification above |
 | the single-receiver (non-threshold) variant | **refuted** — a gentle-measurement rewinding attack breaks it for any threshold |
 | one-shot decryption from one-shot signatures + witness encryption *without* extractability | **open** — tracked as [c/0039](/c/0039/), in the strongest (elimination) reading |
 | the weaker reading — extractability reduced to a structured or restricted knowledge assumption, e.g. an algebraic-group-model or lattice-based instantiation | **also counted by the source as progress**, and not separately tracked here |

@@ -1,0 +1,106 @@
+\documentclass{aicr-solution}
+\runninghead{A QUORUM BEFORE THE FIRST DECRYPTION}
+\hypersetup{pdftitle={A quorum before the first decryption}}
+\begin{document}
+\cjkicker{AICR 0039 \textperiodcentered{} DEFINITION CHECK FOR REVIEW}
+\cjtitle{A quorum before the first decryption}
+\vspace{.8em}
+
+\noindent In a five-member committee, three keys suffice to
+decrypt and two keys may initially be controlled by the same
+party. The written corruption test then permits that party
+to acquire a third unused key. At this point the quorum
+acts as a single quantum receiver.
+
+The remark following the threshold definition in the
+\href{https://aicr.info/c/0039/}{AICR statement} already flags
+the missing cumulative count. Cojocaru, Kiayias, Shen and
+Wallden [1, pp.~5 and 16] explain the single-receiver
+obstruction. We combine these observations to show a
+consequence for the exact AICR game, with an explicit
+correctness error bound. The intended question about
+removing extractability under a cumulative cap remains open.
+
+\section*{1. The two counts}
+
+\noindent We use the linked AICR mathematical statement.
+It supplies both challenge ciphertexts at the final step
+of the one-shot experiment. This matters because line 9
+of Experiment 2 in [1, p.~19] omits those arguments.
+Assume two efficiently selectable distinct equal-length
+messages with correctness error at most $\epsilon$.
+We use the ordinary circuit model in which a quorum can
+run the specified correctness computation locally on the
+received ciphertext, with no external irreversible resource.
+
+Take $f=2/5$ and $n=5t$ for any positive polynomially
+bounded integer $t$, so $fn=2t$. Generate the first $2t$
+key pairs honestly as the initial controlled set $J$ and
+retain their private states. The challenger independently
+generates the rest under the same reference string.
+Before any partial decryption, the first corruption phase
+is allowed to transfer $t$ additional unused keys because
+\[
+  |J'|+1=t+1\leq 2t,\qquad |J|+|J'|=3t>2t.
+\]
+No exemption for a previously used key applies.
+The fixed $3t$ positions now held together have the honest
+joint distribution, and $3t=(1-f)n$ is exactly the
+correctness threshold. No partial-decryption oracle call
+or repeated corruption request is needed.
+
+\newpage
+\section*{2. Correctness suffices}
+
+\noindent Use the same two messages for each challenge pair.
+For a given ciphertext, purify all local partial decryptions
+at the fixed quorum and the final combining algorithm into
+one efficient unitary $V$. Internal classical messages and
+randomness can be kept in work registers by deferred
+measurement. Include a reference register for any initially
+mixed state and leave it untouched. The classical output
+has the prescribed distribution upon measurement.
+
+Fix the classical setup, public keys and challenge messages.
+Write $\psi$ for the purified input including the ciphertexts and clean
+work registers and $e$ for the first decryption's conditional
+error. In $V\psi$, the component with incorrect classical
+output has norm $\sqrt e$. Copy the output in its classical
+basis to a fresh register and undo $V$ on the original
+registers. On the correct component, copying agrees with
+appending the fixed correct message. On the other component
+the two isometries differ by at most $2\sqrt e$ in vector
+norm. Inverting preserves the distance. Thus the result is
+within trace distance at most $2\sqrt e$ of the original
+state with the correct first message appended.
+
+Apply ordinary quorum decryption to the second ciphertext.
+On the ideal restored state, the first guess is correct
+and the second has its ordinary correctness probability.
+Trace distance bounds the loss in joint success. Averaging,
+using $\mathbb E\sqrt e\leq\sqrt{\mathbb E e}$ and correctness
+for each challenge marginal, gives
+\[
+ \Pr[\text{both guesses correct}]\geq
+ 1-\epsilon-2\sqrt{\epsilon}.
+\]
+This contradicts the required $1/2$ plus negligible bound
+when $\epsilon$ is negligible. Independence of the two
+conditional errors is unnecessary.
+
+\paragraph{Scope.}
+The incompatible requirements concern the conclusion of
+the proposed implication. They do not establish its premises.
+The prose of [1, p.~17] describes a cumulative cap.
+With a cumulative budget of $\lfloor fn\rfloor$ unused keys,
+the displayed quorum is forbidden. A revision should also
+specify when residual states are delivered and which
+ciphertexts are visible. The argument gives no impossibility
+for that revised task, and does not assess its construction.
+
+\smallskip
+\noindent{\small [1] A. Cojocaru, A. Kiayias, Y. Shen and
+P. Wallden. \emph{Proactive Secret Sharing without Erasures}.
+\href{https://eprint.iacr.org/2026/1072}{IACR ePrint 2026/1072},
+Definition 10 and Experiment 2.}
+\end{document}
