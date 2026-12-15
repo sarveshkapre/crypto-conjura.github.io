@@ -1,0 +1,429 @@
+\documentclass{aicr-solution}
+\runninghead{ADAPTIVE PRIVATE RETRIEVAL}
+\hypersetup{pdftitle={One oracle address cannot support adaptive private retrieval}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\II}{\mathrm I}
+\newcommand{\negl}{\mathrm{negl}}
+\begin{document}
+\cjkicker{AICR 0107 \textperiodcentered{} PROPOSED PARTIAL RESULT}
+\cjtitle{One oracle address cannot support\\adaptive private retrieval}
+\vspace{.65em}
+\noindent Suppose a client can read an encoded database adaptively.
+The client may call a secret random function at an address determined
+by earlier replies, and use the result to decide what to read next.
+The address may depend on hidden coins. Even with arbitrary
+polynomial preprocessing, we claim that one such address cannot
+suffice for private retrieval with sublinear locality.
+
+\section*{1. Statement}
+
+\noindent Use secret-key private information retrieval as in Lin,
+Mook and Wichs (LMW) [1, Definitions 2.1--2.3]. The database
+has $N$ bits, with $N$ polynomial in the security parameter
+$\lambda$ and tending to infinity. The key is generated
+independently of the database. Lookups have fresh coins and
+no persistent state. Assume negligible worst-case error and
+negligible distinguishing advantage after any polynomial number
+of learning lookups. Write $\ell$ for the worst-case number
+of distinct stored bits read in one lookup.
+
+\paragraph{One-address bound.}
+In a fully black-box construction from a one-way function, suppose
+the two parties together use at most one distinct input to
+the function per lookup. We propose
+\[
+       \ell+1\ \ge\ (1-h(1/3)-o(1))N,                \tag{1}
+\]
+where $h$ is binary entropy and $1-h(1/3)>0.0817$.
+The address may be revisited. There is no round bound
+apart from polynomial running time. Only calls before the end
+of the simulated requests need count, as detailed below.
+
+We prove a more general condition on how a lookup can mix
+addresses used offline with other addresses. The proof uses
+two likelihoods computed from the same observed transcript.
+The decoder does not receive the offline log. This is the
+point at which the argument differs from transmitting a
+membership filter for the log.
+
+\newpage
+\section*{2. Model and disclosure}
+
+\noindent We first work with a passive server and a secret
+random table $R$ [1, Definitions 4.1--4.2]. The table contains
+independent uniform answers, one block per address. Only a
+finite portion is needed, of polynomial address and answer
+length. Preprocessing of $X$ produces a fixed-length array
+$E$. The client requests locations in adaptive batches and
+receives exactly their contents. The transcript $T_i$ includes
+the requests, replies and stopping decision. Take a specified
+cut after all observable decisions, followed by arbitrary
+local decoding. The request phase can include the entire run.
+
+Let $F$ contain the offline tapes, key, and full oracle log
+from key generation and preprocessing, with set of addresses
+$J$. Put the key generation addresses in $K\subseteq J$.
+More generally include in $K$ the addresses of a fixed
+polynomial-query offline computation independent of $X$,
+reproducible from $R$ and the offline tapes. Include this
+computation in $F$ too. Conditioned on $X=x,F,E$, the entries
+off $J$ remain independent uniform blocks, since every such
+completion replays the log. Count only distinct request-phase
+addresses outside $K$.
+
+\paragraph{Disclosure.}
+For fixed $x$ and any $i,j$, repeated privacy implies
+\[
+ \TV((F,E,T_i),(F,E,T_j))\le \negl(\lambda).
+\]
+Here the observer is unbounded and has no table access.
+Following [2] and [1, Section 5.3], take $B$ independent
+fair bits $M$ choosing $i$ or $j$ in fresh invocations.
+For $V$ consisting of $E$ and all transcripts, any two
+conditional laws given the bits differ by at most
+$2B\delta_B$, with $\delta_B$ the advantage bound for
+$B-1$ learning runs. Change one coordinate at a time and
+permute it to the end, using conditional independence and
+statelessness. Coupling $M$ given $V$ to an independent
+uniform string costs a mismatch flag and at most $B$ bits
+on mismatch. Hence $\II(M;V)\le1+2B^2\delta_B$.
+If the displayed distance is $d$, the optimal test using
+$F,E$ and one transcript has error $(1-d)/2$.
+Conditional subadditivity now gives
+\[
+ Bd^2/(2\ln 2)\le \II(M;F,V)\le |F|+1+2B^2\delta_B.
+\]
+Take $B$ polynomially larger than the fixed polynomial
+record length by an arbitrarily high polynomial factor.
+
+\newpage
+\section*{3. Resampling and the two likelihoods}
+
+\noindent Fix $x,F,E$ and draw a completion $R$ from this
+conditional law. Use an independent table $G$ for entries
+outside $J$ during requests, and $R$ on $J$. Call this
+the reference experiment for index $i$. Its transcript
+has the honest law and is independent of the completion
+outside $J$. Thus attaching $R$ to the disclosed record
+preserves the distance bound of Section 2. Attaching the
+table used to make an ordinary transcript need not do so.
+
+Classify a reference path by its distinct request addresses
+outside $K$. Write $h_t,c_t,m_t$ for the probabilities
+of transcript $t$ and the following respective cases,
+averaging over the client tape and $G$.
+\begin{enumerate}
+\item All counted addresses belong to $J$, including the
+case of no counted address.
+\item At least one address is counted and all lie outside $J$.
+\item Both kinds occur.
+\end{enumerate}
+Write $\mu_t=h_t+c_t+m_t$ and $p=\E\sum_t h_t$,
+$m=\E\sum_t m_t$, averaging over uniform $X$, setup and
+uniform index. For (1) we have $m=0$.
+
+\paragraph{Two simulations given the completion.}
+In law $A$ use $R$ everywhere. In law $B$ use $R$ on $K$
+and an independent table on every other request address.
+In both laws the suffix uses $R$ except that any address
+already answered keeps its answer. Let $A_b(t),B_b(t)$
+be the joint probabilities of transcript $t$ and output
+$b$ for fixed $R$, and put $A=A_0+A_1$, $B=B_0+B_1$.
+Use fixed honest time and locality caps and convert any
+invalid action into termination with a special marker
+and default output. Then on every transcript
+\[
+                     h_t\le A(t),\qquad c_t\le B(t).    \tag{2}
+\]
+Use the same coins in the reference and the simulations,
+and the same filler $G$ in law $B$. The relevant paths
+agree step by step, including repeated addresses. This
+argument requires no prediction on a changed path.
+
+\newpage
+\section*{4. Decoding without the log}
+
+\noindent For any possible reference transcript $t$, the
+decoder can compute $A_b(t),B_b(t)$ given $i,R$, offline
+tapes and $t$. Reproduce the key and $K$. Enumerate all
+client tapes and, for $B$, all filler tables, feeding the
+recorded replies and rejecting a mismatch of requests or
+stopping decision. The true array agrees with the replies,
+so each surviving path has exactly its original probability
+weight. No access to any other stored bit or to $J$ is
+required. This computation can be unbounded.
+
+Write $e_t=A_{1-x_i}(t)$ and $f_t=B_{1-x_i}(t)$.
+For worst-case correctness error $\varepsilon$,
+\[
+      \E\sum_t e_t\le\varepsilon,\qquad
+      \E\sum_t f_t\le\varepsilon+p+m.                 \tag{3}
+\]
+The first is correctness. For the second, complete a
+reference path using $G$ on its visited addresses outside
+$J$ and $R$ elsewhere. This has the honest output law.
+Conditional on the path and its queried values, the unused
+off-log entries are still independent uniform, so using the
+unused entries of $R$ preserves the law. The completed run
+and $B$ agree on the second class, including in the suffix.
+The other two classes together cost at most $p+m$.
+This uses the patched decoding idea of [1, Section 5.2].
+
+\paragraph{The prediction.}
+For $0<s\le1$ use the following conditional mean for a
+randomized guess in $\{-1,+1\}$ with bit one positive.
+\[
+  D(t)=
+   \frac{A_1(t)-A_0(t)+(s/3)(B_1(t)-B_0(t))}
+        {A(t)+s B(t)}.                                \tag{4}
+\]
+Set it to zero on zero denominator or a failure marker.
+Its magnitude is at most one. A possible reference transcript
+never has a failure marker. The factor $1/3$ discounts
+the law that may have resampled a logged entry.
+Equation (3) holds after averaging over the completion.
+It need not hold separately for each completion.
+
+\newpage
+\section*{5. Why the prediction has bias}
+
+\noindent Write $Y=2x_i-1$. Suppress $t$ in the masses
+and write $u=h_t$, $v=c_t$, $w=m_t$. By (2),
+$s(u+v)\le A+sB$. We claim
+\[
+\begin{aligned}
+ (u+v+w)YD(t)\ \ge\ &
+      u+v/3-w-(2s/3)B\\
+      &{}-(2/s)e_t-(2/3)f_t.
+\end{aligned}\tag{5}
+\]
+The mixed term loses at most $w$. On the other two terms,
+the wrong outputs in (4) cost at most $(2/s)e_t+(2/3)f_t$
+by the preceding denominator bound. For the positive part,
+\[
+ (u+v)\frac{A+sB/3}{A+sB}
+  =\frac{u+v}{3}+\frac23\frac{(u+v)A}{A+sB}
+  \ge\frac{u+v}{3}+\frac23(u-sB),
+\]
+since $u\le A$. If the denominator vanishes, $u=v=0$ and
+(5) still holds. Failure markers also have $u=v=w=0$.
+
+Sum (5) over transcripts and average. Using (3), the
+correlation on the reference for the requested index is
+at least
+\[
+\begin{aligned}
+ &p+(1-p-m)/3-m-2s/3\\
+ &\hspace{2em}{}-2\varepsilon/s-(2/3)(\varepsilon+p+m)\\
+ &=1/3-2m-2s/3-(2/s+2/3)\varepsilon.
+\end{aligned}\tag{6}
+\]
+The unknown probability $p$ cancels. For negligible
+$\varepsilon$ take $s=1/\lambda$.
+
+\paragraph{What transfers.}
+For each fixed database and index replace the reference
+in (6) by the one for index $1$. Section 2 and the independent
+completion in Section 3 change the correlation by at most
+a negligible amount. Only $R$, the offline tapes, the
+transcript and the target index enter (4). The prediction
+never sees $G$ or the reference client coins.
+
+\newpage
+\section*{6. The encoding}
+
+\noindent Use public randomness $W$ consisting of the original
+table $R$, offline random tapes, an independent filler table
+and a fresh client tape for index $1$. Before conditioning
+on the offline record, $W$ is independent of uniform $X$.
+Use those tables and coins to generate the index-$1$
+reference. Conditional on $X,F,E$ this realizes exactly
+the joint law used in Section 3.
+
+When at most one address is counted, record one selector
+bit saying which table supplies it. If there is no such
+address either choice works. Record the stored bit at each
+first read in order, padded to $\ell$ bits. The decoder
+can now replay all the requests, including revisits and
+termination, without the array. It then discards the selector,
+reference tape and filler and uses (4) on the resulting
+transcript for each desired index.
+
+By (6), average bit error is at most $1/3+o(1)$. If $C$
+denotes the message, the optimal deterministic predictors
+from $W,C$ have no larger average error. For errors $a_i$
+of these predictors, conditional subadditivity, the entropy
+of the error bits and concavity give
+\[
+ N-\ell-1\le\HH(X\mid W,C)
+     \le\sum_i h(a_i)\le N h\left(\sum_i a_i/N\right).
+\]
+This proves (1).
+
+\paragraph{More calls.}
+With any polynomial number of probes, send a flag for
+each of the three classes using two bits. On a pure path,
+the same replay works using just its class. On a mixed path
+guess fairly. This loses at most the probability of a mixed
+path at the reference index. Choose a fixed index minimizing
+that probability, which is at most $m$. Section 5 then gives
+correlation at least $1/3-3m-o(1)$ using $\ell+2$ bits.
+
+Consequently a scheme with $\ell=o(N)$ must have
+$m\ge 1/9-o(1)$, for every permitted choice of $K$.
+Otherwise a subsequence with constant positive correlation
+would contradict the entropy bound. Section 8 gives a sharper
+structural test when the number of calls is bounded.
+
+\newpage
+\section*{7. Calls before the first reply}
+
+\noindent In (1) one can allow an arbitrary polynomial number
+of probes before seeing any database replies. Suppose at most
+one distinct new address is used afterwards in the request
+phase. Addresses visited before the first reply can be
+revisited. We explain why this still forces (1).
+
+For each index, simulate the client through its first request
+on $M$ independent training tapes using $R$. These simulations
+require no stored bits. Include their query logs, and the key
+generation log, in $K$. Training coins are additional offline
+tapes. They are hidden from the actual scheme. The passive
+simulation in Section 9 may batch reads, or request each bit
+as soon as the computing server first touches it.
+
+Fix $x,R$ and the original setup. For each of at most $P$
+preprocessing addresses, let $a$ be its probability of being
+visited before the first reply for the target index. The
+chance it occurs in a fresh prefix but in none of its training
+prefixes is
+\[
+                  a(1-a)^M\le1/(M+1)
+\]
+by disjointness of the events of a unique visit among the
+$M+1$ independent runs. Hence with exception probability
+at most $\eta=P/(M+1)$ every pre-reply probe outside $K$
+is off the log. Choose $M$ polynomial with $\eta=o(1)$.
+
+\paragraph{Modification of the two laws.}
+Use the fresh table for all counted pre-reply addresses
+in both simulations. Keep every answer on a revisit,
+including in the suffix. For the one new counted address
+after the first reply, $A$ uses $R$ and $B$ uses the fresh
+table. Classify by this last address alone, putting exceptions
+in the mixed class. The couplings in (2) still work.
+The error of $A$ is at most $\varepsilon+\eta$, because
+before the first exception every off-log first use receives
+an independent uniform answer. Completing unused entries
+as in Section 4 preserves the output law. The fresh error
+bound is unchanged with $m\le\eta$. Take
+$s=\sqrt{\varepsilon+\eta}+1/\lambda$ for large $\lambda$.
+A flag and selector now suffice for replay except on the
+exceptional paths. The extra constant bit is absorbed by
+the $o(N)$ term of (1).
+
+\newpage
+\section*{8. Two addresses and the order of visits}
+
+\noindent Suppose at most a fixed $q$ addresses are counted,
+with the ordinary cut of Section 2. Mark their first uses
+in order with $1$ for membership in $J$ and $0$ otherwise.
+Pad to $q$ bits by repeating the last bit, using ones on
+the empty path. Let $p_z$ denote the probability of mask
+$z$ averaged as in Section 3. Write $A_z$ for the simulated
+law that uses $R$ at ones and filler at zeros, preserving
+answers through the suffix. Put $U(t)=\sum_z A_z(t)$,
+summing over both output bits inside each likelihood.
+Each mask's contribution to $\mu_t$ is at most $A_z(t)$
+by path replay, hence $\mu_t\le U(t)$.
+
+For a fixed mask $z$, the average error of $A_z$ is at most
+$\varepsilon+\sum_{w\not\subseteq z}p_w$, where containment
+refers to the sets of ones. Indeed, until the first logged
+probe answered from filler, every unused off-log answer
+is uniform independently of the past, whichever table
+supplies it. Couple these answers to an honest execution.
+A first disagreement requires a logged probe at a zero of
+$z$. The same coupling covers local decoding by caching
+answers and using $R$ on unused addresses.
+
+Use the signed output mass of $A_z$ divided by
+$A_z(t)+sU(t)$, again guessing fairly on a zero denominator.
+The correct-sign part contributes at least $p_z-2^qs$
+by the calculation in Section 5. The wrong-output loss
+is at most twice the preceding error bound divided by $s$.
+All scores transfer to index $1$, with $q$ mask bits and
+$\ell$ replies for exact replay. Under $\ell=o(N)$, for
+each fixed $s>0$ this gives
+\[
+ p_z\le 2^q s+(2/s)\sum_{w\not\subseteq z}p_w+o(1). \tag{7}
+\]
+
+\paragraph{Consequences.}
+The all-ones mass tends to zero. No chain of masks under
+inclusion can carry $1-o(1)$ mass, by applying (7) down
+the chain on any convergent subsequence and then sending
+$s$ to zero. For $q=2$ we can quantify both orders.
+Use the signed output of $A_{00}$ divided by its own mass.
+On the $00$ component, the loss from wrong outputs is at most
+$2(\varepsilon+1-p_{00})$ by domination. The rest contributes
+at worst $-(1-p_{00})$. Thus $4p_{00}-3\le o(1)$.
+Let $a=\min(p_{01},p_{10})$. The larger of these two masses
+is at least $1/4-a-o(1)$ and, by (7) at $s=1/32$, at most
+$1/8+64a+o(1)$. Thus $a\ge1/520-o(1)$.
+
+\newpage
+\section*{9. Scope and priority}
+
+\noindent Apply the fully black-box definition and relativizing
+reduction in [1, Definition 2.3 and Lemma 2.5]. Instantiate
+the one-way function by a table of independent random
+length-preserving outputs. Each call reads one entry. A
+uniform $\lambda$-bit challenge input can be programmed
+to a fresh uniform challenge value. Before hitting that
+input, an inverter with $u$ queries and a final guess hits
+it or finds another preimage with probability at most
+$2(u+1)2^{-\lambda}$ by exposure of independent entries.
+This holds even with unbounded computation. The black-box
+reduction therefore gives privacy in the polynomial-query
+oracle model.
+
+Apply [1, Lemma 4.4]. The client simulates both parties
+and requests each actual stored bit needed by the simulated
+server. The semi-honest server could reproduce this passive
+view. Distinct reads are preserved. Count oracle addresses
+from both parties through the chosen cut, and allow arbitrary
+polynomially many calls in a purely local suffix. In particular,
+a bound of one distinct input over the whole lookup suffices.
+
+LMW rule out two-round passive retrieval in [1, Theorem 5.1
+and Corollary 5.2]. We use their simulation, disclosure
+technique and patched suffix. The proposed additions are the
+likelihood comparison for adaptive requests and its restriction
+on the order of offline hits. The earlier preprocessing bound
+in the companion note concerns a different parameter.
+Hoover, Persiano and Yeo [3] assume oracle-free encoding.
+The general conjecture, independent verification and priority
+remain open.
+
+\paragraph{Checks.}
+\texttt{TwoLaws.lean} checks the range, (5) and the finite
+sum giving (6) from the stated mass and error inequalities.
+It also checks the pointwise comparison used in (7). The
+simulations, privacy, entropy, limiting arguments and
+black-box reduction remain informal.
+
+\smallskip
+{\small
+\noindent [1] W.-K. Lin, E. Mook and D. Wichs.
+\href{https://eprint.iacr.org/2025/552}{Black Box Crypto is Useless
+for Doubly Efficient PIR}. EUROCRYPT 2025.\par
+\noindent [2] R. Canetti, J. Holmgren and S. Richelson.
+\emph{Towards Doubly Efficient Private Information Retrieval}.
+TCC 2017, Theorem 3.\par
+\noindent [3] A. Hoover, G. Persiano and K. Yeo.
+\href{https://arxiv.org/abs/2607.06451v3}{Lower Bounds for PIR with
+Preprocessing from Blackbox Cryptography}. Theorems 4.1 and 4.15.\par}
+\end{document}

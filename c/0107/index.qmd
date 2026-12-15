@@ -21,10 +21,11 @@ status:
 difficulty:
   reach: new-idea
   by: ai
-  note: "The proposed call bound still allows linear preprocessing with unpredictable intersections."
+  note: "The two-address case remains open when online probes can hit and miss the preprocessing log in either order."
 status_summary: >-
-  Open. The two-round passive case is known. A proposed bound counts distinct
-  preprocessing calls in fully black-box schemes with any polynomial number of rounds.
+  Open. The two-round passive case is known. Proposed bounds address a single
+  online input with unrestricted polynomial preprocessing and many online inputs
+  when preprocessing makes few calls.
 status_updated: 2026-12-15
 relations: []
 lean:
@@ -51,7 +52,7 @@ status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-le
 <div class="cj-tags cj-page-topics"><a class="cj-tag cj-tag-topic" href="/problems/by-topic/black-box-separations/">Black Box Separations</a><a class="cj-tag cj-tag-topic" href="/problems/by-topic/one-way-functions/">One Way Functions</a><a class="cj-tag cj-tag-topic" href="/problems/by-topic/private-information-retrieval/">Private Information Retrieval</a></div>
 <!-- topics:end -->
 
-How many stored bits must a server read to answer a private lookup? Lin, Mook and Wichs rule out generic black-box constructions in the two-round passive case. The proof tab asks how often a construction with adaptive lookups must call the underlying one-way function during preprocessing.
+How many stored bits must a server read to answer a private lookup? Lin, Mook and Wichs rule out generic black-box constructions in the two-round passive case. For adaptive lookups, can a single input to the underlying one-way function suffice even with unrestricted polynomial preprocessing?
 
 ::: {.panel-tabset}
 
@@ -101,11 +102,23 @@ breaks $Q^{P}$.
 
 ## Proof
 
+[One online address (PDF)](pdf/laws.pdf) · [LaTeX](latex/laws.tex) · [Lean inequalities](lean/TwoLaws.lean)
+
 [Preprocessing lower bound (PDF)](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · [Lean for finite steps](lean/Locality.lean) · Full formal proof — *open*
 
 **Open in general.** [Lin, Mook and Wichs](https://eprint.iacr.org/2025/552) (LMW), Theorem 5.1 and Corollary 5.2, rule out the two-round passive-server case with negligible distinguishing advantage and error at most $1/20$. They generalize the key-size argument of Canetti, Holmgren and Richelson.
 
-**Proposed partial result.** For a fully black-box construction from one-way functions with any polynomial number of rounds, let $p$ count distinct inputs to the function in preprocessing, excluding key generation. Let $q$ count distinct inputs used by both parties together during one lookup. Use worst-case bounds and let $\ell$ count distinct stored bits read. With negligible advantage and fixed error $\varepsilon<1/2$, the proposed bound for every fixed $0<\tau<(1/2-\varepsilon)/3$ is
+**One online address.** Suppose both parties together use at most one distinct input to the underlying one-way function in a lookup. With negligible error and advantage, the proposed lower bound for a fully black-box construction is
+
+$$
+\ell + 1 \ge (1-h(1/3)-o(1))N,
+$$
+
+where $h$ is binary entropy and $\ell$ counts distinct stored bits read. The address may depend on earlier replies. Preprocessing and the number of rounds can be polynomial. Section 7 of the [first note](pdf/laws.pdf) allows polynomially many calls before the first stored reply and one new address afterwards. The argument permits arbitrary local decoding after the requests end.
+
+For two counted addresses, Section 8 gives a necessary condition in the secret random function experiment. With sublinear locality, a lookup must sometimes hit the offline log first and miss second, and sometimes miss first and hit second. Both probabilities must stay bounded away from zero. The general case remains open.
+
+**Preprocessing calls.** For a fully black-box construction from one-way functions with any polynomial number of rounds, let $p$ count distinct inputs to the function in preprocessing, excluding key generation. Let $q$ count distinct inputs used by both parties together during one lookup. Use worst-case bounds and let $\ell$ count distinct stored bits read. With negligible advantage and fixed error $\varepsilon<1/2$, the proposed bound for every fixed $0<\tau<(1/2-\varepsilon)/3$ is
 
 $$
 \ell+4p\left\lceil\log_2(\max(1,q)/\tau)\right\rceil
@@ -114,17 +127,20 @@ $$
 
 where $h$ is binary entropy. Thus sublinear locality requires $\Omega_\varepsilon(N/\log(q+2))$ distinct preprocessing inputs, regardless of their length. This still permits linear preprocessing. Section 8 gives separate entropy and request restrictions. Final local decoding can use arbitrary polynomially many oracle calls.
 
-The Lean file checks the exchange of unused entries, agreement on a correctly predicted adaptive path, a bound on bad hash seeds, a transcript count, posterior cancellation and two inequalities. The privacy, entropy and black-box reduction arguments remain informal.
+The [first Lean file](lean/TwoLaws.lean) checks the likelihood inequalities and their summation under the stated mass bounds. The [second](lean/Locality.lean) checks the exchange of unused entries, agreement on a correctly predicted adaptive path, a bound on bad hash seeds, a transcript count, posterior cancellation and two inequalities. The privacy, entropy and black-box reduction arguments remain informal.
 
 ## Discussion
 
-**What the proof uses.** In the secret random function model, predict whether each incoming oracle address was used offline. A [Bloom filter](https://doi.org/10.1145/362686.362692) with independent [universal hashes](https://doi.org/10.1016/0022-0000(79)90044-8) supplies this prediction. It only needs to work along an honest path. Resampling at predicted new addresses and keeping those answers consistent during decoding lets one reference transcript serve every index. Section 9 explains why recognizing an address can be cheaper than listing possible addresses before seeing replies.
+**Why two likelihoods?** A decoder given a transcript can compute its probability using the original table. It can also compute that probability with fresh answers outside the known key generation log. When only one address is in question, each honest path is covered by one of these two simulations. A weighted combination gives a bit prediction without telling the decoder which address was used offline.
+
+**When there are more calls.** In the secret random function model, predict whether each incoming oracle address was used offline. A [Bloom filter](https://doi.org/10.1145/362686.362692) with independent [universal hashes](https://doi.org/10.1016/0022-0000(79)90044-8) supplies this prediction. It only needs to work along an honest path. Resampling at predicted new addresses and keeping those answers consistent during decoding lets one reference transcript serve every index. Section 9 of the [second note](pdf/proof.pdf) explains why recognizing an address can be cheaper than listing possible addresses before seeing replies.
 
 **Related work, checked 2026-12-15.** [Hoover, Persiano and Yeo](https://arxiv.org/abs/2607.06451v3), Theorems 4.1 and 4.15, consider oracle-free encoding and different computation or communication measures. [Chen et al.](https://eprint.iacr.org/2026/1480) give positive candidates based on code assumptions. Neither provides the unrestricted black-box result. Priority and independent review remain open.
 
 ## Open obligations
 
-- [ ] Review disclosure after repeated lookups, the completion of the oracle in Section 4 and the cost of the black-box simulation in Section 7.
+- [ ] Check the conditioning and transfer in Sections 3–6 of the first note, especially the independence of the completion outside the offline log.
+- [ ] Check the preprocessing argument in Sections 4–7 of the second note, including the cost of the black-box simulation.
 - [ ] Address schemes with high-entropy offline oracle addresses and unpredictable online intersections.
 - [ ] Prove or refute the unrestricted conjecture and formalize the full statement and proof.
 
