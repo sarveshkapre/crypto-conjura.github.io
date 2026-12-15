@@ -28,12 +28,12 @@ status_summary: >-
   Lean verifies the three-way collision lower bound for fixed schedules without
   repeated queries. An adaptive extension under the same freshness assumption
   is proved on paper.
-status_updated: 2026-12-13
+status_updated: 2026-12-15
 relations: []
 lean:
   mode: in-repo
-  path: lean/Proof.lean
-  decl: ReadOnce.triple_bound
+  path: lean/Layers.lean
+  decl: Layers.aicr0007
   toolchain: "leanprover/lean4:v4.36.0"
 sources:
   - {cite: "Suzuki, Tonien, Kurosawa and Toyota, Birthday Paradox for Multi-collisions, ICISC 2006", url: "https://link.springer.com/chapter/10.1007/11927587_5"}
@@ -97,7 +97,7 @@ At $k=2$ memory is free: Pollard's rho method with Brent's cycle detection finds
 
 ## Proof
 
-[View PDF](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · [Lean proof](lean/html/) · [Basic bound](lean/Proof.lean) · [Sharp bound](lean/Sharp.lean)
+[View PDF](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · [Lean proof](lean/html/) · [Level-by-level theorem](lean/Layers.lean) · [Basic bound](lean/Proof.lean) · [Sharp bound](lean/Sharp.lean)
 
 Suppose all three returned inputs were queried. Order them by query time. Just before the middle query, the state must retain enough information to name the first input. Fix the two later times and the other future answers. Each possible state now gives a decoder from the common value to the first input. A fixed decoder that attempts every value makes one correct guess on average. An exponential moment bounds how many guesses the best of the $W$ decoders can get right.
 
@@ -115,7 +115,7 @@ $$
 $$
 For $\ln N\ge 8$ and success at least $1/2$, `bit_half` gives $N^2\ln N\le 8 T^2\ln W$.
 
-**Formal scope.** Lean checked the finite inequalities for arbitrary fixed schedules without repeats. The correspondence with the branching program definition has an AI check and awaits human review. The [model comparison and build instructions](https://github.com/crypto-conjura/crypto-conjura.github.io/blob/main/c/0007/lean/MATCH.md) describe the encoding of levels, transitions and terminal triples.
+**Formal scope.** The theorem `Layers.aicr0007` proves both $N^2\le 4T^3$ and $N^2\ln N\le 8T^2\ln W$ for $N\ge4$ and $\ln N\ge8$ at success at least $1/2$. It uses a separate transition table at each level, arbitrary sink triples, at most $T$ levels of queries and any finite probability distribution on deterministic programs with fixed repetition-free schedules. The correspondence with the branching program definition has an AI check and awaits human review. The [model comparison and build instructions](https://github.com/crypto-conjura/crypto-conjura.github.io/blob/main/c/0007/lean/MATCH.md) describe the encoding of levels, transitions and terminal triples.
 
 ## Discussion
 

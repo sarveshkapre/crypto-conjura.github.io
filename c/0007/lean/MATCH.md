@@ -2,7 +2,15 @@
 
 This is an AI comparison with the statement at revision 1, SHA-256 `a1d041c66c5494b55a90f8c41180dd563489e11a696618f4ce13d4d75677971f`. Independent human review remains open.
 
-## Representation
+## Level-by-level statement
+
+Start at [Layers.aicr0007](Layers.lean). A level has a common query label and a table mapping a node and an answer to the next node. The program may use a different table every time. The hypothesis `unique` prohibits duplicate labels. The source and all sink triples are unrestricted. A coin outcome fixes the entire program. Its nonnegative weight is independent of the random function and all weights sum to one. Each schedule has length at most T.
+
+The equality `Layers.walk_eq` proves that lookup by query label reproduces the level-by-level execution. The proof uses uniqueness precisely where a later level would otherwise share a key with the first one. Numbering the nodes of each level in `Fin W` and padding unused numbers remains the direct representation of a width-W graph.
+
+The theorem chooses a deterministic program with success at least the weighted average, then applies both finite bounds. For half success and sufficiently large N it proves the two inequalities below together. No rounding of the bit budget is needed in the logarithmic inequality.
+
+## Representation of the imported bounds
 
 - Take `X = Fin N`. The expectation in `triple_bound` is uniform on **all** functions from `X` to `X`.
 - Take `M = Fin W`. Number the nodes separately at every level and pad unused labels arbitrarily. The list `l` gives the fixed query schedule. Its only restriction is `l.Nodup`. Since each label occurs at most once, the function `step x` can be the full transition table for that level. The source is `z`. No extra state is available to the program.
@@ -41,11 +49,12 @@ The general collision size, adaptive queries without repeats, parallel batches, 
 Use the toolchain and Mathlib revision pinned in this directory.
 
 ```sh
-lake build Proof Sharp
+lake build Proof Sharp Layers
 lake env leanchecker --verbose Proof
 lake env leanchecker --verbose Sharp
+lake env leanchecker --verbose Layers
 ```
 
-The six axiom reports in the two modules contain only `propext`, `Classical.choice` and `Quot.sound`. The checker replays declarations from each module against its imported environment. The repository's top-level Lean workflow does not build this directory.
+The eight axiom reports in the three modules contain only `propext`, `Classical.choice` and `Quot.sound`. The checker replays declarations from each module against its imported environment. The repository's top-level Lean workflow does not build this directory.
 
 Sarvesh Kapre directed the investigation. OpenAI Codex developed the argument and Lean proof.

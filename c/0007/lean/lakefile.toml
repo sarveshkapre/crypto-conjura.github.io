@@ -1,5 +1,5 @@
 name = "aicr0007"
-defaultTargets = ["Proof", "Sharp"]
+defaultTargets = ["Proof", "Sharp", "Layers"]
 
 [[require]]
 name = "mathlib"
@@ -11,3 +11,6 @@ name = "Proof"
 
 [[lean_lib]]
 name = "Sharp"
+
+[[lean_lib]]
+name = "Layers"
