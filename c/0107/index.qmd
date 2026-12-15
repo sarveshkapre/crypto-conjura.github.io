@@ -116,7 +116,9 @@ $$
 
 where $h$ is binary entropy and $\ell$ counts distinct stored bits read. The address may depend on earlier replies. Preprocessing and the number of rounds can be polynomial. Section 7 of the [first note](pdf/laws.pdf) allows polynomially many calls before the first stored reply and one new address afterwards. The argument permits arbitrary local decoding after the requests end.
 
-For two counted addresses, Section 8 gives a necessary condition in the secret random function experiment. With sublinear locality, a lookup must sometimes hit the offline log first and miss second, and sometimes miss first and hit second. Both probabilities must stay bounded away from zero. The general case remains open.
+**Two online addresses.** For a single bit with negligible error and advantage, Sections 8–11 give a necessary condition in the secret random function experiment. A hit means using an input from the offline log. For sublinear locality, the orders hit–miss and miss–hit must each have probability at least $1/4-o(1)$, averaged over a uniform database, target and setup. The two probabilities differ by $o(1)$. Even given the original random table, the client view just before receiving the second answer must have nearly the same distribution in the two cases. This leaves the two-address bit problem open.
+
+**Retrieving a whole record.** In a separate variant, one lookup must return one of $k$ values. Sections 12–13 propose that sublinear locality is impossible with two addresses for $k\ge3$, or three addresses for $k\ge5$, under the same error and privacy assumptions. In particular, retrieving two bits together differs from making two separate bit lookups.
 
 **Preprocessing calls.** For a fully black-box construction from one-way functions with any polynomial number of rounds, let $p$ count distinct inputs to the function in preprocessing, excluding key generation. Let $q$ count distinct inputs used by both parties together during one lookup. Use worst-case bounds and let $\ell$ count distinct stored bits read. With negligible advantage and fixed error $\varepsilon<1/2$, the proposed bound for every fixed $0<\tau<(1/2-\varepsilon)/3$ is
 
@@ -127,7 +129,7 @@ $$
 
 where $h$ is binary entropy. Thus sublinear locality requires $\Omega_\varepsilon(N/\log(q+2))$ distinct preprocessing inputs, regardless of their length. This still permits linear preprocessing. Section 8 gives separate entropy and request restrictions. Final local decoding can use arbitrary polynomially many oracle calls.
 
-The [first Lean file](lean/TwoLaws.lean) checks the likelihood inequalities and their summation under the stated mass bounds. The [second](lean/Locality.lean) checks the exchange of unused entries, agreement on a correctly predicted adaptive path, a bound on bad hash seeds, a transcript count, posterior cancellation and two inequalities. The privacy, entropy and black-box reduction arguments remain informal.
+The [first Lean file](lean/TwoLaws.lean) checks the likelihood inequalities and their summation, the clipping step and finite arithmetic for the two orders and larger alphabets, assuming the stated mass bounds. The [second](lean/Locality.lean) checks the exchange of unused entries, agreement on a correctly predicted adaptive path, a bound on bad hash seeds, a transcript count, posterior cancellation and two inequalities. The privacy, entropy and black-box reduction arguments remain informal.
 
 ## Discussion
 
@@ -140,6 +142,7 @@ The [first Lean file](lean/TwoLaws.lean) checks the likelihood inequalities and 
 ## Open obligations
 
 - [ ] Check the conditioning and transfer in Sections 3–6 of the first note, especially the independence of the completion outside the offline log.
+- [ ] Check the common scale in Section 8, the paired simulations in Sections 10–11 and the record extension in Sections 12–13.
 - [ ] Check the preprocessing argument in Sections 4–7 of the second note, including the cost of the black-box simulation.
 - [ ] Address schemes with high-entropy offline oracle addresses and unpredictable online intersections.
 - [ ] Prove or refute the unrestricted conjecture and formalize the full statement and proof.

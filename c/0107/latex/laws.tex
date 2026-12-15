@@ -48,6 +48,13 @@ The decoder does not receive the offline log. This is the
 point at which the argument differs from transmitting a
 membership filter for the log.
 
+\paragraph{Two addresses.}
+With sublinear locality the orders hit--miss and miss--hit
+must each occur at least $1/4-o(1)$ of the time in the
+random function experiment. For retrieval of whole records
+with at least three possible values we rule out two addresses
+altogether. Sections 12--13 treat that separate problem.
+
 \newpage
 \section*{2. Model and disclosure}
 
@@ -274,8 +281,8 @@ correlation at least $1/3-3m-o(1)$ using $\ell+2$ bits.
 Consequently a scheme with $\ell=o(N)$ must have
 $m\ge 1/9-o(1)$, for every permitted choice of $K$.
 Otherwise a subsequence with constant positive correlation
-would contradict the entropy bound. Section 8 gives a sharper
-structural test when the number of calls is bounded.
+would contradict the entropy bound. Sections 8--11 give a sharper
+test when the number of calls is bounded.
 
 \newpage
 \section*{7. Calls before the first reply}
@@ -291,7 +298,7 @@ on $M$ independent training tapes using $R$. These simulations
 require no stored bits. Include their query logs, and the key
 generation log, in $K$. Training coins are additional offline
 tapes. They are hidden from the actual scheme. The passive
-simulation in Section 9 may batch reads, or request each bit
+simulation in Section 14 may batch reads, or request each bit
 as soon as the computing server first touches it.
 
 Fix $x,R$ and the original setup. For each of at most $P$
@@ -325,57 +332,285 @@ exceptional paths. The extra constant bit is absorbed by
 the $o(N)$ term of (1).
 
 \newpage
-\section*{8. Two addresses and the order of visits}
+\section*{8. One scale for all indices}
 
-\noindent Suppose at most a fixed $q$ addresses are counted,
-with the ordinary cut of Section 2. Mark their first uses
-in order with $1$ for membership in $J$ and $0$ otherwise.
-Pad to $q$ bits by repeating the last bit, using ones on
-the empty path. Let $p_z$ denote the probability of mask
-$z$ averaged as in Section 3. Write $A_z$ for the simulated
-law that uses $R$ at ones and filler at zeros, preserving
-answers through the suffix. Put $U(t)=\sum_z A_z(t)$,
-summing over both output bits inside each likelihood.
-Each mask's contribution to $\mu_t$ is at most $A_z(t)$
-by path replay, hence $\mu_t\le U(t)$.
+\noindent Use the ordinary cut of Section 2 with a bound $q$
+on the number of counted addresses. Write a one for each
+first use in $J$ and a zero for each other first use. Pad to
+$q$ bits by repeating the last bit, using ones on the empty
+path. Denote the mask probabilities by $p_z$, averaged as in
+Section 3. For fixed $X,F,E,R$ let $\mu_i(t)$ be the reference
+transcript law for index $i$. Let $\delta$ bound the disclosed
+distance in Section 2 uniformly. By the independent completion,
+$\E\sum_t|\mu_i(t)-\mu_1(t)|\le 2\delta$.
 
-For a fixed mask $z$, the average error of $A_z$ is at most
-$\varepsilon+\sum_{w\not\subseteq z}p_w$, where containment
-refers to the sets of ones. Indeed, until the first logged
-probe answered from filler, every unused off-log answer
-is uniform independently of the past, whichever table
-supplies it. Couple these answers to an honest execution.
-A first disagreement requires a logged probe at a zero of
-$z$. The same coupling covers local decoding by caching
-answers and using $R$ on unused addresses.
+For each mask $z$, the simulation $A_{i,z}$ uses $R$ at
+ones and $G$ at zeros, always using $R$ on $K$, caching
+answers and using $R$ on new suffix inputs. Enforce the
+caps as in Section 3. Put $U(t)=\sum_z A_{1,z}(t)$, summing
+over both output bits inside each likelihood. On a reference
+path the true mask reproduces the transcript and output.
+Thus $\mu_1\le U$ and $\sum_t U(t)=2^q$. The decoder can
+compute $U(t)$ by Section 4, without the log.
 
-Use the signed output mass of $A_z$ divided by
-$A_z(t)+sU(t)$, again guessing fairly on a zero denominator.
-The correct-sign part contributes at least $p_z-2^qs$
-by the calculation in Section 5. The wrong-output loss
-is at most twice the preceding error bound divided by $s$.
-All scores transfer to index $1$, with $q$ mask bits and
-$\ell$ replies for exact replay. Under $\ell=o(N)$, for
-each fixed $s>0$ this gives
+\paragraph{Encoding a scale.}
+Replay the index-$1$ reference using the public randomness
+of Section 6, $\ell$ reply bits and $q$ mask bits. Set
+$M=2^q N$. Also send the integer in the following formula,
+using zero when $U(t)=0$:
 \[
- p_z\le 2^q s+(2/s)\sum_{w\not\subseteq z}p_w+o(1). \tag{7}
+ d(t)=\frac{U(t)}{M}
+      \left\lfloor\frac{M\mu_1(t)}{U(t)}\right\rfloor .
 \]
+The encoder knows $X$ and can enumerate $\mu_1$. The
+decoder recovers $d$. For every fixed setup and completion,
+$0\le d\le\mu_1$ and $\sum_t(\mu_1(t)-d(t))\le1/N$.
 
-\paragraph{Consequences.}
-The all-ones mass tends to zero. No chain of masks under
-inclusion can carry $1-o(1)$ mass, by applying (7) down
-the chain on any convergent subsequence and then sending
-$s$ to zero. For $q=2$ we can quantify both orders.
-Use the signed output of $A_{00}$ divided by its own mass.
-On the $00$ component, the loss from wrong outputs is at most
-$2(\varepsilon+1-p_{00})$ by domination. The rest contributes
-at worst $-(1-p_{00})$. Thus $4p_{00}-3\le o(1)$.
-Let $a=\min(p_{01},p_{10})$. The larger of these two masses
-is at least $1/4-a-o(1)$ and, by (7) at $s=1/32$, at most
-$1/8+64a+o(1)$. Thus $a\ge1/520-o(1)$.
+Allow another $a$ bits of advice, any fixed function of
+$X,F,E,R,t$, common to all target indices. The total cost
+is at most $b=\ell+2q+\lceil\log_2(N+1)\rceil+a$ bits.
+The scale and advice do not use the particular reference
+coins or filler except through the transcript.
 
 \newpage
-\section*{9. Scope and priority}
+\section*{9. Clipping the likelihoods}
+
+\noindent For target $i$ take any two nonnegative weights
+$B_0,B_1$ computable from $i,t,R$, offline tapes and the
+common advice. Use the score
+\[
+ S_i(t)=\frac{\min(B_1,d)-\min(B_0,d)}{d},
+\]
+zero at $d=0$. This is in $[-1,1]$. The average signed
+correlation on the index-$1$ reference is at most
+$\sqrt{2\ln(2)b/N}$. Indeed, for the posterior means
+$m_i=\E[2X_i-1\mid W,C]$, where $W$ is public randomness
+and $C$ the message, independence of the bits gives
+\[
+ \sum_i\E m_i^2/(2\ln 2)
+ \le \sum_i\II(X_i;W,C)\le \II(X;W,C)\le b.
+\]
+Use the binary entropy bound and Cauchy--Schwarz.
+
+Put $r=\mu_1(t)$, $p=\mu_i(t)$, $u=B_{x_i}$ and
+$v=B_{1-x_i}$. For any $g\le\min(p,u)$,
+\[
+ r(2x_i-1)S_i(t)
+ \ge g-v-2(r-d)-|r-p|.                              \tag{7}
+\]
+Replacing $r$ by $d$ costs at most $r-d$. The resulting
+expression equals $\min(u,d)-\min(v,d)$ even at zero.
+Now $\min(u,d)\ge g-(r-d)-|r-p|$. Sum over $t$ and average:
+\[
+ \E\sum_t g\ \le\ \E\sum_t v+D,\quad
+ D=\sqrt{2\ln(2)b/N}+2/N+2\delta.                    \tag{8}
+\]
+Here and below the average includes a uniform target $i$.
+
+For example take $B_j$ to be the joint mass of transcript
+$t$ and output $j$ under $A_{i,z}$. One may restrict this
+mass to any event testable from the decoder inputs and
+the simulated path, including its coins and filler. Enumerate
+these as in Section 4. Take $g$ to be the corresponding
+correct reference mass with true mask $z$. Replay gives
+both required dominations. A failure marker has $g=0$.
+Thus any such correct mass needs comparable simulated
+wrong mass when $b=o(N)$.
+
+\newpage
+\section*{10. Two orders of visits}
+
+\noindent Without an event restriction the left side of (8)
+is at least $p_z-\varepsilon$. The average wrong mass on
+the right is at most $\varepsilon+\sum_{w\not\subseteq z}p_w$,
+with inclusion referring to sets of ones. Until a logged
+address is first answered from filler, every unused off-log
+answer is uniform independently of the past, whichever table
+supplies it. Couple to an honest execution up to this point,
+averaging over completions. If no such probe occurs the
+coupling extends through the suffix. Consequently, with
+$\Delta=D+2\varepsilon$,
+\[
+        p_z\le\sum_{w\not\subseteq z}p_w+\Delta .       \tag{9}
+\]
+For fixed $q$ and $b=o(N)$ no chain under inclusion can
+carry $1-o(1)$ mass. Apply (9) down the chain from its
+largest element. For $q=2$ it gives
+\[
+ \begin{gathered}
+ p_{11}\le\Delta,\quad p_{00}\le(1+\Delta)/2,\quad
+ |p_{10}-p_{01}|\le2\Delta,\\
+ \min(p_{10},p_{01})\ge 1/4-7\Delta/4.              \tag{10}
+ \end{gathered}
+\]
+Indeed the mixed mass is at least $(1-3\Delta)/2$.
+
+\paragraph{A paired experiment.}
+Run the honest client on $R$. With the same coins also run
+$A_{i,10}$, using a fresh answer on the second distinct
+counted input if reached. The two paths coincide through
+the choice of this input, so their masks agree. Denote
+probability restricted to honest mask $z$ by $P_z$, of
+total mass $p_z$. Let $V$ consist of $i,R$, offline tapes,
+the simulated coins, filler, simulated path and output,
+and the common advice evaluated on the simulated transcript.
+It excludes the offline log and any extra honest replies.
+
+For any event $L$ of $V$, the correct reference term for
+mask $10$ in (8) is at least $P_{10}(L)-\varepsilon$.
+On this mask the simulation is precisely the reference
+with the same coins, even when the event uses $R$.
+On masks $00$ and $10$ combined, simulated error costs
+at most $\varepsilon$ by the unweighted coupling above.
+
+\newpage
+\section*{11. What the second call must change}
+
+\noindent The remaining simulated error in (8) costs at most
+$P_{01}(L)+p_{11}$. Thus
+\[
+ P_{10}(L)\le P_{01}(L)+2\Delta,\qquad
+ |P_{10}(L)-P_{01}(L)|\le4\Delta.                  \tag{11}
+\]
+Use the complement and (10) for the reverse direction.
+When $b=o(N)$ the normalized conditional laws of $V$ are
+$o(1)$ apart in total variation by (10)--(11). In particular
+the two orders cannot be distinguished with constant advantage
+from the honest view just before the second answer, even
+given the original table. That prefix is part of $V$.
+
+Take the full event in (8), retaining the actual error
+on mask $01$. Then
+\[
+ p_{10}\le P_{01}(\text{simulation wrong})+p_{11}+\Delta.
+\]
+Thus $P_{01}(\text{simulation correct})\le4\Delta$.
+Refreshing the second answer almost always flips the bit
+on $01$, while preserving it on $10$.
+
+\paragraph{A restriction on stored reads.}
+Supply as advice the contents of any $a$ stored positions
+chosen from the simulated transcript by a known rule.
+Let $C$ be the event that the simulation is valid and
+every honest read is available from the simulated reads
+and this advice. This can be tested from $V$. Replay the
+original client on $R$ until it finishes or requests an
+unavailable bit. On $C$ one can also compare the outputs.
+
+Take $L$ to be $C$ with equal outputs. Then
+$P_{01}(L)\le4\Delta+\varepsilon$ and
+$P_{10}(C)\le P_{10}(L)+2\varepsilon$ by correctness.
+Applying (11) to $L$ and to $C$ gives
+\[
+ P_{10}(C)\le6\Delta+3\varepsilon,\qquad
+ P_{01}(C)\le8\Delta+3\varepsilon .
+\]
+In particular, even an additional $o(N)$ cells selected
+from the simulated transcript cannot usually cover the
+original reads on either mixed order. Invalid simulations
+also have vanishing conditional probability by (11),
+since they never occur on $10$.
+
+\newpage
+\section*{12. Retrieving a whole record}
+
+\noindent Replace each bit by a record with $k\ge2$ possible
+values. One lookup must return the entire requested record.
+Let $N$ count records, with $\ell$ still measured in bits.
+All other conditions are as in Section 1. Take independent
+uniform records. For fixed $k$, Sections 8--10 give
+\[
+ (k-1)p_z\le \sum_{w\not\subseteq z}p_w+Z,\qquad
+ Z=(k-1)D+k\varepsilon.                              \tag{12}
+\]
+In particular two addresses cannot suffice for sublinear
+locality when there are three possible values.
+
+\paragraph{Proof.}
+Write $u_j=\min(B_j,d)$ for the clipped mass of output $j$
+under the simulation for $z$, mapping invalid outputs to a
+fixed label. Score label $y$ by
+\[
+ S(y)=\frac{u_y-\sum_{j\ne y}u_j/(k-1)}{d}
+\]
+with the same zero convention. These scores lie in $[-1,1]$
+and have uniform mean zero. Conditional on $W,C$, the
+expected score of the true label is at most twice the total
+variation of its posterior from uniform. Pinsker's inequality
+and Cauchy--Schwarz give the same average upper bound as in
+Section 9, since $\sum_i\II(X_i;W,C)\le b$. On the other
+side (7) holds with $v$ replaced by the total wrong mass
+divided by $k-1$, since clipping can only reduce that mass.
+Thus
+\[
+ p_z-\varepsilon\le D+
+ \frac{\varepsilon+\sum_{w\not\subseteq z}p_w}{k-1}.
+\]
+The replay, privacy and first-disagreement arguments were
+independent of the output alphabet.
+
+\paragraph{Three values and two calls.}
+Write $A,B,C,H$ for the four masses in lexicographic order.
+Then $2H\le Z$, $B+C\le2H+2Z$ by adding the two mixed
+inequalities, and $2A\le B+C+H+Z$. Summing the implied
+upper bounds gives $1\le23Z/4$. With no extra advice,
+\[
+ \ell\ge \left(\frac{(2/23)^2}{2\ln 2}-o(1)\right)N .
+\]
+This covers any larger alphabet by restricting to three values.
+It applies to one lookup for a two-bit record. Two separate
+bit lookups could use four addresses.
+
+\newpage
+\section*{13. The information in an order}
+
+\noindent For three addresses and five possible values,
+sublinear locality is again impossible. In a limiting
+distribution of the eight masks, the full mask has zero
+mass by (12). Let $B,C$ be the total masses of singletons
+and pairs of ones. Summing (12) over each layer yields
+\[
+ 4B\le2B+3C,\qquad 4C\le B+2C .
+\]
+For instance a singleton fails to be contained in one of
+the three pairs, and a pair in two of them. These inequalities
+force $B=C=0$. The empty mask then also has zero mass.
+
+\paragraph{An entropy bound for arbitrary $q$.}
+Let $p$ be the distribution of the mask. With polynomial
+$q$ and polynomial record bit length $\log_2 k$, we claim
+\[
+ \ell+q\ \ge\ N\big(\log_2 k-\HH(p)-o(1)\big).       \tag{13}
+\]
+Use the replay message of Section 8 with no scale or advice.
+For fixed setup, completion and target $i$, write $P_z(t,y)$
+for the reference subprobability of mask $z$, transcript
+$t$ and output $y$. It is dominated by $A_{i,z}(t,y)$.
+Compare the joint reference to the mixture with components
+$p_z A_{i,z}$. Its relative entropy in bits is at most
+$\sum_{z,t,y} P_z(t,y)\log_2(1/p_z)$, averaging to $\HH(p)$.
+Ignore zero-mass components. By the chain rule the expected
+relative entropy of the output given $t$ is no larger.
+
+The decoder can compute the mixture's conditional law of
+$y$ given $t$ by replay. Its expected logarithmic loss on
+the reference output is at most $\HH(p)+o(1)$ since, for
+fixed setup, $x_i$ is fixed and average error is negligible.
+Mix in $1/N$ uniform probability, using uniform on undefined
+conditionals. This adds $o(1)$ loss and bounds loss by
+$\log_2(kN)$. Switching to $x_i$ and then to the index-$1$
+reference costs at most $(\varepsilon+\delta)\log_2(kN)$.
+Average log loss bounds average conditional entropy from
+above, proving (13) by subadditivity as in Section 6.
+
+For fixed $q\ge1$, even $q$-bit records require more than
+$q$ addresses if $\ell=o(N)$. Equality $\HH(p)=q-o(1)$
+would force the full mask to have limiting mass $2^{-q}$,
+contradicting (12). The case of a single bit and two
+addresses remains open.
+
+\newpage
+\section*{14. Scope and priority}
 
 \noindent Apply the fully black-box definition and relativizing
 reduction in [1, Definition 2.3 and Lemma 2.5]. Instantiate
@@ -411,9 +646,10 @@ remain open.
 \paragraph{Checks.}
 \texttt{TwoLaws.lean} checks the range, (5) and the finite
 sum giving (6) from the stated mass and error inequalities.
-It also checks the pointwise comparison used in (7). The
-simulations, privacy, entropy, limiting arguments and
-black-box reduction remain informal.
+It also checks clipping, (7), the algebra of (10) and the
+complement step in (11), plus the finite arithmetic for
+three and five values. Simulations, privacy, entropy, limits
+and the reduction remain informal.
 
 \smallskip
 {\small

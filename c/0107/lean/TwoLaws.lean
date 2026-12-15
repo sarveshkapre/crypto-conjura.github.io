@@ -86,30 +86,86 @@ theorem aggregate {T : Type} [Fintype T]
   have ae := mul_le_mul_of_nonneg_left realErr (show 0 ≤ 2/s by positivity)
   linarith only [ae,freshErr,unit]
 
-/-- Pointwise comparison for a fixed ordered mask. V denotes the total
-mass for all candidate masks. P is the true transcript mass, and H is its
-part with the chosen mask. A and e are the chosen law and its error mass. -/
-theorem mask {s A V P H e : ℝ} (hs : 0 < s) (eh : 0 ≤ e)
-    (h0 : 0 ≤ H) (ha : H ≤ A) (hp : H ≤ P) (pv : P ≤ V) :
-    H - s*V - (2/s)*e ≤ P*((A - 2*e)/(A+s*V)) := by
-  have a := h0.trans ha
-  have v := (h0.trans hp).trans pv
-  rcases (show 0 ≤ A+s*V by positivity).eq_or_lt with hz|hz
-  · rw [← hz, div_zero, mul_zero]
-    linarith [mul_nonneg hs.le v, mul_nonneg (show 0 ≤ 2/s by positivity) eh]
-  have rhs : s*P ≤ A+s*V := by linarith [mul_le_mul_of_nonneg_left pv hs.le]
-  have err : P*(2*e) ≤ (2/s)*e*(A+s*V) := by
-    have H' := mul_le_mul_of_nonneg_right rhs eh
-    field_simp
-    nlinarith
-  have loss := mul_le_mul_of_nonneg_right (show H ≤ A+s*V from
-    ha.trans (le_add_of_nonneg_right (mul_nonneg hs.le v))) (mul_nonneg hs.le v)
-  rw [← mul_div_assoc, le_div_iff₀ hz]
-  linarith only [err,loss,mul_le_mul_of_nonneg_right hp a]
+/-- Clip each label's nonnegative weight to the estimated transcript mass. -/
+def clip (u v d : ℝ) : ℝ := (min u d - min v d) / d
 
-#print axioms mask
+theorem clip_bounded {u v d : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) (hd : 0 ≤ d) :
+    |clip u v d| ≤ 1 := by
+  unfold clip
+  rcases hd.eq_or_lt with h|h
+  · simp [← h]
+  rw [abs_div, abs_of_pos h, div_le_iff₀ h, one_mul]
+  apply abs_le.mpr
+  constructor <;> linarith [le_min hu hd, le_min hv hd, min_le_right u d, min_le_right v d]
 
+/-- The denominator cancels even when the quantized mass vanishes. -/
+theorem cancel {u v d : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) (hd : 0 ≤ d) :
+    d * clip u v d = min u d - min v d := by
+  unfold clip
+  rcases hd.eq_or_lt with h|h
+  · simp [← h, min_eq_right hu, min_eq_right hv]
+  field_simp
+
+/-- r is the reference mass and p the target mass. The correct-output
+part g under study is dominated by p and u, the candidate correct mass. -/
+theorem transfer {r p d u v g : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v)
+    (hd : 0 ≤ d) (hr : d ≤ r) (hp : g ≤ p) (hg : g ≤ u) :
+    g - v - 2*(r-d) - |r-p| ≤ r * clip u v d := by
+  have h := mul_le_mul_of_nonneg_left (abs_le.mp (clip_bounded hu hv hd)).1
+    (sub_nonneg.mpr hr)
+  have hdg : g - (r-d) - |r-p| ≤ min u d :=
+    le_min (by linarith [abs_nonneg (r-p)]) (by linarith [neg_le_abs (r-p)])
+  linarith only [h,hdg,min_le_left v d,cancel hu hv hd]
+
+/-- Consequences for the four patterns 00, 01, 10 and 11. -/
+theorem balance {a b c d D : ℝ}
+    (mass : a+b+c+d=1) (empty : a ≤ b+c+d+D)
+    (left : b ≤ c+d+D) (right : c ≤ b+d+D) (both : d ≤ D) :
+    a ≤ (1+D)/2 ∧ |b-c| ≤ 2*D ∧ 1/4-7*D/4 ≤ min b c := by
+  refine ⟨by linarith, abs_le.mpr ?_, le_min ?_ ?_⟩
+  · constructor <;> linarith
+  · linarith
+  · linarith
+
+/-- A one-sided estimate on all events and closeness of total masses
+give a two-sided estimate by applying the first to a complement. -/
+theorem events {a b c d D : ℝ} (diff : |c-b| ≤ 2*D)
+    (pos : a ≤ d+2*D) (neg : c-a ≤ b-d+2*D) (hD : 0 ≤ D) :
+    |a-d| ≤ 4*D := by
+  exact abs_le.mpr (by constructor <;> linarith [(abs_le.mp diff).1])
+
+/-- A correct component competes with the mean of the other clipped
+labels. The sum of those other labels is bounded by the wrong mass. -/
+theorem label_transfer {r p d u v g avg k : ℝ} (hu : 0 ≤ u)
+    (hd : 0 ≤ d) (hr : d ≤ r) (hp : g ≤ p) (hg : g ≤ u)
+    (ha : 0 ≤ avg) (hk : 0 < k) (hv : k*avg ≤ v) :
+    g - v/k - 2*(r-d) - |r-p| ≤ r * clip u avg d := by
+  have h := transfer hu ha hd hr hp hg
+  linarith [show avg ≤ v/k from (le_div_iff₀ hk).mpr (by linarith)]
+
+/-- A ternary alphabet and at most two addresses. Z is the additive
+slack in the four mask inequalities after multiplication by two. -/
+theorem ternary {a b c d Z : ℝ}
+    (mass : a+b+c+d=1) (empty : 2*a ≤ b+c+d+Z)
+    (left : 2*b ≤ c+d+Z) (right : 2*c ≤ b+d+Z) (both : 2*d ≤ Z) :
+    4/23 ≤ Z := by linarith
+
+/-- Limiting layer sums for five possible labels and three addresses. -/
+theorem five_labels {a b c d : ℝ}
+    (mass : a+b+c+d=1)
+    (empty : 4*a ≤ b+c+d) (singles : 4*b ≤ 2*b+3*c+3*d)
+    (pairs : 4*c ≤ b+2*c+3*d) (full : 4*d ≤ 0) : False := by
+  linarith
+
+#print axioms label_transfer
+#print axioms ternary
+#print axioms five_labels
 #print axioms bounded
 #print axioms point
 #print axioms aggregate
+#print axioms clip_bounded
+#print axioms cancel
+#print axioms transfer
+#print axioms balance
+#print axioms events
 end TwoLaws
