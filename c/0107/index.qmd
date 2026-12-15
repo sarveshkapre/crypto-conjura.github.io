@@ -15,15 +15,17 @@ status:
   statement_informal: ai
   statement_formal: open
   statement_match: open
-  proof_informal: open
+  proof_informal: ai
   proof_review: ai
   proof_formal: open
 difficulty:
   reach: new-idea
   by: ai
-  note: "The proved case is information-theoretic and uses two features that both disappear in general: with a passive server the client's query is a set of positions, and with two rounds there are no later queries depending on earlier answers. The source's own active-to-passive conversion is round-preserving only in the passive case, so the two restrictions cannot be removed one at a time. What is missing is a compression or counting argument for an adaptive, multi-round client against a secret random function."
-status_summary: "Stated by the source as its own conjecture and proved for two-round passive-server schemes. Its main theorem -- that any crypto oracle can be stripped out of a SK-DEPIR and replaced by a one-way function -- is stated conditionally on this, so the conjecture is the single remaining hypothesis between that compiler and a clean statement that no idealized generic primitive helps."
-status_updated: 2026-08-28
+  note: "The adaptive bound still leaves high-entropy offline address sets and unpredictable online intersections."
+status_summary: >-
+  Open. The two-round passive case is known. A proposed entropy bound
+  covers additional cases with any polynomial number of rounds.
+status_updated: 2026-12-15
 relations: []
 lean:
   mode: none
@@ -33,30 +35,23 @@ sources:
   - {cite: "Reingold, Trevisan, Vadhan, Notions of Reducibility between Cryptographic Primitives, TCC 2004, LNCS 2951, pages 1-20"}
   - {cite: "Boyle, Ishai, Pass, Wootters, Can We Access a Database Both Locally and Privately?, TCC 2017, Part II, LNCS 10678, pages 662-693"}
   - {cite: "Canetti, Holmgren, Richelson, Towards Doubly Efficient Private Information Retrieval, TCC 2017, Part II, LNCS 10678, pages 694-726"}
+  - {cite: "Hoover, Persiano and Yeo, Lower Bounds for PIR with Preprocessing from Blackbox Cryptography", url: "https://arxiv.org/abs/2607.06451v3"}
+  - {cite: "Chen, Ishai, Jain, Mour, Rosen and Xing, Doubly-Efficient Secret-Key PIR with Low Storage Overhead", url: "https://eprint.iacr.org/2026/1480"}
 statement_sha: "688c95b553db16a8d4d612d23d11ab7c2ac4b661adab7b0fd9c2b3dc955b909f"
-status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>"
+status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>"
 ---
 
 <!-- status:start -->
-<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>
+<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>
 
-*Statement: AI-written, not yet formalized. Proof: open -- no attempt yet.*
+*Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized.*
 <!-- status:end -->
 
 <!-- topics:start -->
 <div class="cj-tags cj-page-topics"><a class="cj-tag cj-tag-topic" href="/problems/by-topic/black-box-separations/">Black Box Separations</a><a class="cj-tag cj-tag-topic" href="/problems/by-topic/one-way-functions/">One Way Functions</a><a class="cj-tag cj-tag-topic" href="/problems/by-topic/private-information-retrieval/">Private Information Retrieval</a></div>
 <!-- topics:end -->
 
-A doubly efficient private information retrieval scheme lets a server preprocess a
-database once and then answer each private lookup by touching only a sublinear
-number of stored positions. Only one standard assumption is known to give one:
-Ring-LWE. The source explains the scarcity by showing that idealized generic
-cryptography — random oracles, generic multilinear maps, virtual black-box
-obfuscation, and anything else expressible as a deterministic program with access
-to a secret random function — can always be stripped out of such a scheme and
-replaced by a one-way function alone. That reduces the whole question to one
-statement, which the source cannot prove in general: one-way functions do not
-build a secret-key doubly efficient PIR in a black-box way.
+How many stored bits must a server read to answer a private lookup? Lin, Mook and Wichs rule out generic black-box constructions in the two-round passive case. The proof tab studies how the oracle addresses used in preprocessing constrain adaptive lookups.
 
 ::: {.panel-tabset}
 
@@ -106,75 +101,30 @@ breaks $Q^{P}$.
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[Adaptive locality bound (PDF)](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · [Lean for finite steps](lean/Locality.lean) · Full formal proof — *open*
 
-Open in general; proved in one case.
+**Open in general.** [Lin, Mook and Wichs](https://eprint.iacr.org/2025/552) (LMW), Theorem 5.1 and Corollary 5.2, rule out the two-round passive-server case with negligible distinguishing advantage and error at most $1/20$. They generalize the key-size argument of Canetti, Holmgren and Richelson.
 
-**The proved case (Theorem 5.1 with Corollary 5.2).** For negligible $\delta$,
-$\varepsilon \le 1/20$ and $\ell(\lambda,N) = o(N) + \mathrm{poly}(\lambda)$, no
-two-round passive-server SK-DEPIR with these parameters exists in the model where
-the client alone holds a secret random function — hence none relative to any
-crypto oracle, and none from one-way functions in a black-box way. The argument is
-information-theoretic, generalising a secret-key-size lower bound of Canetti,
-Holmgren and Richelson.
+**Proposed partial result.** In LMW's passive-server secret random function model, take a uniform database and let $J$ be the set of offline oracle addresses, including key generation. Write $R$ for the oracle, $U$ for all independent tapes through one reference lookup and $T$ for its transcript. With arbitrary polynomially many rounds, negligible advantage and fixed error $\varepsilon<1/2$, the note proposes
 
-**Why it does not extend, and why the two restrictions come together.** In the
-passive two-round shape the client's query is a set of positions and a counting
-argument over the secret random function applies. With many rounds the client's
-later queries depend on earlier answers; with an active server the positions read
-are not the ones the client named. The source does convert any DEPIR into a
-passive-server one, but that conversion is round-preserving only in the passive
-case — which is why Theorem 5.1 carries both restrictions rather than one.
+$$
+\ell + H(J\mid R,U,T) \ge (1-h(\varepsilon)-o(1))N ,
+$$
 
-**What a proof needs.** A compression or counting argument against an adaptive,
-multi-round client interacting with a secret random function. That is the missing
-technique, and nothing in the source claims a barrier to it.
+where $h$ denotes binary entropy. A more general version charges only for a subset covering the relevant intersections. In particular, linear locality is necessary if a database-independent polynomial list covers preprocessing calls. Preprocessing may still use the oracle answers. A second case allows unrestricted preprocessing if all online oracle inputs can be listed given the key, oracle, index and client tape independently of the database, including calls during final decoding.
 
-**What a refutation would be.** A black-box construction of secret-key DEPIR from
-one-way functions — a major positive result, and not what the source expects.
-
-**Checked against the literature, 2026-08-28.** No resolution found. The nearest
-follow-up located, *Black-Box Crypto is Useless for Pseudorandom Codes*
-(arXiv:2506.01854), transplants the technique to a different primitive rather than
-settling this.
+The Lean file checks a transcript count given conflict on a shared read, cancellation of the server consistency condition, error bookkeeping and a sampling inequality. The entropy, privacy and oracle arguments remain informal.
 
 ## Discussion
 
-**The reading the source itself gives.** "The main interpretation of our result is
-that DEPIR requires concrete hardness assumptions about real-world problems (e.g.,
-hardness of Ring LWE), which cannot be captured by a black-box use of crypto
-oracles." So the conjecture is not that DEPIR is impossible — it is that DEPIR
-cannot be reached generically, and must be built from the specific structure of a
-concrete problem.
+**What the proof uses.** The repeated-lookup game protects a single real transcript even if one discloses a fixed polynomial-size offline record for the analysis. After resampling the oracle outside the retained set, a decoder samples client tapes compatible with the recorded requests and replies. The reference transcript can be reproduced by sending one answer per distinct position.
 
-**DEPIR's odd position in the crypto universe.** Unkeyed DEPIR implies PIR, hence
-oblivious transfer and collision-resistant hashing. But for the keyed flavours
-"we only know that they imply one-way functions", and in the other direction
-nothing implies them: "Conversely, we do not know of any standard cryptographic
-primitives that would generically imply any flavor of DEPIR." Almost every other
-cryptographic notion can be reached from a sufficiently powerful generic
-primitive; this one apparently cannot, and this conjecture is the formal content
-of that observation.
-
-**Two neighbouring open questions, posed separately by the source and not
-published here.** Constructing any flavour of DEPIR "under any standard assumption
-beyond RingLWE, such as standard LWE, DDH (in bilinear maps), factoring, etc."
-(the misspelling "DPEIR" is the source's); and finding a standard primitive that
-generically implies DEPIR.
-
-**What a reviewer should be suspicious of, in order.** First, whether a claimed
-impossibility is for the source's deliberately weak definition — any $o(N)$
-locality, any polynomial round count, imperfect correctness — since proving it for
-a more restrictive definition settles less. Second, whether "black-box" is the
-fully black-box notion or a weaker one; the source discusses semi-black-box
-separately. Third, whether the model gives the secret random function to the
-client alone, which is what makes the proved case information-theoretic.
+**Related work, checked 2026-12-15.** [Hoover, Persiano and Yeo](https://arxiv.org/abs/2607.06451v3), Theorems 4.1 and 4.15, consider oracle-free encoding and different computation or communication measures. [Chen et al.](https://eprint.iacr.org/2026/1480) give positive candidates based on code assumptions. Neither provides the unrestricted black-box result. Priority and independent review remain open.
 
 ## Open obligations
 
-- [ ] Prove there is no black-box construction of SK-DEPIR from one-way functions, in the general multi-round active-server case.
-- [ ] Or extend the proved case one restriction at a time, and say which restriction is being removed.
-- [ ] Or refute it with a black-box construction of SK-DEPIR from one-way functions.
-- [ ] Formalize the definition of SK-DEPIR and the black-box notion in Lean; nothing here has been formalized.
+- [ ] Check the disclosure argument and the conditional law of client tapes after resampling.
+- [ ] Address schemes with high-entropy offline oracle addresses and unpredictable online intersections.
+- [ ] Prove or refute the unrestricted conjecture and formalize the full statement and proof.
 
 :::
