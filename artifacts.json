@@ -122,14 +122,16 @@
   "rebuild": "scripts/build_paper.sh c/0011/latex   # and any other .tex beside it"
  },
  "c/0012": {
-  "input_digest": "f66588040e6613a4",
+  "input_digest": "bdbd3ba3f21f176b",
   "inputs": {
    "c/0012/latex/main.tex": "fe5df146c71868b9",
+   "c/0012/latex/proof.tex": "acccb0350266ed1f",
    "latex/cls/aicr-conjecture.cls": "f8be658ffe91e272",
    "latex/cls/aicr-solution.cls": "143707eee68f7937"
   },
   "outputs": {
-   "c/0012/pdf/main.pdf": "f970947ee880903e"
+   "c/0012/pdf/main.pdf": "f970947ee880903e",
+   "c/0012/pdf/proof.pdf": "fd6627b3409ecd92"
   },
   "rebuild": "scripts/build_paper.sh c/0012/latex   # and any other .tex beside it"
  },

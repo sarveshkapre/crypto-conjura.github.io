@@ -14,15 +14,18 @@ status:
   statement_informal: ai
   statement_formal: open
   statement_match: open
-  proof_informal: open
+  proof_informal: ai
   proof_review: ai
   proof_formal: open
 difficulty:
   reach: new-idea
   by: ai
-  note: "The only comparable theorem, Peres and Winkler's, holds for Glauber dynamics on a monotone spin system and the source paper states its hypotheses do not cover block ciphers. The informal justification -- deleting mixing can only slow convergence -- is pattern-agnostic, so any argument matching it would prove the stronger universally-quantified variant the source declines to pose."
-status_summary: "Open. The censored side is proved at essentially optimal round count with matching lower bounds; what is missing is the transfer of any such bound to uncensored AES at the same round count."
-status_updated: 2026-08-19
+  note: "A pairwise comparison uses a single difference and a periodic schedule. Higher orders require control of correlated differences."
+status_summary: >-
+  Open for general t. A proposed trace bound compares the actual
+  pairwise errors under periodic censoring with runs of at least eight
+  substitutions.
+status_updated: 2026-12-14
 relations:
   - {kind: variant-of, target: "0011", note: "Both ask whether an unconditional statistical result about a simplified cipher licenses a conclusion about the real one; this one weakens the cipher's diffusion, c/0011 weakens its independence order."}
 lean:
@@ -32,22 +35,24 @@ sources:
   - {cite: "Liu, Pelecanos, Tessaro, Vaikuntanathan, Layout Graphs, Random Walks and the t-wise Independence of SPN Block Ciphers, CRYPTO 2023, LNCS 14083, pp. 694-726", url: "https://eprint.iacr.org/2024/083"}
   - {cite: "Liu, Tessaro, Vaikuntanathan, The t-wise Independence of Substitution-Permutation Networks, CRYPTO 2021", url: "https://eprint.iacr.org/2021/507"}
   - {cite: "Baigneres, Vaudenay, Proving the security of AES substitution-permutation network, SAC 2005, LNCS 3897, pp. 65-81", url: "https://doi.org/10.1007/11693383_5"}
+  - {cite: "Beyne, Leander and Schütt, Pairwise independence of AES-like block ciphers, September 2026 revision", url: "https://opencryptology.org/2025/1495/versions/20260928T162336Z.pdf"}
+  - {cite: "Ren and Yu, Gram Moments and Pairwise Mixing of AES, Theorem 1", url: "https://opencryptology.org/2026/2304"}
 revision: 1
 statement_sha: "6f2a2bba06ed795f348e37ca815b38d9e79ce4066ae9fe6a8d06364e2501d369"
-status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>"
+status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>"
 ---
 
 <!-- status:start -->
-<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>
+<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>
 
-*Statement: AI-written, not yet formalized. Proof: open -- no attempt yet.*
+*Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized.*
 <!-- status:end -->
 
 <!-- topics:start -->
 <div class="cj-tags cj-page-topics"><a class="cj-tag cj-tag-topic" href="/problems/by-topic/block-ciphers/">Block Ciphers</a><a class="cj-tag cj-tag-topic" href="/problems/by-topic/pseudorandom-permutations/">Pseudorandom Permutations</a></div>
 <!-- topics:end -->
 
-The line of work proving unconditional statistical guarantees for AES's concrete S-box does not analyse AES. It analyses *censored* AES, in which many of the linear mixing layers are deleted and replaced by the identity, because long runs of key-addition and S-box application with no mixing between them behave like a random walk that can be studied one byte at a time. Everyone expects the mixing layers to help rather than hurt, so the censored cipher should be the harder case and its bound should carry over to full AES at the same round count. This conjecture is exactly that transfer.
+Does restoring the deleted mixing layers preserve every statistical guarantee at the same round count? There are now strong upper bounds for two inputs on both sides. Comparing the actual errors still requires a different argument.
 
 ::: {.panel-tabset}
 
@@ -83,32 +88,34 @@ Three parts of the quantification are the statement rather than decoration.
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[Partial result (PDF)](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · [Exact arithmetic](check.py) · Formal proof — *not yet formalized*
 
-Open. Nothing proves any instance of the implication.
+**Open in general.** The note proposes a comparison for two distinct inputs with independent uniform round keys. Count substitution layers. Let $d(r)$ denote the worst pairwise total variation error with diffusion after every layer and $d_c(r)$ the error when diffusion is retained only at multiples of an integer $c\ge8$. The period is fixed within the experiment.
 
-**The hypothesis side is settled, sharply.** The source paper establishes the censored side at essentially optimal round count: $\Theta(n \log n + n \log(1/\varepsilon))$ rounds of the $\mathsf{INV}$ key-alternating cipher over a field of size $n$ give a permutation $\varepsilon$-close to uniform on the appropriate coset of the alternating group, with matching lower bounds. Combined with the $\mathrm{SPN}^{*}$ analysis of Liu, Pelecanos, Tessaro and Vaikuntanathan this yields, **for $t < 2^{(0.499 - 1/(4k))b}$**, that a $\Theta(b 2^{b} k)$-round censored SPN with $k$ blocks of $b$ bits and the AES S-box is $2^{-\Theta(kb)}$-approximately $t$-wise independent. The concrete instance recorded in that line of work is that $192$-round censored AES is $2^{-128}$-approximately pairwise independent.
+For AES ShiftRows followed by MixColumns, the proposed lower bound is $d_c(r)>2^{-1-74\lceil r/c\rceil}$. Together with existing upper estimates this gives $d(r)<d_c(r)$ for $r\ge280$ with patched inversion. For the standard AES S-box, Ren and Yu's theorem gives the comparison at $r=8$ and every $r\ge12$. In particular the estimates with AES diffusion and either S-box give
 
-**The conclusion side has nothing.** No bound of this shape is known for uncensored AES at any round count, which is the entire reason the censored construction is studied.
+$$d(192)\le 2^{-1809}<2^{-1777}< d_c(192).$$
 
-**The nearest analogue does not apply.** Peres and Winkler prove that extra updates cannot delay mixing, which is the right shape. Their hypotheses are Glauber dynamics on a monotone spin system, and the source paper states explicitly that they do not cover block ciphers. The paper reports this as the only comparable censoring theorem and offers no route from it.
+AES diffusion has byte branch number five. For a binary-linear layer of maximal byte branch number seventeen, as a literal reading of the statement suggests, the proposed analogue replaces 74 by 102 and gives the comparison for $r\ge56$.
 
-**What a proof must not do.** Any monotonicity argument general enough to be pattern-agnostic would prove the universally quantified variant, which the source declines to pose. Either that stronger statement is true and should be claimed, or the proof must use something specific to $C^{*}(r)$ — and knowing which is part of the problem.
+The argument counts returns of the difference process in one period. A fractional moment estimate turns a nonzero trace gap into an eigenvalue lower bound. This bounds the actual censored error from below, allowing comparison at **every** target accuracy. The arithmetic script checks the finite sums and constants. The proof and priority remain to be independently reviewed.
 
 ## Discussion
 
-Everything this research programme currently proves about the concrete AES S-box is proved about a cipher nobody uses. The conjecture is the single step that would turn those statements into statements about AES, and it is unusually well isolated: the hypothesis is proved and sharp, the conclusion is precise, and the gap between them contains no other unknowns.
+[Liu et al., Theorem 7](https://eprint.iacr.org/2024/083) analyze four runs of eight substitutions and amplify six times to obtain a censored pairwise guarantee at 192 layers. The periodic schedule above retains diffusion also between the 32-layer pieces. Combining adjacent runs there changes the operator and is outside the argument.
 
-The asymmetry is worth naming. A proof upgrades a sharp body of unconditional results from an artificial construction to the real cipher at no cost in round count. A refutation would be more interesting still, because it would mean that deleting a large fraction of a cipher's diffusion can *help* it reach $t$-wise independence, which contradicts the intuition the whole censoring methodology rests on.
+[Beyne, Leander and Schütt, corrected Theorems 3–5](https://opencryptology.org/2025/1495/versions/20260928T162336Z.pdf) and [Ren and Yu, Theorem 1](https://opencryptology.org/2026/2304) give uncensored pairwise estimates. These already suffice for the fixed accuracy question in [c/0090](/c/0090/) under the corresponding conventions. Two upper bounds alone cannot order the errors.
 
-**Checked against the literature, 2026-08-19.** Traced the lineage from Liu, Tessaro, and Vaikuntanathan (CRYPTO 2021) through Liu, Pelecanos, Tessaro, and Vaikuntanathan's "Layout Graphs" (CRYPTO 2023) to the source paper (Jain, Liu, Mizgerd, Pelecanos, Tessaro, and Vaikuntanathan, eprint 2024/1795, now slated for CRYPTO 2026 per Tessaro's own page), fetching Tessaro's and Pelecanos's publication pages directly; no installment tackles uncensored AES, and a superficially similar hit ("Absence of censoring inequalities in random quantum circuits," arXiv 2502.15995) is about spectral gaps of random quantum circuit architectures, unrelated to block ciphers. Verdict: still open, checked with high confidence.
+[Jain et al., Conjecture 1.4](https://eprint.iacr.org/2024/1795) asks for every order. For three inputs, the pair of differences is correlated by the shared key. A single byte's active or inactive status no longer describes the tuple. Extending the lower bound alone would also require a suitable uncensored upper bound at the higher order to complete the comparison.
+
+Sarvesh Kapre directed the inquiry. OpenAI Codex developed the proposed argument.
 
 ## Open obligations
 
-- [ ] Prove the implication for the pattern $C^{*}(r)$, or refute it.
-- [ ] Decide whether the universally quantified variant over all $C \subseteq \{1,\dots,r\}$ is true. A pattern-agnostic proof would settle both; a counterexample at an exotic $C$ would separate them and leave this statement standing.
-- [ ] Determine whether $r_{\mathrm{thresh}}$ can be taken independent of $t$, and whether it must be allowed to depend on $\varepsilon$.
-- [ ] Extend, or rule out extending, Peres and Winkler's censoring theorem to key-alternating ciphers. The source states its hypotheses fail here; what is not known is whether they can be weakened.
-- [ ] Formalize the statement in Lean. The censored-cipher family, the censoring pattern and approximate $t$-wise independence over distinct tuples all need writing first.
+- [ ] Independently check the trace estimate and the transfer of the cited operator bounds under the stated conventions.
+- [ ] Specify the run boundaries of $C^*(r)$ for each instantiation and handle any patterns outside the periodic case.
+- [ ] Prove or refute the full implication for all $t$, with threshold independent of $\varepsilon$.
+- [ ] Decide the stronger question for arbitrary censoring patterns separately.
+- [ ] Formalize the statement and the proposed comparison.
 
 :::

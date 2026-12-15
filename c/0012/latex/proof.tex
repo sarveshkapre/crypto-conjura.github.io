@@ -1,0 +1,326 @@
+\documentclass{aicr-solution}
+\runninghead{PAIRWISE MIXING WITH PERIODIC CENSORING}
+\hypersetup{pdftitle={Pairwise mixing with periodic censoring}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\eps}{\varepsilon}
+\begin{document}
+\cjkicker{AICR 0012 \textperiodcentered{} PARTIAL RESULT FOR REVIEW}
+\cjtitle{Pairwise mixing with\\periodic censoring}
+\vspace{.8em}
+
+\noindent An upper bound on each of two errors need not order them.
+We give a \emph{lower} bound on the error after periodic censoring.
+The trace of one period detects a small deviation from equilibrium.
+A fractional moment bound keeps this deviation from being spread
+over too many tiny eigenvalues.
+
+\paragraph{Experiment.} Use sixteen bytes and $r$ parallel layers of
+patched inversion over $\F_{256}$, optionally followed within each
+byte by a fixed invertible affine map over $\F_2$. Apply independent
+uniform XOR keys before each layer and after the last, shared across
+the two inputs. Count substitution layers. Write $d(r)$ for the maximum,
+over distinct inputs, of the output pair's total variation distance
+from uniform on ordered distinct pairs when diffusion $L$ follows
+every layer. For $d_c(r)$ retain $L$ only at multiples of $c$.
+
+\paragraph{Proposed theorem.} For every integer $c\ge8$ we have
+$d(r)<d_c(r)$ in each of the following cases.
+\begin{itemize}
+\item[$\circ$] AES ShiftRows followed by MixColumns, for $r\ge280$.
+With the standard AES S-box, $r=8$ or $r\ge12$ suffices.
+\item[$\circ$] Any binary-linear diffusion of byte branch number 17,
+for $r\ge56$. This is the full MDS reading of c/0012.
+AES diffusion itself has byte branch number 5.
+\end{itemize}
+Thus for these schedules the pairwise implication holds for every
+$\eps$ at once. The period may be chosen anew for each $r$.
+We leave higher orders and arbitrary patterns open.
+
+\section*{1. One period and its eigenvalues}
+
+\noindent Use row transition matrices. Immediately before each
+substitution, conditional on the difference, the first state is
+uniform by the fresh key. Thus the byte differences evolve independently
+given the current difference vector. The final key gives the same
+uniformity at output. Pair error is exactly the error of the nonzero
+difference from uniform. Each transition is doubly stochastic, being an
+average of permutations of differences obtained by fixing the first
+input. It fixes zero. Final diffusion merely relabels outputs.
+
+Let $P$ be the byte transition, $Q$ the projection fixing zero and
+averaging the other 255 states. For inversion and $a,b\ne0$,
+\[
+ P_{ab}=\frac{1+\chi(1/(ab))}{256}
+          +\frac{[ab=1]}{128},
+ \qquad \chi(u)=(-1)^{\mathrm{Tr}_{256/2}(u)} .
+\]
+Here brackets denote the indicator. Away from $0,a$ the scaled input $v=x/a$ satisfies
+$v^2+v=1/(ab)$. The map $v\mapsto v^2+v$ has kernel of size two and image
+the trace-zero subspace. Both exceptional inputs give $b=1/a$.
+The character matrix is a permuted submatrix of the order-256
+Fourier matrix of norm 16. On the residual subspace the constant
+term disappears. The affine output just permutes columns, so
+\[
+ \|P-Q\|_2\le\sigma=9/128,\qquad
+ K=\|P\|_F^2=1+255(126+4)/128^2=24767/8192 .
+\]
+Here $\|\cdot\|_2$ is operator norm. Each nonzero row has 126
+entries $1/128$ and one $2/128$ since $\mathrm{Tr}(1)=0$.
+Consequently $P^c=Q+R$, with zero row and column sums for $R$,
+zero border at index zero, and
+$255|R_{ab}|\le e=255\sigma^8$ since $R=(P-Q)^c$.
+
+\section*{2. From a trace gap to pair error}
+
+\noindent Let $T=(P^c)^{\otimes16}\Pi_L$ for the permutation
+matrix of $L$. Let $U$ fix zero and average all nonzero differences.
+Since $TU=UT=U$, remove these two constant modes and denote
+the remaining eigenvalues by $\lambda_i$, with multiplicity.
+For $\rho=\max_i|\lambda_i|$ we claim
+\[
+  |\tr T-2|\ \le\ \rho^{3/4}\sum_i|\lambda_i|^{1/4}
+                     \ \le\ \rho^{3/4} K^{16}.
+\]
+
+To see the second inequality, decreasingly ordered eigenvalue
+moduli of a matrix have each initial product bounded by the
+corresponding product of singular values. Take the spectral radius
+and norm on each exterior power. The same norm argument for
+a power $P^c$ bounds initial singular products by the corresponding
+products for $P$ raised to $c$.
+
+These product comparisons imply comparisons of sums of $p$th
+powers for every $p>0$. Indeed $\sum_i\log_+(x_i/t)$ is the
+maximum of the initial sums of $\log(x_i/t)$ including the empty
+sum, with zeros contributing nothing to the positive parts. Integrate
+against $p^2t^{p-1}\,dt$ on $(0,\infty)$ to obtain $\sum_i x_i^p$.
+Thus $\sum_j s_j(P^c)^{1/4}\le\sum_j s_j(P)^{c/4}\le K$ since
+$s_j(P)\le1$. Singular values multiply under tensor products
+and $\Pi_L$ is orthogonal. This proves the claim.
+
+For $m=\lceil r/c\rceil$, contraction to the next period gives
+\[
+  2d_c(r)\ \ge\ 2d_c(cm)
+    =\|T^m-U\|_{\infty\to\infty}\ \ge\ \rho^m .
+\]
+The induced norm is the maximum absolute row sum. This argument
+requires neither reversibility nor a real leading eigenvalue.
+
+\section*{3. Counting returns through the AES columns}
+
+\noindent The graph of an additive $n$-byte MDS map has $256^n$
+words. Any $n$ of its $2n$ positions determine the word by distance,
+so every assignment there occurs exactly once. For a prescribed
+support of size $w>0$ the number of words is
+\[
+ N_n(w)=\sum_{i=0}^{w-n-1}(-1)^i {w\choose i}
+                     (256^{w-n-i}-1),\qquad N_n(0)=1 .
+\]
+Impose all outside zeros, exclude the zero word and use
+inclusion-exclusion on the active positions. By the same projection
+argument any one active symbol is uniform among nonzero values.
+
+Write $y$ for the state just before diffusion. Then
+\[
+ \tr T=\sum_y\prod_{a=1}^{16}(P^c)_{(Ly)_a,y_a}.
+\]
+Only equal supports of $Ly$ and $y$ contribute. For AES, label
+each position by the column $i$ in which it sits and the column
+$j$ to which ShiftRows sends it. Each ordered pair occurs once.
+For a binary support mask $z=(z_{ij})$ let $h=|z|$ and let $w_j$
+be row $j$'s sum plus column $j$'s sum. These count the active
+output and input positions of the $j$th MixColumns graph.
+The four graphs have independent choices once the mask is fixed.
+
+Replacing $P^c$ by $Q$ therefore gives trace
+\[
+ Z=\sum_z 255^{-h}\prod_{j=1}^4 N_4(w_j).
+\]
+For the actual trace, multiply the weight of each assignment by
+$\prod_{a\ {\rm active}}(1+255R_{(Ly)_a,y_a})$.
+The total absolute contribution from terms of degree at least
+two is bounded by
+$(Z-1)((1+e)^{16}-1-16e)$, since the empty mask contributes
+exactly one.
+
+\section*{4. The linear term}
+
+\noindent For $i\ne j$ the two symbols in a marked factor
+$255R$ come from different graphs. Conditioned on the support
+they are independent uniform nonzero bytes. The term sums to zero.
+
+For $i=j$ write $w=w_j\ge5$. Fix the $8-w$ outside zeros.
+Retain the two marked positions and expand the other $w-2$
+nonzero restrictions by inclusion-exclusion. With $\ell$ additional
+zeros there are $w-4-\ell$ free symbols, down to zero. If at least
+two remain, the marked pair is uniform on all byte pairs, so its
+contribution vanishes even with the two nonzero restrictions
+because the border of $R$ is zero. If none remain, the marked
+pair is zero. Only $\ell=w-5$ can contribute, with at most 255
+nonzero words per choice of extra zeros.
+
+Thus the absolute linear term is at most $eB$, where we sum
+over feasible masks only,
+\[
+ B=\sum_z255^{-h}\sum_{j:z_{jj}=1}255{w_j-2\choose w_j-5}
+                                    \prod_{i\ne j}N_4(w_i).
+\]
+The accompanying exact calculation loops over the $2^{16}$ masks.
+For $D=255^{16}$ it gives
+\begin{align*}
+ D(2-Z)&=439568859252703002358675781250,\\
+ DB&=12192758257583688165328807800000000.
+\end{align*}
+Since $Z<2$, it follows that
+\[
+ 2-\tr T\ \ge\ 2-Z-eB-((1+e)^{16}-1-16e)
+     > 5/2^{32}.
+\]
+The cancellation matters. Bounding each of the sixteen linear
+terms by $e$ before summing would lose this gap.
+
+\section*{5. A single full MDS layer}
+
+\noindent Now suppose the entire diffusion has byte branch
+number 17. There is a single graph on 32 positions, so the ideal
+trace is
+\[
+ Z=1+\sum_{h=9}^{16}{16\choose h}255^{-h}N_{16}(2h),
+ \qquad D(2-Z)=332098493527949575118850.
+\]
+Here we use cancellation at \emph{every} degree. For $w=2h$,
+mark $k$ of the $h$ active factors. They use $2k$ distinct graph
+positions. Expand the $w-2k$ other nonzero requirements as before.
+If $w-16-\ell\ge2k$, all marked symbols are jointly uniform
+and the product sums to zero. If $w-16-\ell\le0$, only the zero
+word remains. Otherwise bound the product by $e^k$ in absolute
+value and count all remaining words. Alternatively use the original
+support count without expansion. Put
+\[
+ A_{wk}=\min\left\{N_{16}(w),\
+  \sum_{\substack{0\le\ell\le w-2k\\0<w-16-\ell<2k}}
+  {w-2k\choose\ell}256^{w-16-\ell}\right\}.
+\]
+Direct rational evaluation gives
+\[
+ 2-\tr T\ge 2-Z-\sum_{h=9}^{16}\frac{{16\choose h}}{255^h}
+          \sum_{k=1}^h {h\choose k} A_{2h,k} e^k >2^{-50}.
+\]
+For $(\delta,a)=(5/2^{32},74)$ and $(2^{-50},102)$, respectively,
+$\delta^4 2^{3a}>K^{64}$. Section 2 gives $\rho>2^{-a}$ and hence
+\[
+ \boxed{d_c(r)>2^{-1-a\lceil r/c\rceil}.}
+\]
+This lower bound is the ingredient that allows a comparison at
+the same number of layers for arbitrarily small target errors.
+
+\newpage
+\section*{6. Uncensored upper bounds}
+
+\noindent We use Beyne, Leander and Sch\"utt (BLS), corrected
+version, Theorems 3--5. Their Theorem 3 bounds the squared
+residual operator norm for two substitution layers separated by
+additive MDS diffusion. With $n$ symbols of size $q$, third
+singular value at most $s$ for a symbol transition, $x=\sqrt q-1$
+and $1\le l<n$, their bound is
+\[
+ (2/x)^{2n}+\sum_{k=2}^l
+  (1+1/x)^k{2n\choose k}\frac{s^{2k}}{x^{2n-2k}}
+  \sum_{i=1}^{k-1}{2n-k\choose n-i}2^i
+ +(l+2)s^{2l+2}.
+\]
+BLS define MDS for additive maps in Section 2.1. The proof
+uses bijective coordinate projections, including for the word
+map in Appendix B.1 which is not linear over the word field.
+For $(n,x,l,s)=(16,15,12,\sigma)$ this bound is below $2^{-64}$.
+
+For AES we detail why the four-layer estimate also covers patched
+inversion. For a four-byte superbox (two substitutions separated
+by MixColumns), decompose into functions of the support and their
+orthogonal complement as in BLS (5). On the first subspace the
+squared residual Frobenius norm is
+\[
+ \sum_{i,j=1}^4\frac{{4\choose i}{4\choose j}}{255^{i+j}}
+   \left(N_4(i+j)-\frac{255^{i+j}}{256^4-1}\right)^2
+ <(13/10^5)^2 .
+\]
+Indeed the normalized support indicators are orthonormal,
+substitutions preserve supports, and each matrix element counts
+transitions between the specified supports divided by the square
+root of their sizes. The zero support cancels.
+
+\section*{7. Comparing the rates}
+
+\noindent Put $u=254\sigma^4{6\choose3}/15^6$. The spectral
+estimates on BLS p.~26 bound the squared off-diagonal block
+norms by $b^2=\sigma^6+6u$ and the squared complementary
+block norm by $2\sigma^6+16u<(646/10^6)^2$.
+These bounds use only the byte singular value bound and MDS
+property. The symmetric matrix with diagonal $13/10^5,646/10^6$
+and off-diagonal $b$ has norm below $9/10^4$ by the principal
+minors test and nonnegativity. Apply BLS (5).
+
+Four layers regroup into two parallel superbox layers separated
+by ShiftRows, MixColumns, ShiftRows in that order, up to boundary
+permutations (BLS Appendix B.1). This uses commutation of a
+layer of identical byte substitutions with ShiftRows and relabeling of
+uniform keys. The middle map is MDS on words. BLS Theorem 3
+with $(4,65535,3,9/10^4)$ now gives squared norm below $2^{-78}$.
+We use no invariance of multiround errors under affine changes.
+
+Take $m=\lfloor r/8\rfloor$. Multiply residual norms, discard extra
+layers by contraction, and convert a row's Euclidean norm to
+variation at cost at most $2^{63}$. Thus
+\[
+ d(r)\le 2^{63-78m}\quad\text{(AES)},\qquad
+ d(r)\le 2^{63-128m}\quad\text{(full MDS)} .
+\]
+Since $\lceil r/c\rceil\le m+1$, Section 5 proves the comparison
+for $m\ge35$ and $m\ge7$, respectively. At $r=192$, using
+$\lceil r/c\rceil\le24$ gives for AES diffusion
+\[
+ d(192)\le 2^{-1809} < 2^{-1777}< d_c(192).
+\]
+
+\section*{8. Scope and prior work}
+
+\noindent For the standard AES S-box, Ren and Yu, Theorem 1,
+give $d(8+2k)<2^{-92.19-41k}$ for $k\ge0$. Their missing final
+MixColumns has no effect on variation with a uniform last key.
+This beats the Section 5 lower bound at eight layers and at
+$r=12,\ldots,15$ by contraction. For $m=\lfloor r/8\rfloor\ge2$,
+$92.19+41(4m-4)>1+74(m+1)$, proving the remaining claim.
+
+\paragraph{Schedule.} Liu et al., Section 6.2, use four runs of
+eight substitutions and amplify six times. Our periodic choice
+retains diffusion also at boundaries between 32-layer pieces.
+Inserting this fixed permutation there preserves the usual
+amplification bound since it preserves uniformity and row
+distances. We make no claim that a schedule joining adjacent
+runs across such boundaries has the same error. Jain et al.,
+Conjecture 1.4, ask for an eventual comparison for every order.
+The proof here uses a single difference and powers of a single
+operator. Both restrictions matter.
+
+\paragraph{Sources.}
+\small
+\href{https://eprint.iacr.org/2024/1795}{Jain, Liu, Mizgerd,
+Pelecanos, Tessaro and Vaikuntanathan, \emph{How Fast Does the
+Inverse Walk Approximate a Random Permutation?}, Conjecture 1.4.}\par\noindent
+\href{https://eprint.iacr.org/2024/083}{Liu, Pelecanos, Tessaro
+and Vaikuntanathan, \emph{Layout Graphs, Random Walks and the
+$t$-wise Independence of SPN Block Ciphers}, Theorem 7.}\par\noindent
+\href{https://opencryptology.org/2025/1495/versions/20260928T162336Z.pdf}{Beyne,
+Leander and Sch\"utt, \emph{Pairwise independence of AES-like block
+ciphers}, September 2026 revision.}\par\noindent
+\href{https://opencryptology.org/2026/2304}{Ren and Yu,
+\emph{Gram Moments and Pairwise Mixing of AES}, Theorem 1.}
+
+\paragraph{Review.} Sarvesh Kapre directed the inquiry. OpenAI
+Codex developed the proposed argument. The accompanying Python
+file checks the finite sums and inequalities. Independent proof and
+priority review remain open.
+\end{document}
