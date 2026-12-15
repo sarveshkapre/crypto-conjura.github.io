@@ -1264,18 +1264,20 @@
   "rebuild": "scripts/build_paper.sh c/0106/latex   # and any other .tex beside it"
  },
  "c/0107": {
-  "input_digest": "5624e24bd7c4bdad",
+  "input_digest": "519cf04416e0445c",
   "inputs": {
    "c/0107/latex/laws.tex": "52784ac15ace4324",
    "c/0107/latex/main.tex": "41a9854883d204fc",
    "c/0107/latex/proof.tex": "5611c54afc02360b",
+   "c/0107/latex/tradeoff.tex": "2c5d44201ae34e6f",
    "latex/cls/aicr-conjecture.cls": "f8be658ffe91e272",
    "latex/cls/aicr-solution.cls": "143707eee68f7937"
   },
   "outputs": {
    "c/0107/pdf/laws.pdf": "fed5b961a2c5c4b5",
    "c/0107/pdf/main.pdf": "c14e0b335a0283cc",
-   "c/0107/pdf/proof.pdf": "616aa922c91e1672"
+   "c/0107/pdf/proof.pdf": "616aa922c91e1672",
+   "c/0107/pdf/tradeoff.pdf": "8f27d6c6c8c504b9"
   },
   "rebuild": "scripts/build_paper.sh c/0107/latex   # and any other .tex beside it"
  },

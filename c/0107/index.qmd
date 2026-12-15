@@ -23,9 +23,9 @@ difficulty:
   by: ai
   note: "The two-address case remains open when online probes can hit and miss the preprocessing log in either order."
 status_summary: >-
-  Open. The two-round passive case is known. Proposed bounds address a single
-  online input with unrestricted polynomial preprocessing and many online inputs
-  when preprocessing makes few calls.
+  Open. The two-round passive case is known. A proposed quadratic tradeoff
+  relates preprocessing calls and stored bits read for a fixed number of
+  distinct online inputs, even with adaptive requests.
 status_updated: 2026-12-15
 relations: []
 lean:
@@ -52,7 +52,7 @@ status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-le
 <div class="cj-tags cj-page-topics"><a class="cj-tag cj-tag-topic" href="/problems/by-topic/black-box-separations/">Black Box Separations</a><a class="cj-tag cj-tag-topic" href="/problems/by-topic/one-way-functions/">One Way Functions</a><a class="cj-tag cj-tag-topic" href="/problems/by-topic/private-information-retrieval/">Private Information Retrieval</a></div>
 <!-- topics:end -->
 
-How many stored bits must a server read to answer a private lookup? Lin, Mook and Wichs rule out generic black-box constructions in the two-round passive case. For adaptive lookups, can a single input to the underlying one-way function suffice even with unrestricted polynomial preprocessing?
+How much preprocessing does a private lookup require? Lin, Mook and Wichs rule out generic black-box constructions in the two-round passive case. For adaptive requests, a proposed tradeoff says that using two distinct inputs to the one-way function and reading only $\sqrt N$ stored bits would require $\Omega(N^{3/2})$ distinct preprocessing inputs.
 
 ::: {.panel-tabset}
 
@@ -102,11 +102,21 @@ breaks $Q^{P}$.
 
 ## Proof
 
+[Quadratic tradeoff (PDF)](pdf/tradeoff.pdf) · [LaTeX](latex/tradeoff.tex) · [Lean inequalities](lean/PrefixLearning.lean)
+
 [One online address (PDF)](pdf/laws.pdf) · [LaTeX](latex/laws.tex) · [Lean inequalities](lean/TwoLaws.lean)
 
 [Preprocessing lower bound (PDF)](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · [Lean for finite steps](lean/Locality.lean) · Full formal proof — *open*
 
 **Open in general.** [Lin, Mook and Wichs](https://eprint.iacr.org/2025/552) (LMW), Theorem 5.1 and Corollary 5.2, rule out the two-round passive-server case with negligible distinguishing advantage and error at most $1/20$. They generalize the key-size argument of Canetti, Holmgren and Richelson.
+
+**Preprocessing versus locality.** Write $P$ for the number of distinct function inputs in preprocessing outside key generation, $q\ge1$ for the number used in a lookup across both parties and $\ell$ for distinct stored bits read. Use worst-case bounds. With negligible advantage, error at most $1/20$ and $\ell+q\le N/64$, the [tradeoff note](pdf/tradeoff.pdf) proposes
+
+$$
+P(\ell+q)>2^{-O(q^2)}N^2.
+$$
+
+Section 9 gives explicit constants. Thus for fixed $q$, sublinear locality would require superlinear preprocessing. With $P\le N^{1+o(1)}$ and $\ell\le N^{1-\alpha}$ for fixed $0<\alpha<1$, it would require $q=\Omega(\sqrt{\log N})$. The conjecture permits larger budgets.
 
 **One online address.** Suppose both parties together use at most one distinct input to the underlying one-way function in a lookup. With negligible error and advantage, the proposed lower bound for a fully black-box construction is
 
@@ -114,9 +124,9 @@ $$
 \ell + 1 \ge (1-h(1/3)-o(1))N,
 $$
 
-where $h$ is binary entropy and $\ell$ counts distinct stored bits read. The address may depend on earlier replies. Preprocessing and the number of rounds can be polynomial. Section 7 of the [first note](pdf/laws.pdf) allows polynomially many calls before the first stored reply and one new address afterwards. The argument permits arbitrary local decoding after the requests end.
+where $h$ is binary entropy and $\ell$ counts distinct stored bits read. The address may depend on earlier replies. Preprocessing and the number of rounds can be polynomial. Section 7 of the [one-address note](pdf/laws.pdf) allows polynomially many calls before the first stored reply and one new address afterwards. The argument permits arbitrary local decoding after the requests end.
 
-**Two online addresses.** For a single bit with negligible error and advantage, Sections 8–11 give a necessary condition in the secret random function experiment. A hit means using an input from the offline log. For sublinear locality, the orders hit–miss and miss–hit must each have probability at least $1/4-o(1)$, averaged over a uniform database, target and setup. The two probabilities differ by $o(1)$. Even given the original random table, the client view just before receiving the second answer must have nearly the same distribution in the two cases. This leaves the two-address bit problem open.
+**Two online addresses.** For a single bit with negligible error and advantage, Sections 8–11 of the one-address note give a necessary condition in the secret random function experiment. A hit means using an input from the offline log. For sublinear locality, the orders hit–miss and miss–hit must each have probability at least $1/4-o(1)$, averaged over a uniform database, target and setup. The two probabilities differ by $o(1)$. Even given the original random table, the client view just before receiving the second answer must have nearly the same distribution in the two cases. This leaves the two-address bit problem open.
 
 **Retrieving a whole record.** In a separate variant, one lookup must return one of $k$ values. Sections 12–13 propose that sublinear locality is impossible with two addresses for $k\ge3$, or three addresses for $k\ge5$, under the same error and privacy assumptions. In particular, retrieving two bits together differs from making two separate bit lookups.
 
@@ -127,23 +137,26 @@ $$
 \geq (1-h(\varepsilon+3\tau)-o(1))N ,
 $$
 
-where $h$ is binary entropy. Thus sublinear locality requires $\Omega_\varepsilon(N/\log(q+2))$ distinct preprocessing inputs, regardless of their length. This still permits linear preprocessing. Section 8 gives separate entropy and request restrictions. Final local decoding can use arbitrary polynomially many oracle calls.
+where $h$ is binary entropy. Thus sublinear locality requires $\Omega_\varepsilon(N/\log(q+2))$ distinct preprocessing inputs, regardless of their length. This last bound is useful when $q$ is large. Section 8 of the preprocessing note gives separate entropy and request restrictions. Final local decoding can use arbitrary polynomially many oracle calls.
 
-The [first Lean file](lean/TwoLaws.lean) checks the likelihood inequalities and their summation, the clipping step and finite arithmetic for the two orders and larger alphabets, assuming the stated mass bounds. The [second](lean/Locality.lean) checks the exchange of unused entries, agreement on a correctly predicted adaptive path, a bound on bad hash seeds, a transcript count, posterior cancellation and two inequalities. The privacy, entropy and black-box reduction arguments remain informal.
+The [tradeoff inequalities](lean/PrefixLearning.lean) cover the prefix calculation and the sum over training runs, given the mass bounds. The [one-address file](lean/TwoLaws.lean) checks the likelihood inequalities and their summation, the clipping step and finite arithmetic for the two orders and larger alphabets, assuming the stated mass bounds. The [preprocessing file](lean/Locality.lean) checks the exchange of unused entries, agreement on a correctly predicted adaptive path, a bound on bad hash seeds, a transcript count, posterior cancellation and two inequalities. The privacy, entropy and black-box reduction arguments remain informal.
 
 ## Discussion
 
+**Why use earlier lookups?** A transcript can identify many possible oracle inputs. The decoder estimates how likely each input is at each visible prefix. It gets membership bits for the likely inputs. Each logged input that it still misses contributes to what the decoder can learn from one more transcript. Summing this gain over the preprocessing log gives the proposed tradeoff. The order of the membership bits must be determined before later replies arrive.
+
 **Why two likelihoods?** A decoder given a transcript can compute its probability using the original table. It can also compute that probability with fresh answers outside the known key generation log. When only one address is in question, each honest path is covered by one of these two simulations. A weighted combination gives a bit prediction without telling the decoder which address was used offline.
 
-**When there are more calls.** In the secret random function model, predict whether each incoming oracle address was used offline. A [Bloom filter](https://doi.org/10.1145/362686.362692) with independent [universal hashes](https://doi.org/10.1016/0022-0000(79)90044-8) supplies this prediction. It only needs to work along an honest path. Resampling at predicted new addresses and keeping those answers consistent during decoding lets one reference transcript serve every index. Section 9 of the [second note](pdf/proof.pdf) explains why recognizing an address can be cheaper than listing possible addresses before seeing replies.
+**When there are more calls.** In the secret random function model, predict whether each incoming oracle address was used offline. A [Bloom filter](https://doi.org/10.1145/362686.362692) with independent [universal hashes](https://doi.org/10.1016/0022-0000(79)90044-8) supplies this prediction. It only needs to work along an honest path. Resampling at predicted new addresses and keeping those answers consistent during decoding lets one reference transcript serve every index. Section 9 of the [preprocessing note](pdf/proof.pdf) explains why recognizing an address can be cheaper than listing possible addresses before seeing replies.
 
 **Related work, checked 2026-12-15.** [Hoover, Persiano and Yeo](https://arxiv.org/abs/2607.06451v3), Theorems 4.1 and 4.15, consider oracle-free encoding and different computation or communication measures. [Chen et al.](https://eprint.iacr.org/2026/1480) give positive candidates based on code assumptions. Neither provides the unrestricted black-box result. Priority and independent review remain open.
 
 ## Open obligations
 
-- [ ] Check the conditioning and transfer in Sections 3–6 of the first note, especially the independence of the completion outside the offline log.
+- [ ] Check the auxiliary log, prefix probabilities and posterior replay in Sections 4–8 of the tradeoff note.
+- [ ] Check the conditioning and transfer in Sections 3–6 of the one-address note, especially the independence of the completion outside the offline log.
 - [ ] Check the common scale in Section 8, the paired simulations in Sections 10–11 and the record extension in Sections 12–13.
-- [ ] Check the preprocessing argument in Sections 4–7 of the second note, including the cost of the black-box simulation.
+- [ ] Check the preprocessing argument in Sections 4–7 of the preprocessing note, including the cost of the black-box simulation.
 - [ ] Address schemes with high-entropy offline oracle addresses and unpredictable online intersections.
 - [ ] Prove or refute the unrestricted conjecture and formalize the full statement and proof.
 
