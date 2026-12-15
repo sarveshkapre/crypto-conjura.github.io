@@ -1,0 +1,264 @@
+\documentclass{aicr-solution}
+\runninghead{FIXED WEIGHT AND INDEPENDENT NOISE}
+\hypersetup{pdftitle={Fixed weight and independent noise in planted XOR search}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\begin{document}
+\cjkicker{AICR 0042 \textperiodcentered{} STATEMENT NOTE AND PARTIAL RESULT}
+\cjtitle{Fixed weight and independent\\noise in planted XOR search}
+
+\noindent If exactly a quarter of the labels are flipped, does a
+search algorithm have the same chance of success as when each
+label flips independently with probability one quarter? The raw
+noise vectors are easy to distinguish. Their weights agree only
+with probability of order $1/\sqrt m$. But a solver sees the
+labels after a hidden random assignment has been planted.
+
+For every fixed arity, positive constant density and constant
+noise rate in the range of c/0042, we show that the same solver
+has negligible success in one experiment if and only if it does
+in the other. The required fraction of satisfied equations is held
+fixed. We give a quantitative comparison for all observable events.
+The proof works more generally for binary codes containing many
+disjoint words of bounded odd weight.
+
+\paragraph{A separate issue with the question.}
+The registered statement allows the proponent to choose the
+density and then asks for a bare implication from hardness.
+At a permitted density the search task is easy, regardless of the
+labels. The implication then holds even for a scheme that sends
+the plaintext. This resolves a logical issue in the transcription
+and gives no secure encryption.
+
+Barak [1, Section 5.3] asks for a cryptographic construction.
+The single-assumption construction remains open in the work we
+checked. Our search comparison can be used to change the noise
+model while investigating that question. It cannot turn search
+hardness into indistinguishability or remove a second assumption.
+
+\paragraph{Notation.}
+All logarithms are natural. Let $A$ have $m=\lceil cn\rceil$
+independent rows, each uniform among the length-$n$ binary
+vectors with exactly $k$ ones. The labels are $Y=AX+Z$ over
+$\F_2$, with $X$ uniform and independent of the matrix and
+the noise. Write $w=\lfloor\eps m\rfloor$, $0<\eps<1/2$.
+
+\newpage
+\section{Why a density has to be justified}
+
+Call a variable private if it occurs in precisely one row. Let $L$
+count such variables and let $I$ count the rows containing one or
+more of them. For fixed $k,c$,
+\[
+  I\ge L/k,\qquad
+  \E L=mk(1-k/n)^{m-1},\qquad
+  \frac{\E L}{mk}\longrightarrow e^{-kc}.
+\]
+Indeed each variable appears in a row with probability $k/n$.
+Changing one row changes $L$ by at most $2k$. The bounded
+differences inequality gives
+\[
+  \Pr[L\le\E L-u]\le\exp\big(-u^2/(2mk^2)\big).
+\]
+Thus $I\ge \alpha m$ except with probability $e^{-\Omega(m)}$
+for every fixed $0<\alpha<e^{-kc}$.
+
+\paragraph{An algorithm for arbitrary labels.}
+Reserve one private variable per such row. On the other $m-I$
+rows a uniform assignment satisfies half the equations in
+expectation. Fix the unreserved variables one at a time to
+preserve that expectation. Each unresolved parity is still fair,
+so the conditional expectations are easy to compute. Set the
+reserved variables last to satisfy all $I$ rows. The resulting
+fraction is at least $1/2+I/(2m)$.
+
+\paragraph{A witness for the literal quantifiers.}
+Choose $k=3$, $c=1/10$ and $\eps=1/4$. Since $e^{-3/10}>3/5$,
+the algorithm achieves at least $4/5$ with high probability,
+more than the required $3/4$. Thus the hardness premise fails.
+Take empty keys, encryption equal to the input bit, and decryption
+equal to the received bit. This is correct with probability one
+and insecure with distinguishing gap one. The registered material
+implication holds because its antecedent is false.
+
+Low-density easiness is well known. The full-row-rank results for
+random XORSAT reviewed in [2, Section 1] give much more. We
+give this weaker direct argument because the same private rows
+control the noise comparison at \emph{every} fixed density.
+
+\newpage
+\section{A comparison for binary linear codes}
+
+More generally, sample a binary linear code $C\le\F_2^m$ with
+public description $D$ including any generator matrix. Draw $U$
+uniformly from $C$ and set $Y=U+Z$. The noise is independent.
+Under $P$ its coordinates are independent Bernoulli$(\eps)$ bits.
+Under $Q$ it is uniform on weight $w$. Thus $Q$ is $P$ conditioned
+on $M=|Z|=w$. The constant $\eps$ does not vary with $m$.
+
+\begin{theorem}
+Suppose that, except with probability $e^{-\Omega(m)}$, the
+code contains at least $\alpha m$ nonzero words with pairwise
+disjoint supports, all of odd weight at most $d$, for fixed
+$\alpha>0$ and $d$. There are constants $K,\beta,\eta>0$ such that
+every event $E$ determined by $(D,Y)$ and independent coins
+satisfies, for all sufficiently large $m$,
+\[
+ Q(E)\le K P(E)+e^{-\eta m},\qquad
+ P(E)\le K Q(E)^\beta+e^{-\eta m}.
+\]
+\end{theorem}
+
+For c/0042 take $C=\mathrm{im}(A)$ and $D=A$. A uniform $X$
+gives a uniform codeword since all fibers have equal size.
+Each private row gives a unit vector in the image. Page 2 shows
+that the hypothesis holds with $d=1$.
+
+In particular take $E$ to be the event that an algorithm on
+$(A,Y)$ outputs $x'$ with $|Ax'+Y|\le w$. The predicate uses
+only the observed instance and algorithm coins. The theorem
+transfers negligibility of success in both directions, since
+$m=\Theta(n)$. It also transfers convergence of success to one,
+by applying it to the complementary event.
+
+The probabilities need not coincide. A test involving the
+unobserved noise weight, such as comparing the output's errors
+with the \emph{realized} number of flips, is outside this argument.
+The fixed threshold matters.
+
+\newpage
+\section{Keeping some noise bits hidden}
+
+Choose the words deterministically from $D$ when the hypothesis
+holds, and choose none otherwise. Only existence is needed.
+For a chosen word of weight $2h+1$, call its support active if
+the noise on it has weight $h$ or $h+1$.
+
+For each active block record its representative of weight $h$,
+complementing the block if necessary. Reveal the active set,
+these representatives, the noise outside the active blocks and
+$D$. Also reveal $Y$ and the independent coins. Denote all this
+information by $\mathcal F$, and the number of active blocks by $J$.
+
+\paragraph{What remains random.}
+Before revealing $Y$, each active block is independently the
+complement of its representative with probability $\eps$.
+Indeed the two probabilities are proportional to
+$\eps^h(1-\eps)^{h+1}$ and $\eps^{h+1}(1-\eps)^h$.
+Changing any subset of these choices adds codewords to $Z$.
+A uniform $U$ absorbs that change. Thus the law of $Y$ is
+identical for every choice, so the complement bits still have the
+same independent law after revealing $Y$.
+
+Consequently, for an $\mathcal F$-measurable integer $b$,
+\[
+             M\mid\mathcal F\ \sim\ b+\mathrm{Bin}(J,\eps).
+\]
+Here $b$ is the weight obtained by using only representatives.
+Each possible odd size at most $d$ has a strictly positive chance
+of being active. By independence across the disjoint blocks and
+a Chernoff bound, $J\ge\kappa m$ except with probability
+$e^{-\Omega(m)}$, for a fixed $\kappa>0$.
+
+\paragraph{Fluctuation of the conditional mean.}
+Let $\mu=\E_P[M\mid\mathcal F]=b+\eps J$. By conditional
+Jensen and the Bernoulli moment bound, for real $t$,
+\[
+ \E_P e^{t(\mu-\eps m)}
+ \le \E_P e^{t(M-\eps m)}\le e^{mt^2/8}.
+\]
+Optimizing over both signs of $t$ gives
+$P(|\mu-\eps m|>u)\le 2e^{-2u^2/m}$.
+
+\newpage
+\section{Comparing the probabilities}
+
+For $r/j$ in a fixed compact interval inside $(0,1)$ containing
+$\eps$ in its interior, Stirling's bounds give
+\[
+ \Pr[\mathrm{Bin}(j,\eps)=r]\asymp
+ j^{-1/2}\exp\{-j D(r/j\Vert\eps)\},
+\]
+where $D(v\Vert\eps)=v\log(v/\eps)+(1-v)\log((1-v)/(1-\eps))$.
+It is nonnegative and at most a constant times $(v-\eps)^2$ on
+that interval by Taylor's theorem. Applying the same estimate
+at a mode bounds every atom by $O(j^{-1/2})$ for $j\ge1$.
+In particular $P(M=w)\asymp m^{-1/2}$.
+
+For the observable event $E$ let
+\[
+ R=\frac{P(M=w\mid\mathcal F)}{P(M=w)},\qquad
+ Q(E)=\E_P[1_E R].
+\]
+On $J\ge\kappa m$ the atom bound gives $R=O(1)$. Elsewhere
+$R=O(\sqrt m)$, and the exceptional probability is exponentially
+small. This proves the first inequality.
+
+For the reverse bound put $q=P(E)$. We can assume
+$q\ge e^{-a m}$ for a sufficiently small constant $a>0$, since
+smaller $q$ is covered by the additive error. Take
+$u=\sqrt{(m/2)\log(8/q)}$. Except on a set of probability at most
+$q/2$, we have both $J\ge\kappa m$ and $|\mu-\eps m|\le u$.
+Indeed the two exception probabilities are at most $q/4$ each
+by taking $a$ below the exponential rate for $J$.
+
+On this good set $|w-b-\eps J|\le u+1$. Taking $a$ still smaller
+puts $(w-b)/J$ in the stated compact interval for all large $m$.
+Hence, with positive constants independent of $E$,
+\[
+ R\ge c_1\exp\{-c_2(u+1)^2/m\}\ge c_3 q^{c_4}.
+\]
+Integrating over the good part of $E$ gives
+$Q(E)\ge (c_3/2) q^{1+c_4}$. This proves the theorem.
+
+\newpage
+\section{What the comparison does and does not imply}
+
+\paragraph{A boundary case.}
+If every codeword has even weight, the parity of $Y$ is the
+parity of the noise. Under $Q$ this parity is fixed, while under
+$P$ the chance of the opposite parity is
+\[
+       \frac{1-(-1)^w(1-2\eps)^m}{2}\longrightarrow\frac12 .
+\]
+For example, take exactly two copies of each row, with independent flips in
+the Bernoulli experiment. This changes the row distribution.
+It illustrates why the masking property matters. A code with
+disjoint triples of equal coordinates and one freely chosen bit
+per triple is a positive example with no unit vectors.
+
+\paragraph{Cryptographic scope.}
+Transferring small probabilities of events says nothing by itself
+about a small \emph{difference} of two large acceptance
+probabilities. Hair and Sahai [3, Conjectures 3.1 and 3.2 and
+Theorem 3.4] use an additional planting assumption and a
+superlinear-density decision problem. Geier and Vasudevan
+[4, Theorem 4.3 and Corollary 4.5] study worst-case decoding or
+syndrome distinguishing in LPN reductions. Our comparison uses
+the uniform codeword in the observed instance.
+
+A useful revision of the question would specify a parameter
+regime with evidence for hardness and ask for a quantitative
+reduction from violating encryption security to the stated search
+task. The elementary witness on page 2 is not such evidence.
+A change of quantifiers needs a separate statement.
+
+\medskip
+{\footnotesize
+\noindent [1] B. Barak.
+\href{https://eprint.iacr.org/2017/365}{The Complexity of Public-Key Cryptography}.
+2017, pp. 6--7 and 20.\par
+\noindent [2] A. Coja-Oghlan and M. Rolvien.
+\href{https://arxiv.org/abs/2610.26300}{The rank of the random $k$-XORSAT matrix beyond satisfiability}.
+2026, Section 1 and references therein.\par
+\noindent [3] I. M. Hair and A. Sahai.
+\href{https://arxiv.org/abs/2604.10479v2}{Expanding Codes with Polynomial Stretch}.
+November 2026 revision.\par
+\noindent [4] N. Geier and P. N. Vasudevan.
+\href{https://arxiv.org/abs/2612.04023}{Computational Bernoulli Smoothing and Worst-Case Errors in LPN Reductions}.
+December 2026.\par}
+\medskip
+{\scriptsize Sarvesh Kapre directed the inquiry. OpenAI Codex developed
+this note. Independent proof and priority review remain open.}
+\end{document}

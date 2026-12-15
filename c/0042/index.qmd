@@ -14,38 +14,41 @@ status:
   statement_informal: ai
   statement_formal: open
   statement_match: open
-  proof_informal: open
+  proof_informal: ai
   proof_review: ai
   proof_formal: open
 difficulty:
   reach: barrier
-  note: "No construction in the survey reaches constant noise at linear density: the ABW linear-function variant needs the noise rate times arity to be O(1/log n) for decryption to work at all (p. 20), and Alekhnovich's scheme sits at noise about 1/sqrt(n) (Figure 3, p. 15). The obstruction is not a missing technique but the decryption mechanism itself, which in every known combinatorial construction recovers the plaintext by exploiting that planted noise is sparse enough to be corrected. A positive answer needs a decryption route that survives a constant fraction of falsified equations, which no candidate in the literature has."
+  note: "The literal implication permits easy parameters. The barrier concerns obtaining encryption in a regime with plausible search hardness."
   by: ai
 status_summary: >-
-  Open: whether public-key encryption can be based on the hardness of planted $k$-XOR with a
-  linear number of equations and a constant noise rate, as a single assumption. The survey
-  poses it as one of two closing open questions and does not return to it; every
-  combinatorial scheme it surveys needs sub-constant noise.
-status_updated: 2026-08-19
+  An easy density makes the registered implication vacuous. A proposed
+  comparison transfers negligible search success between two noise models.
+  The cryptographic construction remains open.
+status_updated: 2026-12-14
 relations: []
 lean:
   mode: none
 sources:
+  - {cite: "Hair and Sahai, Expanding Codes with Polynomial Stretch, v2", url: "https://arxiv.org/abs/2604.10479v2"}
+  - {cite: "Coja-Oghlan and Rolvien, The rank of the random k-XORSAT matrix beyond satisfiability, Section 1", url: "https://arxiv.org/abs/2610.26300"}
   - {cite: "Barak, The Complexity of Public-Key Cryptography, Cryptology ePrint Archive, Report 2017/365", url: "https://eprint.iacr.org/2017/365"}
 revision: 1
 statement_sha: "808f81d62e84559e3e8c9a9926977c79c352c1e07264a753a0b08c1b1ed2fd56"
-status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>"
+status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>"
 ---
 
 <!-- status:start -->
-<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>
+<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>
 
-*Statement: AI-written, not yet formalized. Proof: open -- no attempt yet.*
+*Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized.*
 <!-- status:end -->
 
 <!-- topics:start -->
 <div class="cj-tags cj-page-topics"><a class="cj-tag cj-tag-topic" href="/problems/by-topic/average-case-hardness/">Average Case Hardness</a><a class="cj-tag cj-tag-topic" href="/problems/by-topic/planted-constraint-satisfaction/">Planted Constraint Satisfaction</a></div>
 <!-- topics:end -->
+
+The freedom to choose the density makes the formal implication true for a simple reason. That leaves the underlying encryption problem open. The proof tab also compares the two noise models for the same search criterion.
 
 ::: {.panel-tabset}
 
@@ -67,27 +70,23 @@ The **planted $k$-XOR problem** at arity $k$, density $c$ and noise rate $\varep
 
 ## Proof
 
-View PDF -- *no proof written yet* · LaTeX source -- *no proof written yet* · Formal proof -- *not yet formalized*
+[Statement note and noise comparison](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · [Exact checks](check.py)
 
-Open, in both directions, and the survey takes no position on which way it goes.
+**The literal implication.** The constants are existential and the registered statement explicitly uses a bare implication. Take $k=3$, $c=1/10$ and $\varepsilon=1/4$. With high probability more than three fifths of the equations contain a variable appearing nowhere else. Satisfy at least half the remaining equations by conditional expectations, then set the private variables. This solves the stated search task even for arbitrary labels. The hardness premise is false. Even sending the bit unchanged would meet the logical implication and unconditional correctness. This observation gives no secure encryption.
 
-**What a positive answer would need.** A decryption procedure that recovers a plaintext despite a constant fraction of the equations being false. Every combinatorial construction in the survey decrypts by exploiting sparse noise, and the ABW bound $\delta k = O(1/\log n)$ is a statement about exactly that: the noise must be thin enough that the honest party's structured view survives it. Nothing in the literature decrypts against constant noise without additional structure.
+**A comparison that still applies at high density.** Keep the search test fixed at at most $\lfloor\varepsilon m\rfloor$ violated equations. The note proposes that any solver has negligible success under exactly that many planted errors if and only if its success is negligible under independent flips of rate $\varepsilon$. This holds for every fixed $k,c,\varepsilon$ in the question.
 
-**What a negative answer would need.** A separation showing no public-key scheme can be based on this problem alone. The survey offers no route to one here, and its discussion of what would count as evidence concerns the *other* of its two closing questions rather than this one.
+A constant fraction of rows have a private variable even for large fixed $c$. Those rows hide some of the noise weight. Pages 3–5 give quantitative bounds for arbitrary observable events, extending to binary codes with many disjoint words of bounded odd weight. Page 6 gives an even-weight obstruction.
 
 ## Discussion
 
-**Why constant noise is the whole question.** The survey's own framing is that the noise level, not the combinatorial-versus-algebraic split, is what distinguishes the two families of public-key schemes: it observes that both the knapsack and approximating $k$-XOR problems are $\mathbf{NP}$-hard, so hardness in the worst case is not what separates them. What separates them is that the coding and lattice constructions carry enough structure to be broken by an oracle for a problem in $\mathbf{NP} \cap \mathbf{coNP}$. A scheme surviving constant noise would have to decrypt without that structure, which is why a positive answer would be a genuinely new kind of construction rather than a parameter improvement on an existing one.
-
-**The relationship to the sibling question.** The survey's second closing bullet asks whether the unbalanced expansion problem, the other assumption ABW's scheme rests on, admits short certificates of non-expansion. That one is tracked separately at [c/0043](/c/0043/). The two are independent: a certificate for unbalanced expansion would say something about the *structure* ABW's assumption carries, whereas this page asks whether a scheme can be built with no second assumption at all.
-
-**What this page does not claim.** The survey poses a neutral question and takes no side. The conjecture above states the affirmative because an unconditional negative is not attackable, and that choice of direction is this page's rather than the source's.
-
-**Checked against the literature, 2026-08-19.** Found and read Ghosal–Hair–Jain–Sahai, "Using the Planted Clique Conjecture for Cryptography: Public-Key Encryption from Planted Clique and Noisy k-LIN over Expanders" (STOC 2025 / eprint 2025/1501), whose abstract states verbatim that "Our encryption scheme answers an open question in a seminal work by Applebaum, Barak, and Wigderson [STOC'10]" — the exact ABW paper this page's source builds on. However, the scheme requires *two* simultaneous conjectures (planted-clique hardness and a separate noisy k-LIN/expander conjecture), stating explicitly that "neither of these well-studied conjectures... were previously known to imply PKE" and that the combination is what is needed; this page's own source text disqualifies exactly this shape of answer, since "a construction leaning on planted $k$-XOR together with a second hardness assumption would not answer the question as posed." Also checked "Near Optimal Algorithms for Noisy k-XOR under Low-Degree Heuristic" (arXiv 2604.10457), which requires superlinear density and vanishing noise and so does not attack the linear-density/constant-noise regime either way. Verdict: still open — this is a genuine near-miss, not a resolution.
+[Barak, §5.3](https://eprint.iacr.org/2017/365) asks for a cryptographic construction. That question remains open. The easy regime is consistent with known [random XORSAT rank results](https://arxiv.org/abs/2610.26300). [Hair and Sahai, Theorem 3.4](https://arxiv.org/abs/2604.10479v2) use a separate planting assumption and a superlinear-density decision assumption. The comparison above transfers small success probabilities at a fixed threshold. It does not transfer a small difference between two large probabilities.
 
 ## Open obligations
 
-- Decide whether "base a public-key encryption scheme on" is being read correctly as a single-assumption reduction. The reading is supported by the immediate context, where ABW's schemes are explicitly said to rest on two assumptions, but the survey does not define the phrase.
-- Settle the formalization of the planted problem. The survey gives no formal definition where it asks the question, and its own machinery elsewhere differs from the statement above in three respects: its Definition 2 (p. 6) calls a planted problem hard when no efficient algorithm succeeds with probability at least $0.9$ rather than with non-negligible probability; its planted-CSP problem (p. 7) asks for value at least $\mu_D/2 + \mu/2$ rather than $1 - \varepsilon$; and its Definition 3 (p. 7) uses i.i.d. noise rather than a fixed number of falsified equations. The statement above chooses one formalization and the source does not settle which it intends.
+- [ ] Specify a plausible hard parameter regime and a reduction that uses the search assumption. A change in truth conditions needs a new statement.
+- [ ] Check the noise comparison independently, especially the conditional law on page 4 and the small-event estimate on page 5.
+- [ ] Find a construction under a single assumption or a barrier in an explicit reduction model.
+- [ ] Formalize the planted distribution, conditioning and asymptotic estimates.
 
 :::

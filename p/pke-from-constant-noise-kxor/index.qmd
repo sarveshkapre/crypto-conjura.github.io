@@ -1,6 +1,6 @@
 ---
 title: "Can public-key encryption rest on constant-noise planted k-XOR?"
-subtitle: "Private-key cryptography uses this hardness freely; every public-key scheme we have needs the noise sub-constant"
+subtitle: "How does the choice of density and noise distribution affect the search assumption?"
 ---
 
 ## Motivation
@@ -14,6 +14,8 @@ The question this page tracks is whether that same hardness can carry *public-ke
 The question is posed in the survey's own voice, as the first of two bulleted open questions closing its Section 5.3 (p. 20): *"Can we base a public-key encryption scheme on the difficulty of solving $O(n)$ random kXOR equations on $n$ variables with a planted solution satisfying $1 - \varepsilon$ of them for some constant $\varepsilon > 0$?"* Nothing later in the paper returns to it.
 
 The survey's own reference point is the Applebaum–Barak–Wigderson cryptosystem, which builds public-key encryption from planted noisy linear equations but only when the noise rate is sub-constant: its linear-function variant needs $\delta k = O(1/\log n)$ for efficient decryption (p. 20). Alekhnovich's scheme sits at noise $\approx 1/\sqrt{n}$ (Figure 3, p. 15). So no scheme in the survey reaches the constant-noise regime the question asks about, and the gap is the point of the question rather than an oversight.
+
+[The statement note](/c/0042/) identifies an easy density allowed by the formal implication. A separate comparison concerns fixed and independent noise at any constant density. The survey's construction question remains open.
 
 ## Parameter lattice
 
