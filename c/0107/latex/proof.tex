@@ -1,81 +1,79 @@
 \documentclass{aicr-solution}
 \runninghead{ADAPTIVE PRIVATE RETRIEVAL}
-\hypersetup{pdftitle={What must preprocessing remember in adaptive private retrieval?}}
+\hypersetup{pdftitle={How many one-way function calls does private retrieval require?}}
 \newcommand{\TV}{\mathrm{TV}}
 \newcommand{\negl}{\mathrm{negl}}
 \newcommand{\HH}{\mathrm H}
 \newcommand{\II}{\mathrm I}
 \begin{document}
 \cjkicker{AICR 0107 \textperiodcentered{} PARTIAL RESULT FOR REVIEW}
-\cjtitle{What must preprocessing remember\\in adaptive private retrieval?}
+\cjtitle{How many one-way function calls\\does private retrieval require?}
 \vspace{.8em}
 
-\noindent Suppose preprocessing a database uses an ideal random
-function. The addresses it queries can themselves depend on the
-database. We give a reason why that dependence matters. Even
-with arbitrarily many adaptive rounds, if the offline calls can
-all be drawn from a polynomial list fixed independently of the
-database, the server must read a linear number of bits. The
-list can be secret. A second bound permits arbitrary preprocessing
-and limits which oracle calls can influence requests. The final
-local decoding can use the oracle without either restriction
-on its addresses.
+\noindent A server answering a private lookup in an $N$-bit
+database reads $\ell$ distinct stored bits. How much work
+must be done before the first lookup? We count calls to the
+underlying one-way function in a fully black-box construction.
+The length of an input to the function will not enter the bound.
 
-\section*{1. Setting and result}
+\section*{1. A preprocessing lower bound}
 
-\noindent We use the passive-server secret random function
-model of Lin, Mook and Wichs (LMW) [1, Definitions 2.1, 4.1
-and 4.2]. Key generation uses a random function $R$ to give a
-client key $k$ independent of the $N$-bit database $X$.
-Preprocessing can use $k,X,R$ and private coins to produce a
-fixed bit array $E$. With fresh coins, the client on input
-$k,i$ queries $R$ and asks for bits of $E$ in adaptive batches.
-The server returns exactly the named bits. The worst-case
-number of distinct positions read is $\ell$. Honest procedures
-take polynomial time, $N$ is polynomial in $\lambda$, and
-invocations share no mutable state. Only the finite portion of
-the oracle within the input-length bounds need be sampled.
+\noindent Use the secret-key model of Lin, Mook and Wichs
+(LMW) [1, Definitions 2.1--2.3]. Key generation is independent
+of the database $X$. Preprocessing uses $X$ and the key $k$
+to produce a bit array $E$ of public fixed length. On index $i$, the client
+and server run a fresh, stateless protocol to recover $X_i$. Assume
+worst-case error at most a fixed $\varepsilon<1/2$ and
+negligible distinguishing advantage in the repeated-lookup
+game. Allow polynomial time and polynomially many adaptive
+rounds, with $N$ polynomial in the security parameter $\lambda$.
 
-Assume error at most $\varepsilon$ on every database and
-index. An unbounded observer without $R$ sees $E$ and any
-polynomial number of learning executions on fixed indices.
-Its advantage in guessing which of two indices was used in
-one final execution is negligible. We use the worst-case
-statistical guarantee of [1] over fixed databases, indices
-and learning lists. We write $T_i$ for a full transcript,
-including replies. The array length is fixed by the parameters.
-
-\paragraph{First consequence.}
-Let $X$ be uniform. Write $J$ for the set of distinct oracle
-addresses used in key generation and preprocessing, and $U$
-for independent random tapes including the offline coins
-and coins for a reference lookup at index $1$. For fixed
-$\varepsilon<1/2$, writing $h$ for binary entropy in bits,
+\paragraph{Claim.}
+Let $p$ bound the number of distinct one-way function inputs
+in preprocessing, excluding key generation. Let $q$ bound
+the number of distinct inputs in one lookup, counting both
+parties together. Take worst-case bounds, as for locality
+$\ell$. Every such fully black-box construction must satisfy
 \[
- \ell+\HH(J\mid R,U,T_1)\ \geq\
- (1-h(\varepsilon)-o(1))N .
+  \ell+4p\left\lceil\log_2(\max(1,q)/\tau)\right\rceil
+  \ \geq\ (1-h(\varepsilon+3\tau)-o(1))N
 \]
-A small family of possible address sets therefore constrains
-locality. An extension below also handles large sets when
-only a predictable subset is needed online.
+for every fixed $0<\tau<(1/2-\varepsilon)/3$, where $h$
+is binary entropy. In particular, sublinear locality forces
+$p=\Omega_\varepsilon(N/\log(q+2))$. For polynomially
+many online calls this costs at least order $N/\log\lambda$
+offline calls. The conjecture allows far more preprocessing
+and remains open.
+
+The idea is to recognize, as each online call arrives,
+whether preprocessing has already seen its address. A short
+approximate membership test would let one reference lookup
+encode almost the whole database at small error. Sections
+2--5 prove the encoding bound. Sections 6--7 apply it to
+one-way functions and Sections 8--9 give other cases and tests.
 
 \newpage
 \section*{2. Privacy after revealing a short record}
 
-\noindent Fix the database $x$. Let $F$ be any record of at
-most $s=\mathrm{poly}(\lambda)$ bits generated before the
-online executions, possibly from $x,R$ and all the offline
-coins. It can be correlated with the client and the encoding.
-It has no access to fresh online coins and does not change
-the scheme. For any pair $i,j$ we claim
+\noindent Work first with a passive server and a secret random
+function $R$ [1, Definitions 4.1--4.2]. Its entries are
+independent uniform blocks, with polynomial input and output
+length bounds. The client probes $R$ and requests bits of
+$E$ in adaptive batches. The server returns exactly those
+bits. Write $T_i$ for all requests and replies. An unbounded
+observer without $R$ sees $E$ and any polynomial number
+of learning transcripts on fixed indices before guessing
+which of two indices was used last. Require negligible
+advantage uniformly over databases, indices and learning lists.
+
+Fix $X=x$. Let $F$ be any padded record of $s=\mathrm{poly}(\lambda)$
+bits generated before the lookups, possibly from $x,R$ and
+offline coins but independent of fresh client tapes. We claim
 \[
  d=\TV\big((F,E,T_i),(F,E,T_j)\big)\leq\negl(\lambda).
 \]
-This is the short-key argument of Canetti, Holmgren and
-Richelson [2] and LMW [1, Section 5.3], applied directly
-to the real adaptive transcripts. Crucially, it concerns
-one lookup after disclosure. We need no guarantee for a
-long list of lookups after disclosure.
+We apply the short-key argument of Canetti, Holmgren and
+Richelson [2] and LMW [1, Section 5.3] to one lookup.
 
 \paragraph{Proof.}
 Choose $B$ independent fair bits $M_b$ to select $i$ or $j$
@@ -88,11 +86,11 @@ the changed invocation last. This permutation is valid
 because, given the fixed setup and oracle, the invocations
 use independent coins and carry no state.
 
-The joint law of $(M,V)$ is thus within $2B\delta_B$ of the
-product of its marginals by averaging. Given $V$, maximally
-couple $M$ to a uniform string independent of $V$. The latter
-can be described using $M$, a mismatch flag and, on mismatch,
-$B$ bits. Hence $\II(M;V)\leq 1+2B^2\delta_B$.
+Averaging, $(M,V)$ is within $2B\delta_B$ of the product
+of its marginals. Given $V$, maximally couple $M$ to a
+uniform string independent of $V$. Describe the latter by
+$M$, a mismatch flag and, on mismatch, $B$ bits. Thus
+$\II(M;V)\leq 1+2B^2\delta_B$.
 
 With $F,V$, the optimal single-coordinate test has error
 $(1-d)/2$ on each coordinate, even if it ignores the other
@@ -110,167 +108,251 @@ fixed before choosing $B$. In particular, this does not
 reveal an exponentially long random function.
 
 \newpage
-\section*{3. Where to cut an adaptive execution}
+\section*{3. Predicting the intersection}
 
-\noindent Split the client into a request phase producing the
-whole transcript and a local phase that can no longer affect
-any observable communication or stopping decision. This cut
-is part of the algorithm. It is always legal to put the
-entire computation in the request phase. We will impose no
-address restriction on local decoding after the cut.
+\noindent Split the client into a request phase, which
+determines every observable message and stopping decision,
+and a local suffix. The cut is part of the algorithm. One
+may put the entire invocation in the request phase. We
+impose no address restriction on the suffix.
 
 \paragraph{Offline record.}
-Allow an auxiliary procedure before the invocation to make
-polynomially many further adaptive calls to $R$ and choose a
-subset $L\subseteq J$, now including those calls in $J$.
-All offline decisions use only logged calls and independent
-coins. Include $k$, the offline coins, the query and answer
-log, and the choice of $L$ in the polynomial-size record $F$.
-Given $x,F,E$, the entries of $R$ outside $J$ are independent
-uniform bits, by replay of the log. The extra procedure is
-only for analysis and leaves the original protocol unchanged.
+Let $J$ contain exactly the distinct oracle addresses used
+in key generation, preprocessing and any additional offline
+procedure for the analysis. Allow polynomially many adaptive
+calls in all three. Record in $F$ the key, offline coins,
+the complete query and answer log, and any polynomial-length
+advice $D$ produced by these procedures. Given $x,F,E$, the
+entries of $R$ outside $J$ remain independent uniform blocks.
+Indeed, every completion replays the same offline computation.
+Here all oracle access by the analysis before the lookup
+also goes through the log.
 
-\paragraph{Bound.}
-Suppose that for every fixed $x,i$ the probability of a
-request-phase probe in $J\setminus L$ is at most $\tau$.
-Write $W$ for $R$ and independent tapes including all offline
-coins, the reference client coins and an independent random
-function for the reference request phase. Let $X$ be uniform.
-For $\rho=\varepsilon+3\tau+\negl(\lambda)<1/2$ we claim
-\[
- \ell+\HH(L\mid W)\ \geq\ (1-h(\rho))N.
-\]
-The quantity charged is the residual uncertainty about
-the retained \emph{addresses}. Their values are in $R$.
+\paragraph{Prediction rule.}
+At each new request-phase oracle address, predict whether
+it belongs to $J$. The rule sees $k,i,D$, the offline
+random tapes, the client tape and the history so far,
+including the current address and all earlier replies.
+It may also see the key generation log, reproducible from
+the oracle and key generation coins. It sees no other part
+of $F$ or $E$. Cache the decision and answer on repeats.
+Suppose for every $x,i$ the probability of \emph{any} wrong
+prediction on an honest request phase is at most $\tau$.
+Predictions do not affect that run.
 
-\paragraph{Modified invocation.}
-Use $R$ on $L$ and an independent random function $B$
-elsewhere in the request phase. Stop with a failure marker
-before exceeding the time or locality bound or issuing an
-invalid request. This convention affects no honest execution.
-Write $\widetilde T_i$ for the modified transcript and $Q$
-for the addresses queried outside $L$ during this phase.
-During local decoding use the table
+\paragraph{Encoding bound.}
+For $X$ uniform, let $W$ consist of $R$, the independent
+offline tapes, fresh client coins for index 1 and an
+independent filler table for that lookup. For
+$\rho=\varepsilon+3\tau+\negl(\lambda)<1/2$ we claim
 \[
- R^*(a)=\begin{cases}
- B(a)&a\in Q,\\
- R(a)&a\notin Q.
- \end{cases}
+ \ell+\HH(D\mid W)\ \geq\ (1-h(\rho))N .
 \]
-The suffix can now consult any discarded offline entry.
-The rule needs no membership test for $J$. This adapts
-LMW's Section 5.2 decoding rule to an interactive transcript.
+For example, give the rule a set $L\subseteq J$ as advice
+and predict membership in $L$. Its error event is exactly
+a request-phase probe in $J\setminus L$. More generally
+the rule may exploit replies to recognize addresses that
+would have been difficult to list in advance.
 
 \newpage
-\section*{4. Two independent completions}
+\section*{4. Keeping the oracle consistent}
 
-\noindent The modified joint law of $(F,E,\widetilde T_i,
-\text{output})$ is within $\tau$ of its real counterpart.
-We give the coupling explicitly since preserving the transcript
-alone would be insufficient for correctness.
+\noindent In a modified invocation use $R$ at addresses
+predicted to be in $J$ and a fresh independent table $B$
+at all other request-phase calls. Let $Q$ be the set
+answered from $B$ and $\widetilde T_i$ the transcript.
+In the suffix use $R^*$ equal to $B$ on $Q$ and $R$
+everywhere else. This extends the local decoding rule of
+[1, Section 5.2]. Cap time and distinct reads by their
+honest worst-case bounds. Abort before exceeding either
+cap or making an invalid request, recording a failure
+marker and returning a default bit.
 
-\paragraph{Exchange of unused entries.}
-Fix $x,F,E$ and client coins. Run the modified request phase,
-then swap $B(a)$ with $R(a)$ at every $a\notin J$ that the
-request phase did not query. This transformation preserves
-the law. Indeed, the request phase uses only $R$ on $L$ and
-$B$ elsewhere, so it replays identically after the swap.
-The set swapped is unchanged, making the transformation an
-involution on the two independent uniform tables outside $J$,
-even after fixing $B$ on $J$. Denote the transformed filler
-table by $B'$.
+\paragraph{Honest comparison.}
+Fix $x,F,E$. Define $H$ to equal $R$ on $J$ and $B$
+elsewhere, and run the honest request phase with $H$ and
+the same client tape. This has the real conditional law.
+Until the first wrong prediction on this honest path the
+modified run agrees, even if addresses depend on earlier
+replies. Thus disagreement has probability at most $\tau$
+after averaging over setup. No prediction guarantee on
+modified histories is needed.
 
-Define an honest oracle $\bar R$ by keeping $R$ on $J$ and
-using $B'$ on its complement. It has exactly the honest
-conditional law. The request processes coincide until the first
-probe in $J\setminus L$, an event of probability at most
-$\tau$ after averaging. On its complement $Q$ misses $J$,
-and $\bar R$ agrees with $R^*$ everywhere. Both the private
-state and the complete suffix then agree. This proves the
-joint-law claim, including arbitrary adaptive suffix calls.
+\paragraph{The suffix.}
+Let $S$ be the addresses outside $J$ visited on the honest
+request path with $H$. Complete that path using $B$ on $S$
+and $R$ elsewhere. This gives the honest joint law of path
+and output. To see this, swap $B$ and $R$ outside $J\cup S$.
+The path replays identically, so the same coordinates would
+be swapped again. This involution preserves the uniform law
+on the two independent tables outside $J$. After the swap
+the table used for $H$ is exactly the stated completion.
+On a correct path $Q=S$, so the modified suffix sees this
+very table. The modified error is at most $\varepsilon+\tau$.
 
-\paragraph{Sampling a compatible request phase.}
-Given $k,R,L$, index $i$ and transcript $t$, draw client
-coins and a new independent filler from their prior law
-conditioned on reproducing the requests and the stop decision
-when fed the recorded replies. Use $R$ only on $L$ for this
-simulation. Return a default bit for an impossible path or
-failure marker. Otherwise continue locally with the patched
-table from Section 3 for this sampled path. This decoder can
-take unbounded time.
-
-Conditional on $x,F,E$, the modified request phase is
-independent of the unused randomness of $R$ outside $J$.
-For any consistent $t$, the passive server imposes no further
-constraints on the simulated coins. Hence given $x,F,E,t$,
-averaging over $R$ outside $J$, this decoder reproduces the
-modified conditional output law when $t=\widetilde T_i$.
-Its average error is at most $\varepsilon+\tau$.
+\paragraph{The transcript with the original table.}
+For the honest path with $H$, the accompanying $R$ can be
+sampled from $F$ by independently filling entries outside
+$J$. Call this operation $K$. It uses no index or transcript.
+Consequently $(F,E,R,\widetilde T_i)$ is within $\tau$
+in total variation of $K(F,E,T_i)$. This holds even if a
+false positive in the modified run exposes an unlogged
+entry of $R$.
 
 \newpage
-\section*{5. Transferring and compressing the transcript}
+\section*{5. One transcript for every index}
 
-\noindent Use a \emph{modified} reference transcript
-$\widetilde T_1$ with its own independent filler. From
-Section 4 and then Section 2,
+\noindent By Section 4, contractivity of total variation
+under $K$, and Section 2, we have
 \[
 \begin{aligned}
- \TV((F,E,\widetilde T_i),(F,E,\widetilde T_1))
- &\leq \tau+\TV((F,E,T_i),(F,E,T_1))+\tau\\
- &\leq 2\tau+\negl(\lambda).
+ &\TV((F,E,R,\widetilde T_i),(F,E,R,\widetilde T_1))\\
+ &\quad\leq 2\tau+\TV(K(F,E,T_i),K(F,E,T_1))\\
+ &\quad\leq 2\tau+\negl(\lambda).
 \end{aligned}
 \]
-In both modified distributions, given $x,F,E$, all entries
-of $R$ outside $J$ are uniform and independent of the
-transcript. Thus adjoining $R$ to both distributions preserves
-the distance bound. This step is made only at the two
-endpoints. The intermediate real distributions need not have
-that independence. Applying the decoder for index $i$ to
-$\widetilde T_1$ therefore gives error at most $\rho$.
+The reference invocation uses its own fresh filler. The
+two intermediate laws attach an independent completion
+outside $J$. Attaching the actual table to real transcripts
+instead need not preserve privacy.
+
+\paragraph{Decoder.}
+Given $R$, the offline tapes, $D$, index $i$ and transcript
+$t$, replay key generation. Sample fresh client coins and
+a fresh filler from their prior law conditioned on reproducing
+the modified requests and stop decision when fed the recorded
+replies. Continue with the patched suffix for this sampled
+path. Use a default bit on impossible paths or failure.
+This decoder may take unbounded time.
+
+Given $x,F,E,R$, the client coins and filler are independent
+of setup before conditioning. On any consistent transcript
+the passive replies impose no further condition on them.
+Thus the decoder on $\widetilde T_i$ reproduces the modified
+conditional output law. Its average error is at most
+$\varepsilon+\tau$, and by the displayed bound its error
+on $\widetilde T_1$ is at most $\rho$.
 
 \paragraph{Replay cost.}
-Given $W,L$, the reference requests are deterministic functions
-of the replies. Reproduce the transcript by recording just the
-first bit at each distinct read, in order, padded to $\ell$
-bits. Repeated visits use saved bits. Replay also determines
-the stopping decision and any failure marker. Consequently
-$\HH(\widetilde T_1\mid W,L)\leq\ell$. For $X$ uniform, the
-decoder can estimate every bit from $(W,L,\widetilde T_1)$,
-ignoring the reference coins and filler. Fresh private decoding
-coins cannot improve on optimal deterministic prediction.
-Bounding the conditional entropy of each bit by the entropy
-of its prediction error gives
+Given $W,D$, record one reply bit at each first read of
+a position, in order, padded to $\ell$ bits. This suffices
+to replay $\widetilde T_1$, including repeats and termination.
+Each bit of $X$ can be estimated from $W,D,\widetilde T_1$
+with error at most $\rho$ since optimal deterministic
+prediction is at least as good as randomized decoding.
+Bounding each conditional entropy by the entropy of the
+error bit and using $X$ independent of $W$ proves
 \[
-\begin{aligned}
- N(1-h(\rho))&\leq\II(X;W,L,\widetilde T_1)\\
- &\leq\HH(L\mid W)+\HH(\widetilde T_1\mid W,L)\\
- &\leq \HH(L\mid W)+\ell .
-\end{aligned}
+ N(1-h(\rho))\leq\II(X;W,D,\widetilde T_1)
+ \leq\HH(D\mid W)+\ell.
 \]
-Here $X$ is independent of $W$.
-
-\paragraph{The sharper bound on page 1.}
-Take $L=J$ with no extra offline calls. For this case alone
-sample the entire client computation including the suffix
-from the posterior with fresh entries everywhere outside $J$.
-Given $x,F,E$ this is exactly the honest law. The decoder
-uses only $k,R|_J$ and the transcript. By Section 2 it
-can use the real $T_1$ with negligible extra error. Replaying
-$T_1$ with $R,U$ costs at most $\ell$ bits without knowing
-$J$, so one can now charge $\HH(J\mid R,U,T_1)$.
 
 \newpage
-\section*{6. Two applications with arbitrary local decoding}
+\section*{6. Charging for distinct addresses}
 
-\noindent First, suppose a procedure independent of $X$
-can enumerate a polynomial list covering every preprocessing
-probe. It may use $k$, offline coins and polynomially many
-calls to $R$. Query every listed address and include the
-procedure's own probes and key generation in $L$. Thus
-$J=L$, and $L$ is determined by $W$. This forces
-$\ell\geq (1-h(\varepsilon)-o(1))N$. Preprocessing may
-use the database to choose entries in the list and to
-compute the encoding from their answers.
+\noindent Suppose $J$ consists of a known part $A$ and at
+most $p$ other addresses. The rule can recognize $A$ using
+the inputs in Section 3, without advice. For now take $A$
+to be the set of key generation addresses. Let $q$ bound the number of
+distinct request-phase oracle addresses. If $p=0$, just
+test membership in $A$. Otherwise use a partitioned Bloom
+filter [4] for approximate membership [5] in $J\setminus A$.
+
+\paragraph{Construction.}
+Put $a=\lceil\log_2(2p)\rceil$ and
+$r=\lceil\log_2(\max(1,q)/\tau)\rceil$. Represent inputs
+injectively as fixed-length binary strings, including their
+lengths. Draw $r$ independent uniform binary matrices with
+$a$ rows and hash by matrix multiplication over $\mathbb F_2$.
+The matrices use additional independent offline coins,
+invisible to the actual scheme. For any two distinct inputs
+the collision probability is $2^{-a}$, since each row has
+a fair inner product with their difference. This is the
+universal hashing property [6].
+
+For each matrix store a bit array of length $2^a$ marking
+the images of all exceptional addresses. These arrays are
+the advice $D$. Accept a probe in $A$ or one whose images
+are all marked. There are no false negatives, and
+$\HH(D\mid W)\leq r2^a\leq 4pr$.
+
+\paragraph{Why adaptivity is harmless here.}
+Fix the offline and honest online execution except for
+the matrices. Both $J$ and the honest probe sequence are
+now fixed. For any nonmember on this path each array has
+probability at most $p/2^a\leq 1/2$ of a collision by the
+union bound. Independence across arrays gives probability
+at most $2^{-r}$ of a false positive. The chance of any
+error is at most $q2^{-r}\leq\tau$. A modified path
+could depend on the filter, but Section 4 only charges the
+first disagreement. This proves the numerical bound of
+Section 1 in the passive model. In fact $q$ here need only
+bound the number of distinct honest probes outside $J$.
+
+\newpage
+\section*{7. From one-way functions to the passive model}
+
+\noindent Use the fully black-box definition and relativizing
+reduction of [1, Definition 2.3 and Lemma 2.5]. Instantiate
+the one-way function with a random length-preserving table,
+independently uniform at each binary input. One evaluation
+uses one entry. For the finite portion used by a protocol,
+pad each entry with independent unused bits to a common
+output length if desired.
+
+\paragraph{One-wayness.}
+Sample a uniform $\lambda$-bit challenge input $x$ and an
+independent uniform $\lambda$-bit output $y$. Program the
+table at $x$ to be $y$. This gives exactly the inversion
+experiment. Compare with an unprogrammed independent table,
+still giving $y$ to the inverter. Its at most $m$ queries
+and final guess hit $x$ with probability at most
+$(m+1)2^{-\lambda}$. The chance of another preimage among
+these inputs is at most $(m+1)2^{-\lambda}$ by exposing
+each fresh entry, including the final guess. Until a hit
+the executions coincide. This is negligible for polynomial
+$m$, even with unbounded computation.
+
+\paragraph{Preserving costs.}
+Hence a fully black-box construction, applied to this table,
+has correctness and security against unbounded observers
+making polynomially many oracle queries. Otherwise its
+reduction gives an inverter with polynomially many calls.
+Use the passive simulation of [1, Lemma 4.4]. The client
+simulates both parties with fresh tapes, requesting the
+actual stored bits whenever the simulated server reads
+them. The original semi-honest server sees those very
+accesses and can reproduce the passive view, including when
+the computation is interactive. The passive observer needs
+no direct oracle access. Key generation and preprocessing
+do not change. Distinct reads are preserved and every
+online table input came from one of the two parties.
+Sections 2--6 therefore prove Section 1.
+
+\paragraph{A stronger count.}
+Even a polynomial list generated without $X$ from offline
+tapes and polynomially many table probes may be exempted. Run this
+procedure and probe its list before preprocessing. Add its
+log to $A$ and give it to the rule, since the decoder can
+replay it just like key generation. Only distinct
+preprocessing inputs outside this enlarged $A$ count.
+
+\newpage
+\section*{8. Entropy and request restrictions}
+
+\noindent First, take $D=J$, with no extra offline calls.
+Writing $U$ for the offline and reference client tapes,
+we have the sharper bound
+\[
+ \ell+\HH(J\mid R,U,T_1)\geq(1-h(\varepsilon)-o(1))N.
+\]
+Sample the entire client computation from the posterior,
+using fresh entries everywhere outside $J$. For each $x,F,E$ this reproduces
+the honest conditional output law on real transcripts. The decoder uses only $k,R|_J$
+and the transcript, so Section 2 allows the real $T_1$
+with negligible extra error. Replaying $T_1$ with $R,U$
+costs at most $\ell$ bits without knowing $J$. Apply the
+entropy calculation of Section 5 in this order.
 
 \paragraph{A restriction on requests alone.}
 Allow arbitrary preprocessing. Suppose an offline procedure
@@ -289,21 +371,21 @@ logged probes before any training tapes are drawn.
 For each $i$, run the listing procedure on $m$ independent
 training tapes and query all the listed entries. Take $L$
 to be these addresses, the listing procedure's own probes
-and the key generation probes. In particular $L$ excludes
-any other calls made while generating $D$. For fixed $W,D$
-we can reconstruct $L$, so $\HH(L\mid W)\leq b$.
+and the key generation probes. Addresses used to generate $D$ alone are excluded. Include the training tapes in $W$. Use $L$ as the advice
+in Section 3. It is determined by $W,D$, so
+$\HH(L\mid W)\leq b$.
 
 Condition on $R,x$ and the offline coins through advice
-generation. For each of at most $p$ earlier addresses used
+generation. For each of at most $u$ earlier addresses used
 by preprocessing or advice generation, let $a$ be its inclusion
 probability on a fresh list for the target index. Its chance
 of appearing there but on none of the corresponding training
 lists is $a(1-a)^m\leq 1/(m+1)$, by disjointness of the
-$m+1$ unique-success events. Hence $\tau\leq p/(m+1)$.
+$m+1$ unique-success events. Hence $\tau\leq u/(m+1)$.
 Take $m$ polynomial with this ratio $o(1)$ before invoking
 the disclosure argument.
 
-\paragraph{Example.}
+
 With no advice, it suffices that the addresses of all oracle
 calls affecting requests depend on replies through only
 $O(\log\lambda)$ steering bits that can be enumerated and
@@ -314,11 +396,37 @@ no reply before the only request. The final decoder can
 still make arbitrary polynomially many oracle calls.
 
 \newpage
-\section*{7. Why the reference also needs fresh randomness}
+\section*{9. Two tests of the argument}
 
-\noindent A small example shows what can go wrong if the
-decoder is given the real reference transcript together
-with the original oracle. Let the server store the whole
+\noindent\textbf{Recognizing can be cheaper than listing.}
+Take $w$ a power of two and store $N=w^2$ bits in $w$
+blocks of $w$ bits, plus
+two dummy cells. In a separate oracle domain let
+preprocessing call $(j,X_j)$ for every block $X_j$.
+Before an ordinary full scan, read a uniformly random block
+$j$, probe $(j,X_j)$ and request one of the two dummy cells
+according to the first oracle bit XOR a fresh fair bit.
+The transcript hides the requested index. The extra work
+costs $w+1$ bit reads and can also be prefixed to another
+scheme with disjoint oracle space and the same privacy
+game for each fixed database.
+
+A rule can always say yes to these probes. In contrast,
+suppose a list of size $P$ formed from offline advice $D$,
+independent tapes and the oracle, before seeing any replies,
+covers the random probe except with probability $\eta$.
+For uniform $X$, given those inputs and the chosen $j$,
+encode its block by a miss flag, then a list position on a
+hit or $w$ bits on a miss. Averaging over independent $j$
+and client coins, then summing over blocks, gives
+\[
+ \HH(D\mid W)\geq (1-\eta)N-w(1+\log_2 P).
+\]
+Here $W$ includes independent lookup randomness, and $D$
+precedes it. Even a harmless probe can defeat a short list.
+
+\paragraph{Why use a modified reference?}
+Let the server store the whole
 database, plus $2\lambda$ pairs of dummy cells containing
 zero. Request the whole database and one cell per pair
 to transmit a tag $(r,z)$ of $2\lambda$ bits. Take $r$
@@ -328,13 +436,13 @@ of $\lambda$ distinct oracle bits, disjoint across $r$.
 For index $1$ use $z=G(r)$ and output the requested bit.
 For every other index, take an independent uniform $z$,
 then in local decoding flip the correct bit if $z=G(r)$.
-The error is at most $2^{-\lambda}$. With $B$ earlier
+The error is at most $2^{-\lambda}$. With $m$ earlier
 lookups, unless the fresh $r$ repeats an earlier nonce the
 tag distributions agree, giving distance at most
-$B2^{-\lambda}$. This example has linear locality and
+$m2^{-\lambda}$. This example has linear locality and
 serves only to test the transfer.
 
-Take $J=L=\varnothing$. Given a real reference transcript,
+Take $J=\varnothing$ and always predict no. Given a real reference transcript,
 the compatible request phase for a different index makes
 no oracle probes. Its local decoding with the original oracle
 would always flip the bit. Given the modified reference
@@ -342,17 +450,38 @@ the flip probability is exactly $2^{-\lambda}$ instead.
 Thus a statement about the transcript alone cannot justify
 appending an arbitrarily correlated table.
 
-\paragraph{Remaining question.}
-LMW Theorem 4.3 permits converting a computing server to a
-passive one, counting the underlying oracle calls in the
-resulting protocol. The bounds leave open schemes where
-both the offline addresses and the advice needed to predict
-online probes carry substantial database information.
-Hoover, Persiano and Yeo [3] use oracle-free encoding with
-different communication or computation bounds. We do not
-resolve the unrestricted black-box conjecture.
+\newpage
+\section*{Scope and references}
 
-\smallskip
+\noindent The preprocessing bound applies to the fully
+black-box model, with a polynomial-time reduction
+and an unbounded adversary as in Section 7. It
+does not bound schemes using the code of the function,
+nor does it exclude a construction spending linearly many
+data-dependent calls. The example in Section 9 shows why
+simply counting probes can overstate how much information
+they require. To settle the conjecture by Section 3, one
+would need a cheap recognition rule for every candidate
+scheme, or a further argument that avoids this requirement.
+
+LMW [1, Theorem 5.1 and Corollary 5.2] already exclude the
+two-round passive setting for error at most $1/20$ without
+our preprocessing restriction. Hoover, Persiano and Yeo [3]
+study oracle-free encoding with different costs for online
+communication or computation. Here preprocessing may query
+the underlying function and locality counts distinct stored
+bits. The proposed bound and the comparison with prior work
+await independent review.
+
+\paragraph{Formal scope.}
+The accompanying Lean file checks finite statements about
+replay, the exchange of unused entries, agreement on a
+correctly predicted path, the number of bad seed tuples,
+posterior cancellation, error accounting, sampling and
+transcript counting. The model, privacy, entropy argument
+and black-box reduction remain informal.
+
+\bigskip
 {\small
 \noindent [1] W.-K. Lin, E. Mook and D. Wichs.
 \emph{Black Box Crypto is Useless for Doubly Efficient PIR}.
@@ -363,5 +492,13 @@ TCC 2017, Theorem 3.\par
 \noindent [3] A. Hoover, G. Persiano and K. Yeo.
 \emph{Lower Bounds for PIR with Preprocessing from Blackbox
 Cryptography}. \href{https://arxiv.org/abs/2607.06451v3}{arXiv:2607.06451v3},
-Theorems 4.1 and 4.15.\par}
+Theorems 4.1 and 4.15.\par
+\noindent [4] B. H. Bloom. \emph{Space/Time Trade-offs in Hash
+Coding with Allowable Errors}. \href{https://doi.org/10.1145/362686.362692}{CACM 1970}.\par
+\noindent [5] L. Carter, R. Floyd, J. Gill, G. Markowsky and
+M. Wegman. \emph{Exact and Approximate Membership Testers}.
+\href{https://doi.org/10.1145/800133.804332}{STOC 1978}.\par
+\noindent [6] J. L. Carter and M. N. Wegman.
+\emph{Universal Classes of Hash Functions}.
+\href{https://doi.org/10.1016/0022-0000(79)90044-8}{JCSS 1979}.\par}
 \end{document}

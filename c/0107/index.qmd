@@ -21,10 +21,10 @@ status:
 difficulty:
   reach: new-idea
   by: ai
-  note: "The adaptive bound still leaves high-entropy offline address sets and unpredictable online intersections."
+  note: "The proposed call bound still allows linear preprocessing with unpredictable intersections."
 status_summary: >-
-  Open. The two-round passive case is known. A proposed entropy bound
-  covers additional cases with any polynomial number of rounds.
+  Open. The two-round passive case is known. A proposed bound counts distinct
+  preprocessing calls in fully black-box schemes with any polynomial number of rounds.
 status_updated: 2026-12-15
 relations: []
 lean:
@@ -51,7 +51,7 @@ status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-le
 <div class="cj-tags cj-page-topics"><a class="cj-tag cj-tag-topic" href="/problems/by-topic/black-box-separations/">Black Box Separations</a><a class="cj-tag cj-tag-topic" href="/problems/by-topic/one-way-functions/">One Way Functions</a><a class="cj-tag cj-tag-topic" href="/problems/by-topic/private-information-retrieval/">Private Information Retrieval</a></div>
 <!-- topics:end -->
 
-How many stored bits must a server read to answer a private lookup? Lin, Mook and Wichs rule out generic black-box constructions in the two-round passive case. The proof tab studies how the oracle addresses used in preprocessing constrain adaptive lookups.
+How many stored bits must a server read to answer a private lookup? Lin, Mook and Wichs rule out generic black-box constructions in the two-round passive case. The proof tab asks how often a construction with adaptive lookups must call the underlying one-way function during preprocessing.
 
 ::: {.panel-tabset}
 
@@ -101,29 +101,30 @@ breaks $Q^{P}$.
 
 ## Proof
 
-[Adaptive locality bound (PDF)](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · [Lean for finite steps](lean/Locality.lean) · Full formal proof — *open*
+[Preprocessing lower bound (PDF)](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · [Lean for finite steps](lean/Locality.lean) · Full formal proof — *open*
 
 **Open in general.** [Lin, Mook and Wichs](https://eprint.iacr.org/2025/552) (LMW), Theorem 5.1 and Corollary 5.2, rule out the two-round passive-server case with negligible distinguishing advantage and error at most $1/20$. They generalize the key-size argument of Canetti, Holmgren and Richelson.
 
-**Proposed partial result.** In LMW's passive-server secret random function model, take a uniform database and let $J$ be the set of offline oracle addresses, including key generation. Write $R$ for the oracle, $U$ for all independent tapes through one reference lookup and $T$ for its transcript. With arbitrary polynomially many rounds, negligible advantage and fixed error $\varepsilon<1/2$, the note proposes
+**Proposed partial result.** For a fully black-box construction from one-way functions with any polynomial number of rounds, let $p$ count distinct inputs to the function in preprocessing, excluding key generation. Let $q$ count distinct inputs used by both parties together during one lookup. Use worst-case bounds and let $\ell$ count distinct stored bits read. With negligible advantage and fixed error $\varepsilon<1/2$, the proposed bound for every fixed $0<\tau<(1/2-\varepsilon)/3$ is
 
 $$
-\ell + H(J\mid R,U,T) \ge (1-h(\varepsilon)-o(1))N ,
+\ell+4p\left\lceil\log_2(\max(1,q)/\tau)\right\rceil
+\geq (1-h(\varepsilon+3\tau)-o(1))N ,
 $$
 
-where $h$ denotes binary entropy. A more general version charges only for a subset covering the relevant intersections. In particular, linear locality is necessary if a database-independent polynomial list covers preprocessing calls. Preprocessing may still use the oracle answers. A second case allows arbitrary preprocessing. Suppose a polynomial list covers the oracle calls through the end of requests, given the key, oracle, index, client tape and offline advice carrying at most $b$ bits of conditional entropy as in Section 6. Then $\ell+b$ is at least $(1-h(\varepsilon)-o(1))N$. Final local decoding can use arbitrary polynomially many oracle calls.
+where $h$ is binary entropy. Thus sublinear locality requires $\Omega_\varepsilon(N/\log(q+2))$ distinct preprocessing inputs, regardless of their length. This still permits linear preprocessing. Section 8 gives separate entropy and request restrictions. Final local decoding can use arbitrary polynomially many oracle calls.
 
-The Lean file checks the exchange of unused entries in an adaptive decision tree, a transcript count given conflict on a shared read, cancellation of the server consistency condition, error bookkeeping and a sampling inequality. The entropy, privacy and full protocol arguments remain informal.
+The Lean file checks the exchange of unused entries, agreement on a correctly predicted adaptive path, a bound on bad hash seeds, a transcript count, posterior cancellation and two inequalities. The privacy, entropy and black-box reduction arguments remain informal.
 
 ## Discussion
 
-**What the proof uses.** The repeated-lookup game protects a single real transcript even if one discloses a fixed polynomial-size offline record for the analysis. After resampling the oracle outside the retained set, a decoder samples client tapes compatible with the recorded requests and replies. The reference request phase uses its own independent random answers outside the retained set. This independence matters when local decoding returns to the original oracle. Section 7 gives an example where using the real reference transcript instead would make every prediction for a different index wrong.
+**What the proof uses.** In the secret random function model, predict whether each incoming oracle address was used offline. A [Bloom filter](https://doi.org/10.1145/362686.362692) with independent [universal hashes](https://doi.org/10.1016/0022-0000(79)90044-8) supplies this prediction. It only needs to work along an honest path. Resampling at predicted new addresses and keeping those answers consistent during decoding lets one reference transcript serve every index. Section 9 explains why recognizing an address can be cheaper than listing possible addresses before seeing replies.
 
 **Related work, checked 2026-12-15.** [Hoover, Persiano and Yeo](https://arxiv.org/abs/2607.06451v3), Theorems 4.1 and 4.15, consider oracle-free encoding and different computation or communication measures. [Chen et al.](https://eprint.iacr.org/2026/1480) give positive candidates based on code assumptions. Neither provides the unrestricted black-box result. Priority and independent review remain open.
 
 ## Open obligations
 
-- [ ] Check the one-lookup disclosure argument, the patched oracle during local decoding and the two endpoint distributions in Section 5.
+- [ ] Review disclosure after repeated lookups, the completion of the oracle in Section 4 and the cost of the black-box simulation in Section 7.
 - [ ] Address schemes with high-entropy offline oracle addresses and unpredictable online intersections.
 - [ ] Prove or refute the unrestricted conjecture and formalize the full statement and proof.
 

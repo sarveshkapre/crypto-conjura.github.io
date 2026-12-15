@@ -84,6 +84,81 @@ theorem jointLaw [Fintype A] [Fintype B] (p : Prefix A B C)
 
 end Prefix
 
+/-- A node also records a prediction of whether the probe belongs to the
+offline log. Prior replies, cached calls and the tape may all affect this
+label, since the tree can unfold a different continuation at every node. -/
+inductive Marked (A B C : Type) where
+  | stop (state : C)
+  | ask (addr : A) (guess : Bool) (next : B → Marked A B C)
+
+namespace Marked
+variable {A B C : Type} [DecidableEq A]
+
+def trace (u v : A → B) : Marked A B C → C × Finset A
+  | .stop z => (z, ∅)
+  | .ask a g next =>
+    let rest := trace u v (next (if g then u a else v a))
+    (rest.1, if g then rest.2 else insert a rest.2)
+
+def correctOnPath (s : Finset A) (h : A → B) : Marked A B C → Prop
+  | .stop _ => True
+  | .ask a g next => (g = decide (a ∈ s)) ∧ correctOnPath s h (next (h a))
+
+def erase : Marked A B C → Prefix A B C
+  | .stop z => .stop z
+  | .ask a _ next => .ask a (fun b => erase (next b))
+
+/-- Correctness is needed only along the honest path. The returned set is
+exactly the set to patch before evaluating the unrestricted local suffix. -/
+theorem agree (s : Finset A) (u v : A → B) (p : Marked A B C)
+    (good : correctOnPath s (Prefix.keep s u v) p) :
+    trace u v p =
+      let z := Prefix.run (Prefix.keep s u v) (erase p)
+      (z.1, z.2 \ s) := by
+  induction p with
+  | stop z => simp [trace, erase, Prefix.run]
+  | ask a g next ih =>
+    rw [correctOnPath] at good
+    obtain ⟨hg, sub⟩ := good
+    subst g
+    have eq := ih _ sub
+    by_cases ha : a ∈ s
+    · simp [Prefix.keep, ha] at eq
+      simp [trace, erase, Prefix.run, Prefix.keep, ha, eq]
+      ext x
+      by_cases hx : x = a <;> simp [hx, ha]
+    · simp [Prefix.keep, ha] at eq
+      simp [trace, erase, Prefix.run, Prefix.keep, ha, eq]
+      ext x
+      by_cases hx : x = a <;> simp [hx, ha]
+end Marked
+
+/-- Finite bound for the probability of a false positive on at least one
+of q fixed nonmembers. Each has a set of bad seeds of at most half size.
+The r seed choices are independent and uniform. -/
+theorem filterCount {S : Type} [DecidableEq S] [Fintype S] (q r : ℕ) (bad : Fin q → Finset S)
+    (half : ∀ i, 2 * (bad i).card ≤ Fintype.card S) :
+    2^r * Fintype.card {z : Fin r → S // ∃ i, ∀ j, z j ∈ bad i} ≤
+      q * (Fintype.card S)^r := by
+  classical
+  let X := {z : Fin r → S // ∃ i, ∀ j, z j ∈ bad i}
+  let f (x : X) : (i : Fin q) × (Fin r → ↥(bad i)) :=
+    ⟨x.property.choose, fun j => ⟨x.val j, x.property.choose_spec j⟩⟩
+  let proj (y : (i : Fin q) × (Fin r → ↥(bad i))) : Fin r → S :=
+    fun j => (y.2 j).val
+  have hi : Function.Injective f := by
+    intro x y he
+    exact Subtype.ext (congrArg proj he)
+  refine le_trans (Nat.mul_le_mul_left _ (Fintype.card_le_of_injective f hi)) ?_
+  rw [Fintype.card_sigma, Finset.mul_sum]
+  calc
+    _ ≤ ∑ _i : Fin q, Fintype.card S ^ r := by
+      apply Finset.sum_le_sum
+      intro i _
+      simp only [Fintype.card_fun, Fintype.card_fin, Fintype.card_coe, ← mul_pow]
+      exact Nat.pow_le_pow_left (half i) r
+    _ = _ := by simp
+
 /-- One loss for the suffix and one change of law per transcript. -/
 theorem transfer {a b c e τ d ε : ℝ}
     (patched : a ≤ ε + τ) (toReal : |b - a| ≤ τ)
@@ -150,3 +225,5 @@ end Locality
 #print axioms Locality.posterior
 #print axioms Locality.transfer
 #print axioms Locality.miss
+#print axioms Locality.Marked.agree
+#print axioms Locality.filterCount
