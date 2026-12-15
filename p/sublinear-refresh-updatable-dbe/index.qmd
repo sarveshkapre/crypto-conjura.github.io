@@ -38,9 +38,11 @@ algorithms to take the membership as input.
 
 | | Communication | Computation |
 |---|---|---|
-| **The source's own construction** | Sublinear (independent of group size) — achieved | Polynomial in group size — the remaining gap |
+| **The source's own construction** | Sublinear (independent of group size) — achieved | [Proposed linear query lower bound](/c/0065/) for the exact aggregate key |
 | **Any scheme with the same security** | Sublinear — achieved (this is what the succinctness requirement asks) | [c/0065](/c/0065/) — open: is sublinear-time refresh possible at all? |
 | **Refresh with no dependence on membership at all** | — | A natural attempt is broken by the source's own Appendix A attack; existence in general is not addressed by this hub's statement |
+
+The proposed bound concerns Construction 5.10 even if clients store membership lazily. A different aggregate formula may avoid it.
 
 ## Statements in this hub
 

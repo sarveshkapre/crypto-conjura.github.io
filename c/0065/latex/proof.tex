@@ -1,0 +1,154 @@
+\documentclass{aicr-solution}
+\runninghead{ORACLE QUERIES FOR GROUP REFRESH}
+\hypersetup{pdftitle={The aggregate key alone requires one query per member}}
+\newcommand{\Com}{\mathrm{Com}}
+\newcommand{\Open}{\mathrm{Open}}
+\newcommand{\negl}{\mathrm{negl}}
+\newcommand{\Z}{\mathbb Z}
+\begin{document}
+\cjkicker{AICR 0065 \textperiodcentered{} PARTIAL RESULT FOR REVIEW}
+\cjtitle{The aggregate key alone requires\\one query per member}
+\vspace{.8em}
+
+\noindent A short broadcast can still be expensive to prepare.
+In Construction 5.10 of Bartusek, Bitansky, Dodis, Garg and Wu
+[1], a client refreshes a group by deriving a separate random
+shift for each member. Can a faster implementation store the
+updated membership list lazily and compute only the short
+aggregate public key? We show that even this single output
+requires all the member queries, under the matrix assumption
+already used in [1].
+
+\section*{1. A query lower bound for the published refresh}
+
+\noindent Write $d=\widehat m=4m^5$ and $B\in\Z_q^{n\times d}$.
+Fix a nonempty, polynomial-size group $S$ with current public
+keys $t_i\in\Z_q^n$. Let $C_i(t)$ be the commitment to a
+matrix with column $t$ at $i$ and zero elsewhere. The exact
+aggregate output of $\mathrm{UpdPK}$ for seed $\delta$ is
+\[
+ C^*=\sum_{i\in S} C_i(t_i+B\Delta_i),\qquad
+ \Delta_i=H(\delta,i)\in\{0,1\}^{d}.
+\]
+Here $H$ is a classical random oracle. We allow arbitrary
+efficiently generated state, including the whole group, earlier
+oracle answers and auxiliary data. The group and public keys
+are fixed before the refresh starts. All oracle calls used to
+prepare the state count as earlier queries.
+
+\paragraph{Proposition.}
+Assume the matrix security of Fact 3.5 of [1] with prime $q$,
+polynomial dimensions and noise widths, $d-n\log_2 q$ growing
+faster than $\log\lambda$, and $q$ superpolynomial in $\lambda$.
+These size conditions hold in the large-modulus regime of
+Theorems 5.11 and 5.15. For any classical probabilistic
+polynomial-time implementation with explicit output $\widehat C$,
+\[
+ \Pr[\,\widehat C=C^*\ \text{and some }(\delta,i),\
+ i\in S,\ \text{was never queried}\,]\leq\negl(\lambda).
+\]
+This counts queries across both phases. It even permits the
+implementation to choose the seed during the refresh.
+
+\newpage
+\section*{2. Why a missing shift is hard to predict}
+
+\noindent First we show that resampling a single shift almost
+never preserves its commitment. The index $i$ and vector $t$
+can be chosen by any efficient computation on the public
+parameters and auxiliary randomness, before the two fresh
+independent uniform shifts $a,b\in\{0,1\}^d$ are drawn.
+
+Let $z(a)$ denote the deterministic local opening at $i$ for the
+single column $t+Ba$, and similarly for $b$. By Fact 3.5,
+equation (3.2) of [1], for the same verification vector $v_i$,
+\[
+ C_i(t+Ba)v_i=t+B(a-z(a))\pmod q .
+\]
+Use the short integer representatives for the openings.
+If $C_i(t+Ba)=C_i(t+Bb)$, then
+\[
+ Bw=0\pmod q,\qquad w=(a-z(a))-(b-z(b)).
+\]
+
+\paragraph{A zero difference is rare.}
+Fix the parameters, $i,t$ and $b$. For each of the at most
+$q^n$ values of $Ba$, the opening $z(a)$ is fixed. Hence
+$a-z(a)=b-z(b)$ determines at most one binary vector $a$ per
+value. The probability of $w=0$ is at most $q^n/2^d$, negligible
+by assumption. This argument needs no uniformity of $Ba$.
+
+\paragraph{A nonzero short difference is also rare.}
+Otherwise a collision efficiently supplies a short nonzero
+integer vector in the kernel of $B$. Here is the direct
+reduction to the precise assumption in [1]. Given the public
+commitment parameters, generate the experiment above
+independently of the challenge row $y$. If there is no such
+collision with $w\ne0$, return zero. Otherwise return one
+when the centered residue of $yw$ has magnitude below $q/8$.
+
+Opening norms are polynomial by Fact 3.5. Thus for sufficiently
+large $\lambda$, $w\ne0$ over the integers also gives
+$w\ne0\bmod q$. For a uniform row, $yw$ is uniform by primality
+and the test passes with probability at most $1/4+1/q$.
+For $y=s^\top B+e^\top$ it equals $e^\top w$ modulo $q$.
+Lemma 3.2 of [1] and a union bound over $d$ coordinates give a
+polynomial magnitude bound except with negligible probability.
+The test then passes. A nonnegligible collision probability
+would contradict Fact 3.5. This proves the claim.
+
+\newpage
+\section*{3. Completing the transcript twice}
+
+\noindent Run the implementation with a lazily sampled oracle.
+Condition on its coins and full query transcript, including the
+preparatory phase. Whenever a required address is missing, select
+the least such $i$ and sample all remaining member answers
+except $H(\delta,i)$. The output, chosen seed, $t_i$ and the
+sum $D$ of the other members' commitments are now fixed.
+The missing answer is still uniform. This remains true for
+adaptive queries because the selection only uses the transcript.
+
+Let $p$ be the conditional probability over fresh $a$ that
+\[
+             \widehat C=D+C_i(t_i+Ba).
+\]
+Set $p=0$ if no query is missing. Completing the last address
+twice independently makes both predictions correct with
+probability $\mathbb E[p^2]$. In that event, cancellation gives
+the collision of Section 2. The whole experiment is efficient:
+it runs the implementation once, inspects the transcript, and
+fills at most $|S|+1$ additional answers. In particular we
+never have to sample coins conditional on a rare transcript.
+Consequently
+\[
+  (\mathbb E[p])^2\leq \mathbb E[p^2]\leq\negl(\lambda).
+\]
+Taking square roots proves the proposition.
+
+\paragraph{Precomputation.}
+Now take a fresh uniform $\lambda$-bit seed independent of
+preparation. With at most $Q$ earlier queries, the expected
+number of distinct required addresses already seen is at most
+$Q\,2^{-\lambda}$. For fixed $N=|S|$ and $u<N$, Markov's
+inequality gives
+\[
+ \Pr[\,\widehat C=C^*\ \text{and at most }u\text{ online queries}\,]
+ \leq \frac{Q}{2^\lambda(N-u)}+\negl(\lambda).
+\]
+Even a partially cached list can therefore save a query only
+with negligible joint probability of success for polynomial $Q$.
+
+\paragraph{Scope.}
+The proof uses the independent per-member shifts and the
+specific aggregate formula. It does not require the updated
+list as output. A different refresh law or a representation
+that never computes this matrix could avoid the bound.
+The general existence question in Remark 5.7 of [1] is open.
+
+\smallskip
+\noindent{\small [1] J. Bartusek, N. Bitansky, Y. Dodis, R. Garg
+and D. J. Wu. \emph{Fair-Weather No More: Guaranteed Efficiency
+in Secure Group Messaging}. IACR ePrint
+\href{https://eprint.iacr.org/2026/1677}{2026/1677}, 12 November revision.}
+\end{document}

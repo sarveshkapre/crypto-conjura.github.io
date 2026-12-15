@@ -15,15 +15,17 @@ status:
   statement_informal: ai
   statement_formal: open
   statement_match: open
-  proof_informal: open
+  proof_informal: ai
   proof_review: ai
   proof_formal: open
 difficulty:
   reach: new-idea
   by: ai
-  note: "The source's own construction already achieves sublinear communication; closing the remaining computation gap needs a refresh algorithm whose running time does not scale with the group size even though it must still touch enough state to re-randomize every member's key, which the source gives no technique toward. It is also not simply the stronger, input-free variant the source already shows is broken -- that attack does not bear on this question -- so no existing negative result even narrows the search."
-status_summary: "The source achieves worst-case sublinear communication with forward secrecy, but its refresh algorithms still run in time polynomial in the group size, and it leaves open, without committing to a specific target rate, whether sublinear-time refresh is achievable at all."
-status_updated: 2026-08-24
+  note: "The proposed lower bound applies to the exact aggregate matrix of Construction 5.10. A different refresh law could bypass it."
+status_summary: >-
+  Open. The note proposes one oracle query per member even for
+  the short aggregate output of the source construction alone.
+status_updated: 2026-12-15
 relations: []
 lean:
   mode: none
@@ -32,13 +34,13 @@ sources:
   - {cite: "Alwen, Coretti, Dodis, Tselekounis, Security Analysis and Improvements for the IETF MLS Standard for Group Messaging, IACR ePrint 2019/1189; CRYPTO 2020", url: "https://eprint.iacr.org/2019/1189"}
   - {cite: "Abram, Malavolta, Roy, Key-Homomorphic Computations for RAM: Fully Succinct Randomised Encodings and More, IACR ePrint 2025/339; CRYPTO 2025", url: "https://eprint.iacr.org/2025/339"}
 statement_sha: "d9021934a969221fcf1aa434cd5836c90c5dbff9c8cc4c276a9017fa8ae20133"
-status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>"
+status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>"
 ---
 
 <!-- status:start -->
-<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>
+<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>
 
-*Statement: AI-written, not yet formalized. Proof: open -- no attempt yet.*
+*Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized.*
 <!-- status:end -->
 
 <!-- topics:start -->
@@ -115,51 +117,26 @@ sublinear-time question above, which still permits $\mathsf{UpdPK},
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[Partial result (PDF)](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · [Lean for three lemmas](lean/Refresh.lean) · Full formal proof — *open*
 
-Open, with no partial progress toward either direction recorded by the
-source.
+**Open for general schemes.** Consider a faster implementation of Construction 5.10 that keeps the updated membership mapping implicit. Does it still have to evaluate the random oracle once per member?
 
-**Why the natural attack does not settle this.** The source's Appendix A
-attack breaks a construction that drops $S$ as an input entirely — the
-strictly stronger footnote-8 variant. It exploits a linear-cancellation
-("zeroizing") argument comparing two users' local openings and ciphertext
-components, which relies specifically on there being no per-user
-information left in the refresh at all. A scheme that still takes $S$ as
-input, and merely processes it faster than linearly, is not touched by
-this attack.
+The note proposes a lower bound for the exact aggregate public key alone. Under the matrix security of Fact 3.5 and the stated parameter bounds, the probability that a classical efficient algorithm computes this matrix correctly while missing a required oracle address is negligible. With a fresh independent seed, polynomial preprocessing does not remove the online lower bound.
 
-**What a construction would need.** Some way to re-randomize every active
-user's key using $S$ as an input without touching all of it — plausibly a
-data structure supporting sublinear-time updates that still lets each
-user's aggregated secret key be derived correctly, which is not what the
-source's matrix-commitment approach offers as it stands.
-
-**Checked against the literature, 2026-08-24.** No proof, refutation or
-resolution found in the months since the ePrint. This is a targeted check
-on a very recent paper, not an exhaustive sweep.
+If an address is missing, complete the same transcript twice. Two correct predictions force a single-column commitment collision. Equation (3.2) turns this into either a rare counting event or a short nonzero kernel vector. The Lean file checks the counting injection, the kernel identity and the second-moment inequality. The oracle and hardness arguments remain informal.
 
 ## Discussion
 
-**Two grades of the same question.** Keep the plain question (this page)
-distinct from the footnote-8 variant of dropping $S$ as an input entirely.
-The source's Appendix A attack is evidence of difficulty only for the
-latter; treating it as evidence against the former overstates what the
-source shows.
+**Scope.** This argument relies on the per-member shifts in Construction 5.10. It allows access to the membership and does not require materializing the refreshed list. Appendix A considers a different variant with a common shift. Neither argument rules out another refresh algorithm.
 
-**What a reviewer should be suspicious of.** Whether "sublinear" here
-should be read as polylogarithmic or merely asymptotically sub-linear in
-$|S|$ — the source's own phrasing commits only to "sublinear," not to a
-specific rate, and this page's statement preserves that looseness rather
-than sharpening it.
+**Source comparison.** Remark 5.7 states that faster updatable distributed broadcast encryption would give faster forward-secure group messaging. The reverse implication would need its own proof. The source gives no specific target rate. Its group-messaging discussion treats the initial cost of joining separately.
 
-**Attackability for an AI proof harness (conjecture-triage, 2026-08-25).** Scored 19/31, verdict PROBE, difficulty band "stretch" — this rates how tractable a bounded multi-agent campaign would find it, not the statement's intrinsic mathematical difficulty. The source's own second construction (full logarithmic complexity, but no forward secrecy) supplies an unusually clean ladder rung, which helps; what costs it is a crowded, actively-worked subfield (CGKA/MLS efficiency has several concurrent 2026 results), a "sublinear" target the source itself leaves without a fixed rate, and security that is not finite-instance checkable the way running time is. Recommended configuration: Case Planner to attempt recombining the source's two constructions, Scout to re-check for concurrent work before committing, no full Prover wave yet. Full record: `latex/conjectures/sublinear-refresh-forward-secrecy/triage.json`.
+**Literature check, 2026-12-15.** Compared Fact 3.5, Remark 5.7, Construction 5.10 and Theorems 5.11 and 5.15 of the November revision. No exact resolution surfaced in the targeted search. Independent review and priority checks remain open.
 
 ## Open obligations
 
-- [ ] Construct an updatable distributed broadcast encryption scheme with sublinear-time refresh, or determine that none exists.
-- [ ] Clarify, if pursuing a construction, what "sublinear" target rate is being aimed for.
-- [ ] Prove or refute the statement.
-- [ ] Formalize the statement in Lean; nothing here has been formalized.
+- [ ] Check the lower bound against the source parameters and the random-oracle model.
+- [ ] Construct a sublinear refresh, or rule out all schemes under the specified assumptions.
+- [ ] Formalize the statement and the complete argument in Lean.
 
 :::
