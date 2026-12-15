@@ -1,0 +1,384 @@
+\documentclass{aicr-solution}
+\runninghead{WHEN EACH EQUALITY TEST COUNTS}
+\hypersetup{pdftitle={When each equality test counts}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\eps}{\varepsilon}
+\begin{document}
+\cjkicker{AICR 0024 \textperiodcentered{} PARTIAL RESULTS FOR REVIEW}
+\cjtitle{When each equality test counts}
+
+\noindent In a four-party key exchange, two players send lists with
+a common value $x$. The other two do the same for $y$. Each player
+knows one scalar and needs the other as a group element to form $xy$.
+Does removing the labels from the lists matter if equality is still
+available?
+
+Bauer, Couteau and Sadeghi [2, Figures 3 and 4] explicitly allow the
+honest parties about $N^2$ equality tests at no charge to find matches
+in lists of length $N$. The formulation of c/0024 charges every test.
+We give two obstructions in this latter model.
+
+\paragraph{Fixed messages and key.}
+Changing the decoder alone cannot bridge the gap. With the lists in
+[2], even a decoder that tests arbitrary affine combinations needs
+$\Omega(N^2/\log^2 N)$ tests for constant success. Shrinking the
+support enough for cheap decoding lets a public observer recover the
+first-match product cheaply too. This covers near-linear budgets
+including polylogarithmic factors.
+
+\paragraph{Other messages.}
+A second argument allows arbitrary simultaneous messages. It covers
+products $X(A,B)Y(C,D)$ of functions of the four private inputs and
+a wider class specified on page 4. If the relevant comparisons number
+$O(n)$, a public observer can recover the key in $o(n^2)$ queries.
+The proof uses four choices of the first two inputs that follow the
+same comparison paths in a few sampled executions.
+
+\paragraph{Scope.}
+The general problem remains open. The second result has a restriction
+on the key and a stricter comparison budget than the full
+$\widetilde O(n)$ allowance. Neither argument changes the security
+claim in [2] under its own accounting.
+
+\newpage
+\section{A lower bound for decoding lists}
+
+Use the additive group of $\F_p$ with generator $1$. Entries have no
+labels. On a fixed path of test answers, each new entry is an affine
+function of received entries, with coefficients known to the party.
+An equality or zero test asks whether an affine form vanishes.
+This is the linearity observation in [1, Lemma 17]. We give the
+decoder unlimited linear operations and count only tests.
+
+Four lists $A,B,C,D$ have length $N\ge1$. All $4N$ entries are
+independent and uniform in a common public set
+$U\subseteq\F_p^\times$ of size $S$. There are no hints about $A,B$.
+Take $x$ to be the first entry of $A$ present in $B$, and similarly
+$y$ from $C,D$. Success requires both matches and the entry $xy$.
+
+\begin{theorem}
+Even given $C,D$ as scalars, a decoder with $t$ adaptive tests has
+success probability at most
+\[
+               \frac{t+N}{S}+\frac{N^2}{S^2}.
+\]
+The bound holds for any choice of a common value in each pair
+when the choice for the second pair depends only on that pair.
+\end{theorem}
+
+\begin{proof}
+Fix the coins and the last two lists. Without a second match success
+is impossible. Otherwise $y\ne0$ is fixed. Truncate after $t$ tests even on impossible paths. Run on formal
+variables $A_i,B_j$, answering yes exactly for identically zero forms.
+For each other form, fixing all but one variable with a nonzero
+coefficient leaves at most one solution. First divergence therefore
+has probability at most $t/S$, by a union bound along this fixed path.
+
+The formal output $f$ is affine. For each candidate pair $(i,j)$,
+condition on $A_i=B_j$, an event of probability $1/S$. The merged
+variable and all others remain independent uniform samples from $U$.
+Unless $f=yA_i$ is a formal identity after merging, equality has
+conditional probability at most $1/S$. For an identity, $f$ must
+have nonempty variable support contained in $\{A_i,B_j\}$, since
+the two coefficients must sum to $y$. One fixed supported variable
+belongs to just $N$ pairs. Summing gives the bound.
+\end{proof}
+
+\newpage
+\section{Why resizing the lists does not suffice}
+
+For [2, Figure 3] the generator is injective on $\lambda$-bit seeds,
+so $S=2^\lambda$ and $N=\lambda 2^{\lambda/2}$ up to rounding.
+Thus $N/S$ tends to zero and constant success requires
+$\Omega(S)$ tests. No computational assumption enters this estimate.
+
+\begin{proposition}
+If the intended first-match product is computed with probability
+at least a fixed $c>0$, then $S=O_c(t+N)$. A public observer can
+produce the same product whenever both matches exist, at an
+expected cost of at most $2N+3S+1$ queries, allowing failure on
+missing matches.
+\end{proposition}
+
+\begin{proof}
+For $S\ge N$ bound $N^2/S^2$ by $N/S$ in Theorem 1. For $S<N$
+the size bound already holds.
+
+Scan the rows of $A$ in order, comparing each to $B$ until the
+first match or exhaustion. Given $B$ with $d$ distinct entries,
+each row succeeds with probability $d/S$. The expected number
+of tests is at most $NS/d$. If $m_u$ is the multiplicity of $u$
+in $B$, then Cauchy--Schwarz gives
+\[
+ \E[1/d]\le\frac{\E\sum_u m_u^2}{N^2}
+ =\frac1N+\frac{N-1}{NS}.
+\]
+This costs at most $S+N$ tests per pair in expectation. Compare
+the selected $x$ to the $S$ possible scalars by zero tests against
+the generator. Use one addition with the recovered coefficient
+to scale the selected $y$ entry.
+\end{proof}
+
+Suppose $N,t=\widetilde O(n)$ and the first party computes this
+intended key with probability $1-o(1)$ including match existence.
+Cap the observer at eight times the expected cost bound. Markov's
+inequality gives success at least $7/8-o(1)$, above $1/p$ by a
+constant, with $o(n^2)$ queries. Mere agreement on some other
+output, for instance a default on frequent aborts, is a different
+hypothesis.
+
+\newpage
+\section{Arbitrary broadcasts and a restricted key}
+
+Use the model of c/0024 with finite private coin spaces. Each party
+broadcasts a classical message and $\gamma$ opaque entries.
+After fixing the classical transcript, the four coin strings
+$A,B,C,D$ remain independent, because each message depends only
+on its sender. Include later randomness in each string. Write
+$Y=(C,D)$. All functions below may depend on that transcript.
+
+Suppose that, except on an event of probability $\delta=o(1)$,
+all four outputs equal a target of the form
+\[
+ K(A,B,Y)=U(A,Y)+V(B,Y)+\sum_{i=1}^r X_i(A,B)T_i(Y).
+ \tag{1}
+\]
+The error is over the original experiment. The functions may be
+arbitrary. Only the terms involving both $A$ and $B$ require a
+rank bound. An observer need not know the functions.
+
+\begin{theorem}
+Suppose $r$ is fixed and the total honest query budget per party is
+$\widetilde O(n)$, with $n\to\infty$. In the program of party $C$
+with $Y$ fixed, suppose at most $b=O(n)$ tests per path involve
+broadcast variables of both $A$ and $B$. For any constant $\eps>0$,
+an observer recovers the first party's entry with probability at
+least $1-\eps$ for all sufficiently large parameters, with a
+worst-case $o(n^2)$ query budget.
+\end{theorem}
+
+\paragraph{Plan.}
+For a rectangle of coin pairs with corners
+$(A,B),(A',B),(A,B'),(A',B')$, let $\Delta$ take the first value
+minus the middle two plus the last. The first two terms of (1)
+always cancel. If $\Delta K=0$ for enough sampled $Y$'s, the
+same holds for the real $Y$ with high probability. The observer
+knows the alternate coins $A',B'$, so it can simulate one of those
+parties at each other corner and combine the three entries.
+
+The issue is to find such a rectangle through the real pair without
+knowing either real coin string. Equality tests can couple the pair,
+even when the only answer learned is a negative one.
+
+\newpage
+\section{Following a comparison tree}
+
+Fix the classical messages. Sample $k$ independent pairs $Y_j$ from
+the conditional law of $Y$. Run party $C$ for each $Y_j$ against
+the real $A,B$ broadcasts. Given $Y_j$, all tests are public affine
+tests. This concatenated tree has at most $m=kb$ mixed tests on
+a path, each written $F(A)=G(B)$ with affine functions of the
+respective broadcasts. Other tests depend on at most one input.
+
+Refine the observed path while maintaining a rectangle of possible
+coins, initially the entire product. A one-input answer always
+restricts only its own side. For a mixed test let $p_v,q_v$ denote
+the probabilities of $F=v,G=v$ under the original marginals
+restricted to the current rectangle. These laws can be computed
+offline. They ignore earlier mixed misses. Fix $0<\tau\le1$.
+
+\begin{enumerate}
+\item Test $F=v$ for each $p_v>\tau$ until a hit. Charge at most
+$1/\tau$ one-input tests. On a hit, test $G=v$ and keep the
+resulting rectangle. Record all one-input restrictions.
+\item If all fail, test $F=G$. On a miss, keep the entire remaining
+rectangle and separately log the disequality. On a hit, determine
+the common value by testing $F=v$ in decreasing order of $q_v$,
+and restrict both sides to that value.
+\end{enumerate}
+
+Let mass mean original product probability. In addition to a
+partition by the one-input probes, the second step keeps extra
+rectangles of relative total mass
+$\sum_{v:p_v\le\tau}p_vq_v\le\tau$ of the incoming rectangle.
+The sum of terminal rectangle masses is thus at most
+$Z=(1+\tau)^m\le e^{m\tau}$. Indeed, group the tree by successive
+mixed tests, padding stopped paths and partitioning by intervening
+one-input tests. The same bound holds at every such level.
+
+At one node, the expected extra search on light hits, weighted
+relative to incoming rectangle mass, is at most
+$\sum_v p_v q_v\,\mathrm{rank}_q(v)\le1$ since
+$q_v\,\mathrm{rank}_q(v)\le1$. The actual event is a subset of
+the rectangle. Thus the total expected search is at most $mZ$.
+
+\newpage
+\section{Finding three other corners}
+
+For a terminal path let $R$ be its rectangle and $E\subseteq R$
+its true cell. The logged disequalities cut $R$ down to $E$.
+All other tests already follow from the rectangle restrictions.
+Let $\nu$ denote the normalized product measure on $R$. Ignore
+rectangles of zero mass.
+
+For a fixed real edge $(a,b)\in E$, sample $(a',b')$ from $\nu$.
+Let $h(a,b)$ be the probability that $(a',b),(a,b'),(a',b')$
+all belong to $E$. These checks cost at most $3m$ queries per
+trial, by testing just the logged disequalities.
+
+\begin{lemma}
+For $0<\theta<1$, the set $H=\{(a,b)\in E:h(a,b)<\theta\}$
+has $\nu$-mass at most $\theta^{1/3}$.
+\end{lemma}
+\begin{proof}
+Write $u=1_H$ and $\rho=\E_\nu u$. For two independent pairs
+from $\nu$, the probability of all four corners lying in $H$ is
+\[
+ \E_{a,a'}\big(\E_b u(a,b)u(a',b)\big)^2
+ \ \ge\ \big(\E_b(\E_a u(a,b))^2\big)^2
+ \ \ge\ \rho^4 .
+\]
+It is at most $\rho\theta$ by conditioning on the first corner,
+since $H\subseteq E$. The conclusion follows also for $\rho=0$.
+\end{proof}
+
+The true terminal cells partition the original sample space.
+Multiplying by the rectangle masses and summing, the probability
+of a real edge with $h<\theta$ is at most $Z\theta^{1/3}$.
+With $R_0$ independent trials and the first successful rectangle,
+failure probability is therefore at most
+\[
+               Z\theta^{1/3}+\exp(-R_0\theta).
+\]
+No independence of the real pair conditioned on its true path
+has been assumed. This distinction is why the larger rectangles
+and their total mass appear.
+
+\newpage
+\section{Transferring the identity to the real inputs}
+
+Write $T(Y)$ for the vector of $r$ coefficients in (1).
+By exchangeability,
+\[
+ \Pr[T(Y)\notin\mathrm{span}\{T(Y_1),\ldots,T(Y_k)\}]
+ \le r/(k+1).
+\]
+In any list of $k+1$ vectors, those outside the span of all the
+others are linearly independent. This estimate precedes any
+selection of corners.
+
+For every $Y_j$, all four retained corners have the same path for
+party $C$. Its output is therefore a single affine function of the
+two broadcasts, with zero mixed difference. Whenever those outputs
+are correct, $\sum_i(\Delta X_i)T_i(Y_j)=0$. On the span event it
+follows that $\Delta K(A,B,Y)=0$, even though $A',B'$ were selected
+using the sampled vectors' inputs.
+
+At $(A',B,Y)$ simulate $A'$ with its known coins on the real
+remaining broadcasts. At $(A,B',Y)$ simulate $B'$. At $(A',B',Y)$
+simulate $A'$ using the known substitute broadcast of $B'$.
+Add the first two entries and subtract the third. This recovers
+$K(A,B,Y)$ if these simulations are correct. Known substitute
+entries use the generator. A zero test on any simulated affine
+expression costs one query, and an output expression takes
+$O(1+\gamma)$ additions.
+
+\paragraph{Accounting for biased samples.}
+At the real corner the total error is at most $(k+1)\delta$.
+For one alternate corner in one trial and one of the $k+1$
+choices of the last pair, condition on the transcript and all those
+choices. For any terminal path, enlarge the real cell to its rectangle,
+retaining the condition that the specified alternate corner belongs
+to the true cell. The two pairs before this last condition are
+independent draws from $\nu$, weighted by the original rectangle
+mass. The specified corner has marginal $\nu$. Its weighted error
+on the cell is thus bounded by the original mass of errors in that
+cell. Summing uses disjoint cells, even though rectangles overlap.
+Averaging and taking a union bound costs $3R_0(k+1)\delta$.
+
+\newpage
+\section{Choosing the parameters}
+
+Take $k$ fixed with $r/(k+1)<\eps/4$. Write $t$ for the honest
+query limit. We can pad the bound on mixed tests so that $m\ge n$
+and $m=O(n)$. Choose a parameter $s\to\infty$ with
+\[
+ s\le(\log n)/10,\qquad e^{7s}\delta=o(1).
+\]
+For example take a tenth of the smaller of $\log n$ and
+$\log(1/\delta)$, interpreting the latter as infinite for zero
+error. Set $\tau=s/m$, $\theta=e^{-6s}$ and
+$R_0=\lceil e^{7s}\rceil$. Using $Z\le e^s$, the error is at most
+\[
+ \frac{r}{k+1}+e^{-s}+\exp(-e^s)+(1+3R_0)(k+1)\delta .
+\]
+The expected query cost is
+\[
+ O\big((k+1)(t+\gamma+1)+m^2/s+me^s+mR_0\big).
+\]
+These terms cover ordinary simulations, heavy probes, light-hit
+searches and rectangle trials, respectively. For $\delta$ bounded
+by an inverse power of $n$ this gives $O(n^2/\log n)$. For general
+vanishing $\delta$ it is $o(n^2)$. Truncating at $4/\eps$ times
+the expectation bound proves Theorem 2 by Markov's inequality.
+
+\paragraph{A quantifier on the query cap.}
+If the chosen scale varies among security parameters with the
+same $n$, take the largest cap for each $n$ in the range, and
+zero elsewhere. Since $n(\lambda)\to\infty$, each such set is
+finite and the resulting function remains $o(n^2)$. If no error bound is supplied, minimize the target error offline
+by finite enumeration of the functions in (1), using the protocol
+and its coin laws. Only the value of the minimum is needed.
+
+\paragraph{Where the saving ends.}
+With an unrestricted number of mixed tests up to
+$n\log^c n$, the term $m^2/s$ can already exceed $n^2$. Also,
+the rank in (1) can grow. Removing either limitation requires
+more information about how the honest parties agree.
+
+\newpage
+\section{Relation to earlier work}
+
+Afshar, Couteau, Mahmoody and Sadeghi [1, Definitions 12 and 14,
+Lemma 17, Lemma 19 and Theorem 21] develop the affine description,
+randomness switching and a learner for frequent linear constraints.
+Their general bound is quadratic in the honest query limit. Grouping
+players passes the three-party bound to more parties. Their
+Construction 9 and Theorem 10 use the labelled model.
+
+Bauer, Couteau and Sadeghi [2, Section 3, page 13] describe the
+cost of finding the first common entry in the absence of labels.
+Their Theorem 10 gives a conditional bound with an injective
+pseudorandom generator against a budget of equality and addition
+queries. In our setting every honest comparison counts and the
+observer also receives arbitrary affine zero tests. These are
+separate issues. Theorem 1 already applies on the honest side.
+
+Our first argument bounds any decoder for the list messages.
+The second combines a sampled span test with a refinement of
+equality paths. It uses the elementary four-cycle inequality on the
+subset of edges with few completions. This gives an improvement
+over quadratic cost for a restricted class while allowing arbitrary
+classical messages, adaptive testing and vanishing error.
+
+\medskip
+{\small
+\noindent [1] A. Afshar, G. Couteau, M. Mahmoody and E. Sadeghi.
+\href{https://eprint.iacr.org/2023/571}{Fine-Grained Non-Interactive
+Key-Exchange: Constructions and Lower Bounds}.
+EUROCRYPT 2023, full version 2023/571.\par
+\medskip
+\noindent [2] B. Bauer, G. Couteau and E. Sadeghi.
+\href{https://eprint.iacr.org/2024/834}{Fine-Grained Non-Interactive
+Key Exchange, Revisited}. CRYPTO 2024, full version 2024/834.\par
+\medskip
+\noindent [3] \href{https://aicr.info/c/0024/}{AICR c/0024}.
+Four-party NIKE in Maurer's generic group model.
+Definitions 1 and 2 and Conjecture 1.\par}
+
+\medskip
+{\scriptsize Sarvesh Kapre directed the inquiry. OpenAI Codex developed
+the proposed arguments. Independent proof and priority review remain
+open.}
+\end{document}

@@ -14,39 +14,39 @@ status:
   statement_informal: ai
   statement_formal: open
   statement_match: open
-  proof_informal: open
+  proof_informal: ai
   proof_review: ai
   proof_formal: open
 difficulty:
   reach: new-idea
-  note: "The paper's own four-party construction is in Shoup's model and does not transfer, for a reason it states plainly: it works over a group of size about n^4, where honest parties can only hope for a prefix collision, and reconciles the two halves by running baby-step giant-step or Pollard's rho over an interval of size about n^2 at cost O(n). That step consumes explicit labels. Maurer's model has none — a party holds group elements in a private array and may only add them and test for zero — so a construction meeting this conjecture must find some other way for honest parties to exploit algebraic structure. The model is not vacuous for key exchange, since Diffie-Hellman can be stated in it, which is what keeps this a new idea rather than a barrier."
+  note: "The proposed results rule out the published lists at near-linear cost and restrict certain keys with few mixed comparisons. The general construction question remains open."
   by: ai
 status_summary: >-
-  Open. Achieved in Shoup's generic group model by the source paper (Construction 9, Theorem
-  10); in Maurer's model the paper's own $O(n^2)$ attack sets a ceiling that a construction
-  would meet exactly, and nothing is known about reaching it.
-status_updated: 2026-08-19
+  Open. With charged comparisons, a proposed lower bound excludes near-linear
+  decoding at the published list parameters. A second bound covers a class of keys with restricted comparisons.
+status_updated: 2026-12-14
 relations: []
 lean:
   mode: none
 sources:
+  - {cite: "Bauer, Couteau and Sadeghi, Fine-Grained Non-Interactive Key Exchange, Revisited, CRYPTO 2024", url: "https://eprint.iacr.org/2024/834"}
   - {cite: "Afshar, Couteau, Mahmoody, Sadeghi, Fine-Grained Non-Interactive Key-Exchange: Constructions and Lower Bounds, Cryptology ePrint Archive, Report 2023/571; EUROCRYPT 2023", url: "https://eprint.iacr.org/2023/571"}
 revision: 1
 statement_sha: "bef6dcf98d2df5ba9bb3dbe11e9e14679ccf9126e2ce774f5246538ebe876de4"
-status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>"
+status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>"
 ---
 
 <!-- status:start -->
-<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>
+<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>
 
-*Statement: AI-written, not yet formalized. Proof: open -- no attempt yet.*
+*Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized.*
 <!-- status:end -->
 
 <!-- topics:start -->
 <div class="cj-tags cj-page-topics"><a class="cj-tag cj-tag-topic" href="/problems/by-topic/generic-group-model/">Generic Group Model</a><a class="cj-tag cj-tag-topic" href="/problems/by-topic/non-interactive-key-exchange/">Non Interactive Key Exchange</a></div>
 <!-- topics:end -->
 
-In Shoup's generic group model four parties can agree on a key with a quadratic gap between their own work and an eavesdropper's. Maurer's model is the same group with the labels taken away: elements live in a private array and can only be added and compared. The eavesdropper is weaker there, but so are the honest parties, and the technique that delivers the Shoup construction consumes labels in an essential way. The conjecture is that a quadratic-gap four-party protocol exists in Maurer's model anyway — which would exactly meet the ceiling set by the paper's own attack.
+How much does it cost to find a common entry in two lists when every comparison counts? In Maurer's model a party sees no labels to sort. The question asks whether four parties can agree using nearly linear work while every observer with a subquadratic query budget has vanishing advantage.
 
 ::: {.panel-tabset}
 
@@ -74,32 +74,28 @@ The $o(1)$ benchmark is not a self-serving weakening: it is what the paper's own
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[Partial results](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · [Exact checks](check.py)
 
-Open, with both the target and the ceiling already established elsewhere.
+**Which comparisons count?** [Bauer, Couteau and Sadeghi, Figures 3–4](https://eprint.iacr.org/2024/834) use about $N^2$ equality tests on the honest side and explicitly treat them as free on page 13. Theorem 10 gives a conditional bound against equality and addition queries. Here each honest zero test costs one query, even if it compares only two entries. The observer also has arbitrary affine zero tests.
 
-**What exists in the other model.** Construction 9 and Theorem 10 of the source paper give a four-party NIKE in *Shoup's* model with exactly this quadratic gap.
+**Can the same lists use a faster decoder?** The first proposed result keeps the messages and the intended product of two first matches. Each list has $N$ independent uniform entries in a public set of $S$ nonzero scalars. Even given the last two lists as scalars, a decoder making $t$ adaptive tests succeeds with probability at most
+$$
+\frac{t+N}{S}+\frac{N^2}{S^2}.
+$$
+At the published parameters this requires $\Omega(N^2/\log^2 N)$ tests for constant success. Shrinking the support enough for near-linear decoding also lets a public observer recover the intended product cheaply. Pages 2–3 give both bounds.
 
-**What sets the ceiling here.** Theorem 21 and its corollary give an $O(n^{2})$-query attack on every $n$-query three-party NIKE in *Maurer's* model, and by the paper's own footnote the argument covers every $K \ge 3$. So a protocol meeting this conjecture would be tight: $o(n^{2})$ queries do not break it, $O(n^{2})$ do.
-
-**Why the Shoup construction does not transfer.** It works over a group of size about $n^{4}$, so honest parties cannot hope for a full collision among their $n$ sampled elements — only a *prefix* collision, where two exponents agree on the first half. A party knowing the whole exponent and a party knowing only its prefix then reconcile by running a generic discrete-logarithm algorithm — baby-step giant-step, or Pollard's rho — over the remaining interval of size about $n^{2}$, which costs only $O(n)$ because generic discrete log over an interval runs in the square root of the search space. Every part of that step operates on explicit labels. Maurer's model has none, and the paper says plainly that its model is more limited for the honest parties as well as for the adversary.
-
-**And why the question is not vacuous.** Diffie–Hellman itself can be stated in Maurer's model, as the paper observes. The model supports key exchange; what is unclear is whether it supports *fine-grained* key exchange for four parties at the quadratic gap.
+**Other messages.** Write $A,B,C,D$ for the private inputs. Pages 4–8 propose a subquadratic bound for keys of the form $X(A,B)Y(C,D)$ and the more general formula (1). With the last two inputs fixed, the third party must use at most $O(n)$ tests involving both of the first two broadcasts. The argument permits arbitrary classical messages and vanishing error relative to that target.
 
 ## Discussion
 
-The pair of statements in this hub is the interesting object, not either alone. The paper achieves a quadratic gap for four parties in Shoup's model and proves an $O(n^2)$ attack for three parties in Maurer's; the two open cells are the diagonal. Here the ask is a *construction* in the weaker-honest-party model; in [c/0025](/c/0025/) it is an *attack* in the model where the paper's technique gives nothing.
+[Afshar et al., Theorem 21](https://eprint.iacr.org/2023/571) give a quadratic upper bound on the observer's query cost in terms of the honest query limit. The proposed improvement uses several simulated runs. Within a fixed path, the output is affine in the two unknown broadcasts. Finding three more inputs on the same path lets the observer cancel the unknown terms. The main points to check are the extra probability mass from ignored negative answers on page 5 and the error estimate after selecting the other inputs on page 7.
 
-What makes this one worth attention is that a refutation would also be a real result. Showing no such four-party protocol exists in Maurer's model would be a strictly stronger impossibility than the $O(n^2)$ attack already proved — it would say the algebraic structure of a nameless generic group cannot be exploited by honest parties at all beyond what the attack already permits.
-
-**Checked against the literature, 2026-08-19.** Searched for follow-ups to the source paper and found "Fine-Grained Non-Interactive Key Exchange, Revisited" (Cryptology ePrint Archive, Report 2024/834; CRYPTO 2024), which shows a protocol secure in Maurer's model with a gap up to $N^{1.6}$ assuming non-uniformly secure injective pseudorandom generators with exponential hardness — genuine progress narrowing the gap left by Afshar et al., but short of the quadratic gap asked for here and, unusually for a generic-group-model result, conditional on a computational assumption rather than unconditional; the conjecture as stated remains open.
+The list argument allows the full polylogarithmic overhead in the question. The broader result still restricts the key and the number of mixed comparisons. The unrestricted construction question remains open. The companion [three-party question](/c/0025/) gives the parties explicit labels and allows arbitrary bit-string keys.
 
 ## Open obligations
 
-- [ ] Construct such a protocol, or prove no four-party NIKE in Maurer's model achieves a quadratic gap.
-- [ ] Find any substitute, in a label-free model, for the interval discrete-logarithm step the Shoup construction depends on.
-- [ ] Settle whether the $o(1)$ advantage bound can be made uniform over adversaries rather than per-adversary.
-- [ ] Determine whether the answer changes for $K > 4$ parties, where the same ceiling applies.
-- [ ] Formalize the statement in Lean. Maurer's array model, and the two-round NIKE syntax, need writing first.
+- [ ] Check the cost model, the adaptive comparison paths and the error estimate independently.
+- [ ] Remove the rank and comparison restrictions, or construct a protocol outside them with the required advantage guarantee.
+- [ ] Formalize the array model, the probability bounds and the connection to the protocol.
 
 :::

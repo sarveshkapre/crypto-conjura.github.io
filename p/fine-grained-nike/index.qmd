@@ -29,7 +29,7 @@ Two axes: the model, and the number of parties. Query counts are for the honest 
 
 Read the diagonal. In Shoup's model four parties can already reach a quadratic gap, and the open question is whether three parties can be *attacked* quadratically — the paper's own three-party Shoup protocol reaches only $n^{1.5}$, so the truth for three parties lies somewhere in $[n^{1.5}, n^{2}]$ and nobody knows where. In Maurer's model the attack exists for every $K \ge 3$, so a quadratic four-party construction there would be exactly tight against it.
 
-The two questions are complementary rather than symmetric: [c/0025](/c/0025/) asks for an attack in the model where the paper's technique gives nothing, and [c/0024](/c/0024/) asks for a construction in the model where its own attack sets the ceiling.
+[Bauer, Couteau and Sadeghi](https://eprint.iacr.org/2024/834) give a conditional security bound in a convention that leaves the honest equality tests free. [The proposed bounds for charged tests](/c/0024/) concern decoding the same list messages and a wider class of keys under a comparison limit. Both general questions remain open.
 
 ## Statements in this hub
 
