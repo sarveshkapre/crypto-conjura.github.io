@@ -4,7 +4,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-! Finite components of the adaptive locality argument.
 A compatible tape is one which reproduces the transcript when fed its
-answers. The product condition and the oracle coupling remain informal. -/
+answers. The offline conditioning, privacy and entropy steps remain informal. -/
 noncomputable section
 namespace Locality
 open Finset
@@ -19,12 +19,77 @@ theorem posterior {Tape : Type} [Fintype Tape] (p : Tape → ℝ)
     (∑ r, if client r ∧ event r then p r else 0) /
       (∑ r, if client r then p r else 0) := by simp [ok]
 
-/-- A change to the experiment before and after posterior decoding
-costs two coupling errors. Replacing the requested transcript costs d. -/
+/-- A request phase with fixed tapes, fixed server, and retained oracle
+values hardwired. Only probes outside the retained set are shown.
+The terminal value includes the transcript and private continuation state. -/
+inductive Prefix (A B C : Type) where
+  | stop (state : C)
+  | ask (a : A) (next : B → Prefix A B C)
+
+namespace Prefix
+variable {A B C : Type} [DecidableEq A]
+def run (u : A → B) : Prefix A B C → C × Finset A
+  | .stop z => (z, ∅)
+  | .ask a next =>
+    let rest := run u (next (u a))
+    (rest.1, insert a rest.2)
+
+/-- Replay uses only previously visited addresses, even with repeated calls. -/
+theorem replay (p : Prefix A B C) (u v : A → B)
+    (agree : ∀ a ∈ (run u p).2, v a = u a) : run v p = run u p := by
+  induction p with
+  | stop z => rfl
+  | ask a next ih =>
+    have h : v a = u a := agree a (by simp [run])
+    have sub : run v (next (u a)) = run u (next (u a)) :=
+      ih (u a) (fun b hb => agree b (by simp [run, hb]))
+    simp [run, h, sub]
+
+def keep (s : Finset A) (u v : A → B) : A → B :=
+  fun a => if a ∈ s then u a else v a
+
+def swapUnused (p : Prefix A B C) (z : (A → B) × (A → B)) :=
+  let s := (run z.1 p).2
+  (keep s z.1 z.2, keep s z.2 z.1)
+
+theorem first (p : Prefix A B C) (z : (A → B) × (A → B)) :
+    run (swapUnused p z).1 p = run z.1 p := by
+  apply replay
+  intro a ha
+  simp [swapUnused, keep, ha]
+
+theorem twice (p : Prefix A B C) : Function.Involutive (swapUnused p) := by
+  intro z
+  change (keep (run (swapUnused p z).1 p).2 (swapUnused p z).1 (swapUnused p z).2,
+          keep (run (swapUnused p z).1 p).2 (swapUnused p z).2 (swapUnused p z).1) = z
+  rw [first]
+  apply Prod.ext <;> funext a <;> by_cases h : a ∈ (run z.1 p).2 <;>
+    simp [swapUnused, keep, h]
+
+/-- Summing over two independent uniform tables, the joint law of the
+prefix and a completion with fresh unused entries equals that of the
+prefix and its own table. The test g can compute any local suffix. -/
+theorem jointLaw [Fintype A] [Fintype B] (p : Prefix A B C)
+    (g : (C × Finset A) → (A → B) → ℝ) :
+    (∑ z : (A → B) × (A → B),
+      g (run z.1 p) (keep (run z.1 p).2 z.1 z.2)) =
+    ∑ z : (A → B) × (A → B), g (run z.1 p) z.1 := by
+  let e : Equiv.Perm ((A → B) × (A → B)) :=
+    ⟨swapUnused p, swapUnused p, twice p, twice p⟩
+  have h := Equiv.sum_comp e (fun z => g (run z.1 p) z.1)
+  change (∑ z : (A → B) × (A → B),
+    g (run (swapUnused p z).1 p) (swapUnused p z).1) = _ at h
+  simp_rw [first] at h
+  exact h
+
+end Prefix
+
+/-- One loss for the suffix and one change of law per transcript. -/
 theorem transfer {a b c e τ d ε : ℝ}
-    (real : a ≤ ε) (resample : |b - a| ≤ τ) (restore : |c - b| ≤ τ)
-    (replace : |e - c| ≤ d) : e ≤ ε + 2 * τ + d := by
-  linarith [(abs_le.mp resample).2, (abs_le.mp restore).2, (abs_le.mp replace).2]
+    (patched : a ≤ ε + τ) (toReal : |b - a| ≤ τ)
+    (privacy : |c - b| ≤ d) (reference : |e - c| ≤ τ) :
+    e ≤ ε + 3 * τ + d := by
+  linarith [(abs_le.mp toReal).2, (abs_le.mp privacy).2, (abs_le.mp reference).2]
 
 /-- Probability of inclusion on one fresh tape but none of m training tapes. -/
 theorem miss (m : ℕ) (a : ℝ) (hb : a ≤ 1) :
@@ -81,6 +146,7 @@ end Locality
 
 #print axioms Locality.transcriptCount
 
+#print axioms Locality.Prefix.jointLaw
 #print axioms Locality.posterior
 #print axioms Locality.transfer
 #print axioms Locality.miss

@@ -111,19 +111,19 @@ $$
 \ell + H(J\mid R,U,T) \ge (1-h(\varepsilon)-o(1))N ,
 $$
 
-where $h$ denotes binary entropy. A more general version charges only for a subset covering the relevant intersections. In particular, linear locality is necessary if a database-independent polynomial list covers preprocessing calls. Preprocessing may still use the oracle answers. A second case allows unrestricted preprocessing if all online oracle inputs can be listed given the key, oracle, index and client tape independently of the database, including calls during final decoding.
+where $h$ denotes binary entropy. A more general version charges only for a subset covering the relevant intersections. In particular, linear locality is necessary if a database-independent polynomial list covers preprocessing calls. Preprocessing may still use the oracle answers. A second case allows arbitrary preprocessing. Suppose a polynomial list covers the oracle calls through the end of requests, given the key, oracle, index, client tape and offline advice carrying at most $b$ bits of conditional entropy as in Section 6. Then $\ell+b$ is at least $(1-h(\varepsilon)-o(1))N$. Final local decoding can use arbitrary polynomially many oracle calls.
 
-The Lean file checks a transcript count given conflict on a shared read, cancellation of the server consistency condition, error bookkeeping and a sampling inequality. The entropy, privacy and oracle arguments remain informal.
+The Lean file checks the exchange of unused entries in an adaptive decision tree, a transcript count given conflict on a shared read, cancellation of the server consistency condition, error bookkeeping and a sampling inequality. The entropy, privacy and full protocol arguments remain informal.
 
 ## Discussion
 
-**What the proof uses.** The repeated-lookup game protects a single real transcript even if one discloses a fixed polynomial-size offline record for the analysis. After resampling the oracle outside the retained set, a decoder samples client tapes compatible with the recorded requests and replies. The reference transcript can be reproduced by sending one answer per distinct position.
+**What the proof uses.** The repeated-lookup game protects a single real transcript even if one discloses a fixed polynomial-size offline record for the analysis. After resampling the oracle outside the retained set, a decoder samples client tapes compatible with the recorded requests and replies. The reference request phase uses its own independent random answers outside the retained set. This independence matters when local decoding returns to the original oracle. Section 7 gives an example where using the real reference transcript instead would make every prediction for a different index wrong.
 
 **Related work, checked 2026-12-15.** [Hoover, Persiano and Yeo](https://arxiv.org/abs/2607.06451v3), Theorems 4.1 and 4.15, consider oracle-free encoding and different computation or communication measures. [Chen et al.](https://eprint.iacr.org/2026/1480) give positive candidates based on code assumptions. Neither provides the unrestricted black-box result. Priority and independent review remain open.
 
 ## Open obligations
 
-- [ ] Check the disclosure argument and the conditional law of client tapes after resampling.
+- [ ] Check the one-lookup disclosure argument, the patched oracle during local decoding and the two endpoint distributions in Section 5.
 - [ ] Address schemes with high-entropy offline oracle addresses and unpredictable online intersections.
 - [ ] Prove or refute the unrestricted conjecture and formalize the full statement and proof.
 

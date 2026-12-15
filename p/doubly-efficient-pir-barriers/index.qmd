@@ -37,7 +37,7 @@ enough of them, though the result here is different: their work bounds public-ke
 operations in ordinary PIR and does not give evidence about DEPIR from ideal
 primitives.
 
-The two-round passive case is settled by Lin, Mook and Wichs. Their proof builds on Canetti, Holmgren and Richelson. The [adaptive locality note](/c/0107/) proposes a lower bound for any polynomial number of rounds under a restriction on the entropy of offline oracle addresses. It also treats a separate restriction on online oracle calls.
+The two-round passive case is settled by Lin, Mook and Wichs. Their proof builds on Canetti, Holmgren and Richelson. The [adaptive locality note](/c/0107/) proposes a lower bound for any polynomial number of rounds under a restriction on the entropy of offline oracle addresses. Its second application restricts how oracle addresses are chosen while requests are being made. It leaves final local decoding unrestricted.
 
 [Hoover, Persiano and Yeo](https://arxiv.org/abs/2607.06451v3) obtain lower bounds for oracle-free encoding with different efficiency measures. On the positive side, [Chen et al.](https://eprint.iacr.org/2026/1480) develop low-storage secret-key candidates under code assumptions.
 
@@ -46,7 +46,7 @@ The two-round passive case is settled by Lin, Mook and Wichs. Their proof builds
 | Setting | Scope of the lower bound |
 |---|---|
 | Two rounds, passive server | LMW Theorem 5.1 and Corollary 5.2 cover the secret random function, crypto oracle and fully black-box cases |
-| Any number of rounds, passive server | Proposed bound in the secret random function model with restricted offline or online oracle calls |
+| Any number of rounds, passive server | Proposed bound in the secret random function model with a restriction on offline or request-phase oracle calls |
 | Any number of rounds, computing server | The offline restriction can be checked after the LMW conversion. [c/0107](/c/0107/) remains open without restrictions. |
 | Public-key DEPIR, oracle-free encoding | Hoover, Persiano and Yeo, Theorem 4.15, for sublinear query computation |
 
