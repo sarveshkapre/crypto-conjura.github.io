@@ -1,0 +1,167 @@
+\documentclass{aicr-solution}
+\runninghead{THE SCOPE OF POST-QUANTUM MINIMALITY}
+\hypersetup{pdftitle={An existence equivalence for post-quantum minimality}}
+\newcommand{\OW}{\mathrm{OWF}}
+\newcommand{\PQ}{\mathrm{PQ}}
+\newcommand{\BB}{\mathrm{BQP}}
+\newcommand{\PPT}{\mathrm{PPT}}
+\newcommand{\NP}{\mathrm{NP}}
+\begin{document}
+\cjkicker{AICR 0029 \textperiodcentered{} SCOPE AND ORACLE RESULT}
+\cjtitle{An existence equivalence for\\post-quantum minimality}
+\vspace{.8em}
+
+\noindent How much information about a reduction survives if its
+security clause only asserts the existence of a breaker?
+Under Definition 8 of Buxbaum and Mahmoody (BM), the universal
+claim in c/0029 is equivalent to the following implication, for
+each fixed quantum adversary class $\mathcal E$ on the page:
+\[
+ \text{Classically secure one-way functions exist}
+ \quad\Longrightarrow\quad
+ \text{$\mathcal E$-secure one-way functions exist}.
+\]
+We give the logical argument and a classical oracle relative to
+which the implication fails, for both choices of $\mathcal E$.
+The ordinary, unrelativized question remains open.
+
+\section*{1. What Definition 8 requires}
+
+\noindent Write $C$ and $P$ for the two existence assertions
+above. BM Definitions 1 and 10 use uniform classical polynomial
+time for the classical adversary. The quantum adversary can
+simulate every such adversary using the same classical interface.
+In particular any implementation secure against $\mathcal E$ is
+secure classically.
+
+Fix a primitive $Q$. For each efficient implementation $f$ of
+$Q$ the reduction must supply an efficient function $g_f$.
+The unrestricted security clause says that if there is a classical
+efficient breaker of $g_f$, there is a classical efficient breaker of
+$f$. If $f$ is post-quantum secure, there can be no such breaker
+of $f$. Hence $g_f$ witnesses $C$. Assuming $C\Rightarrow P$
+proves the requested transfer for every $Q$.
+
+Conversely suppose $C$, witnessed by $g$. Take the following
+fixed two-message game. Its only implementation is the identity.
+The challenger draws a hidden fair bit and sends an independent
+uniform bit. The player guesses the hidden bit. Set the threshold
+at $1/2$. This fits BM Definitions 4, 6 and 7. Even with arbitrary
+input-length advice, independent of the fresh coins, the success
+probability is $1/2$. So this primitive exists post-quantumly.
+
+Assign $g$ to the unique implementation. The security clause holds
+because there is no efficient classical breaker of $g$. Applying
+the universal transfer gives $P$. This proves the converse.
+
+\paragraph{Why the distinction matters.}
+The argument uses a logical implication between existence claims.
+A black-box game reduction would have to work even with an
+inefficient inverter. Such an inverter exists by exhaustive search,
+yet nobody beats the guessing threshold. So this instance cannot
+invoke BM Corollary 1. The unary accuracy input of Definition 5
+belongs to that separate game reduction. It is absent from the two
+base clauses of Definition 8. Requiring a specified productive
+transformation of breaker code might give another question.
+
+\section*{2. A relativized test}
+
+\noindent Give classical machines bit access to a single classical
+oracle $O$, and quantum machines the usual coherent access to
+the same bits. Protocol messages stay classical. We construct $O$
+such that a length-preserving permutation is one-way against
+uniform classical machines but $\NP^O\subseteq\BB^O$.
+Thus every efficiently computed classical function can be inverted
+with high probability by a uniform quantum machine.
+
+Use disjoint tagged encodings. For every positive integer $m$,
+choose independently a uniform permutation $\pi_m$ on $m$-bit
+strings and a uniform nonzero string $s_m$ of length $m$.
+Choose $F_m$ independently of $\pi_m$ by assigning distinct
+uniform $m$-bit labels without replacement to the pairs
+$\{x,x\oplus s_m\}$. The choices at different lengths are independent.
+The first two oracle parts give the forward bits of $\pi_m$ and $F_m$.
+
+A third part takes $(m,z,w)$ with $|z|=m$. If $z\ne s_m$ it
+returns zero. Otherwise it answers whether $w$ encodes a satisfiable
+Boolean circuit with oracle gates, description length at most $m$
+and every oracle query string of length strictly less than $m$.
+Malformed queries return zero. Encode $m$ in unary and require
+every level-$m$ query in all three parts to have length at least $m$.
+The definition is well founded by increasing level. In particular
+answers below level $n$ depend on no level-$n$ randomness.
+
+\paragraph{Quantum side.} Simon's algorithm recovers $s_m$.
+Each sample is uniform on the hyperplane orthogonal to $s_m$
+over the binary field, by interference of the two equal-label inputs.
+With $2m$ samples the probability of a further independent vector
+in the orthogonal complement of their span is at most $2^{-m}$
+by a union bound over candidates outside $\{0,s_m\}$. The bit
+interface costs only polynomial overhead.
+
+Any polynomial-size verifier can be unrolled into an oracle circuit
+with witness bits free. Choose $m$ polynomially large enough for
+both bounds and ask the third part. For inversion of $g^O$ given
+$g^O(x)$ and $1^n$, successively ask for a length-$n$ preimage
+extending the prefix chosen so far with next bit zero. Use one
+common $m\ge n$ and recover its key just once. If the key is
+correct, all prefix answers are exact. Thus no post-quantum
+one-way function exists relative to this oracle.
+
+\section*{3. Why the classical permutation survives}
+
+\noindent Set $f(x)=\pi_{|x|}(x)$ for nonempty $x$, with the empty
+string fixed. Fix a classical probabilistic inverter with at most
+$q=q(n)$ polynomially many queries. Provide entire forward
+answers at unit query cost, which can only help. Average initially
+over $O$, coins and the uniform preimage.
+
+Compare to a simulation retaining all permutation tables and the
+true answers below level $n$. At every level $m\ge n$, answer the
+third part with zero and replace $F_m$ by an independent uniform
+permutation. Conditional on the simulated transcript the secrets
+$s_m$, $m\ge n$, are still independent uniform nonzero strings.
+The simulations can differ only if
+\begin{enumerate}
+\item some guessed $z$ at one of those levels equals $s_m$, or
+\item two distinct $F_m$ inputs there differ by $s_m$.
+\end{enumerate}
+Indeed, up to the first such event the real labels on new pairs
+can be coupled to the simulated fresh labels by sampling without
+replacement. Short queries cannot access any hidden longer level.
+Thus the probability of disagreement is at most
+$(q+{q\choose2})/(2^n-1)$ by a union bound on the simulated run.
+The bound does not require independence of adaptively chosen
+query inputs.
+
+In the simulation the other resources are independent of $\pi_n$.
+Given the uniform target, its preimage is uniform among positions
+not yet ruled out. Counting a final guess, success is at most
+$(q+1)/2^n$. Consequently the expected real success is
+$O((q+1)^2/2^n)$. By Markov's inequality the probabilities over
+$O$ that success exceeds $2^{-n/3}$ are summable. Almost surely
+this happens finitely often for each fixed machine. Intersect over
+the countably many polynomially clocked machines to obtain a
+single oracle with the required classical security.
+
+\paragraph{Limits.} The level secrets could be supplied as classical
+advice. We use uniform classical adversaries as in BM.
+The oracle shows a limitation of proofs valid relative to every
+such oracle. It supplies no counterexample in the ordinary model.
+
+\paragraph{Sources.}\small
+\href{https://eprint.iacr.org/2024/2095}{Buxbaum and Mahmoody,
+\emph{A Note on the Minimality of One-Way Functions in Post-Quantum
+Cryptography}}, Definitions 1--8 and 10, Corollary 1.
+\href{https://doi.org/10.1137/S0097539796298637}{Simon, \emph{On
+the Power of Quantum Computation}} supplies the hidden period
+problem and the classical collision argument.
+For related oracle encodings of complexity classes see
+\href{https://arxiv.org/abs/2111.10409}{Aaronson, Ingram and
+Kretschmer, \emph{The Acrobatics of BQP}}. No priority claim
+is made for the oracle technique.
+
+\paragraph{Review.} Sarvesh Kapre directed the inquiry.
+OpenAI Codex developed this application and proof.
+Independent review remains open.
+\end{document}

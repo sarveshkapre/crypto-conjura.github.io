@@ -1,6 +1,6 @@
 ---
 title: "Are one-way functions still minimal against quantum adversaries?"
-subtitle: "Classically every useful primitive implies them. The classical proof rewinds, and rewinding destroys a quantum adversary's state."
+subtitle: "Which security implications survive the change of adversary class?"
 ---
 
 ## Motivation
@@ -23,12 +23,11 @@ The axis that matters is how the *classical* implication from the primitive to o
 
 | classical security implication witnessed by | adversary class | status |
 |---|---|---|
-| a black-box reduction between the security games | uniform quantum ($\mathsf{QPT}$) | settled — Theorem 1 |
-| the same | non-uniform quantum | settled — Theorem 2 |
-| the same, assuming a deterministic adversary | either | settled — Theorem 3 |
-| anything else — a reduction using the adversary's code | either | **open** — [c/0029](/c/0029/) |
+| a black-box reduction between the security games | uniform or non-uniform quantum | Theorems 1 and 3, Corollary 1 |
+| a deterministic-adversary reduction under the stated conditions | either | Theorem 2, Corollary 1 |
+| the two existence clauses of Definition 8 alone | either | [c/0029](/c/0029/) remains open |
 
-The paper's results all carry the black-box hypothesis *inside* the theorem statement, and the open statement is the corollary with exactly that hypothesis deleted. The paper takes no position on which way it goes, which is worth repeating: this is an open question, not a conjecture the authors expect to be true.
+The [scope note](/c/0029/) gives an existence equivalence and a relativized obstruction for the last row. Its Lean file covers only the quantifier argument.
 
 ## Statements in this hub
 

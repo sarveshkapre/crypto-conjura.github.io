@@ -14,36 +14,40 @@ status:
   statement_informal: ai
   statement_formal: open
   statement_match: open
-  proof_informal: open
+  proof_informal: ai
   proof_review: ai
   proof_formal: open
 difficulty:
   reach: new-idea
-  note: "The settled cases all work by taking the classical black-box security reduction and checking it still runs when the adversary it is given is quantum, which is possible precisely because a black-box reduction only ever feeds the adversary inputs and reads its outputs. A non-black-box reduction may inspect and transform the adversary's code, and there is no general reason a transformation designed for classical code does anything sensible to a quantum algorithm. The paper takes no position on the answer, and neither direction has an obvious candidate: a proof needs a general simulation argument for code-inspecting reductions, and a refutation needs a primitive whose classical implication is genuinely non-black-box."
+  note: "The unrestricted existential clause permits an implication with no efficient inverter. A relativized obstruction still leaves the ordinary model open."
   by: ai
-status_summary: "Open when the classical security implication is not witnessed by a black-box reduction between the two games. Settled affirmatively whenever it is, for uniform and non-uniform quantum adversaries alike, with the implementation reduction left arbitrary."
-status_updated: 2026-08-19
+status_summary: >-
+  Open. The note proposes an equivalence under Definition 8 and an
+  oracle relative to which the unrestricted implication fails.
+status_updated: 2026-12-15
 relations: []
 lean:
   mode: none
 sources:
   - {cite: "Buxbaum, Mahmoody, A Note on the Minimality of One-Way Functions in Post-Quantum Cryptography, Cryptology ePrint Archive, Report 2024/2095; IACR Communications in Cryptology, 2024", url: "https://eprint.iacr.org/2024/2095"}
+  - {cite: "Simon, On the Power of Quantum Computation", url: "https://doi.org/10.1137/S0097539796298637"}
+  - {cite: "Aaronson, Ingram and Kretschmer, The Acrobatics of BQP", url: "https://arxiv.org/abs/2111.10409"}
 revision: 1
 statement_sha: "c9c92b9277396950396fe83b961d5f32efdc7f94ef94a1ad04ba0cfdc3ec5ef6"
-status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>"
+status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>"
 ---
 
 <!-- status:start -->
-<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>
+<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>
 
-*Statement: AI-written, not yet formalized. Proof: open -- no attempt yet.*
+*Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized.*
 <!-- status:end -->
 
 <!-- topics:start -->
 <div class="cj-tags cj-page-topics"><a class="cj-tag cj-tag-topic" href="/problems/by-topic/black-box-separations/">Black Box Separations</a><a class="cj-tag cj-tag-topic" href="/problems/by-topic/one-way-functions/">One Way Functions</a><a class="cj-tag cj-tag-topic" href="/problems/by-topic/quantum-cryptography/">Quantum Cryptography</a></div>
 <!-- topics:end -->
 
-Classically, one-way functions are minimal: essentially every primitive worth having implies them. Post-quantum cryptography keeps everything classical except the adversary, and the classical proofs of minimality do not obviously survive that, because they may rewind an adversary whose state cannot be rewound. The source paper shows minimality does transfer whenever the classical implication is witnessed by a black-box reduction between the security games. What is left open — and this statement — is whether it transfers when the classical proof used the adversary's code.
+How much does a classical implication tell us if its security clause only asserts that an efficient breaker exists? The proof tab compares the exact quantifiers with the existence of post-quantum one-way functions.
 
 ::: {.panel-tabset}
 
@@ -67,30 +71,29 @@ The definitions carry one input that is easy to drop and is load-bearing: the re
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[Scope and oracle result (PDF)](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · [Lean for the logical step](lean/Minimality.lean) · Full formal proof — *open*
 
-Open exactly in the non-black-box case, and the settled region is delimited by hypotheses that appear inside the theorems rather than in surrounding prose.
+**Open without an oracle.** Under the two unrestricted clauses of Definition 8, the universal statement is equivalent to asking whether the existence of a classically secure one-way function implies the existence of one secure against the chosen quantum class.
 
-**What is proved.** Theorem 1 gives the transfer for uniform quantum adversaries and Theorem 2 for non-uniform ones, whenever the classical security implication is witnessed by a black-box reduction between the games — the *implementation* reduction may be arbitrary. Theorem 3 covers reductions that assume a deterministic adversary. Corollary 1 assembles them.
+One direction applies the classical implication to the post-quantum secure implementation. For the other, consider a game where the player guesses a hidden fair bit from an independent bit, with threshold one half. It is secure even against an unbounded player. If a classical one-way function exists, use it as the function assigned to this game's sole implementation. The unrestricted security implication holds because there is no efficient classical inverter.
 
-**Why the hypothesis is there.** A black-box security reduction only feeds its adversary inputs and reads its outputs, so it can be run against a quantum adversary as well as a classical one, modulo the care the paper takes over rewinding and over the $1^{1/\varepsilon}$ parameter. A non-black-box reduction may inspect and transform the adversary's code, and a transformation designed for classical code has no general reason to do anything meaningful to a quantum algorithm.
-
-**Where the statement sits.** It is Corollary 1 with the black-box hypothesis removed. The paper does not conjecture an answer, and neither direction has an obvious candidate: a proof would need a general argument covering code-inspecting reductions, and a refutation would need a primitive whose classical implication of one-way functions is genuinely non-black-box — which is itself a short list.
+The note also gives a **relativized obstruction**. A classical oracle has a permutation secure against uniform classical polynomial time, while a uniform quantum machine can invert every efficiently computed classical function relative to it. This leaves the original question open.
 
 ## Discussion
 
-The interest is that this is a question about *proofs* becoming a question about *truth*. Nobody doubts that the classical primitives in question exist post-quantumly under reasonable assumptions; what is unclear is whether the implication that made one-way functions minimal is an artifact of the black-box style in which it was proved.
+[Buxbaum and Mahmoody](https://eprint.iacr.org/2024/2095) define the game-based primitive and its post-quantum variant in Definitions 6 and 7. Definition 8 starts with two existence clauses. Definition 5's unary accuracy input applies to the separate game reduction. No reduction between games could use even an exhaustive inverter to beat the hidden-bit threshold.
 
-Two boundaries worth keeping straight. This is not about fully quantum cryptography, where the hierarchy is genuinely different — there are oracles relative to which pseudorandom states exist while $\mathbf{BQP} = \mathbf{QMA}$, and a classical oracle relative to which single-copy pseudorandom states exist while $\mathbf{P} = \mathbf{NP}$. And it is not about constructivity: the reduction from $\mathcal{F}$ to $\mathcal{Q}$ is allowed to be non-constructive throughout; only the *security* clause's witness is at issue.
+Theorem 1 treats both uniform and non-uniform quantum adversaries. Theorem 2 concerns deterministic-adversary reductions under additional hypotheses. Theorem 3 and Corollary 1 give the black-box transfer, allowing arbitrary implementation reductions. A version requiring a specified transformation of breaker code would need its own precise formulation.
 
-**Checked against the literature, 2026-08-19.** Searched for citations of and follow-ups to Buxbaum–Mahmoody (eprint 2024/2095, IACR CiC Jan 2025) addressing the non-black-box case, and checked Mahmoody's homepage; found nothing. Confidence is inherently low given how recent the source paper is — follow-up work may simply not exist yet — but the conjecture remains open as far as could be determined.
+The oracle uses [Simon's hidden period](https://doi.org/10.1137/S0097539796298637). Classical security here uses uniform PPT as in Definition 1. The separation would fail for this construction with arbitrary classical advice.
+
+The Lean file verifies the quantifier argument given a class containing the abstract hidden-bit game and simulation of classical breakers. The game interpretation and oracle argument are written proofs. Sarvesh Kapre directed the inquiry. OpenAI Codex developed this application. Independent proof and priority review remain open.
 
 ## Open obligations
 
-- [ ] Prove or refute the transfer when the classical security implication is not black-box.
-- [ ] Exhibit a natural primitive whose classical implication of one-way functions is genuinely non-black-box, which would give the question a concrete instance.
-- [ ] Check whether the answer differs between the uniform and non-uniform adversary classes, as it does not in the settled cases.
-- [ ] Confirm the transcription against Definition 5 and Definition 8 of the source, in particular the $1^{1/\varepsilon}$ parameter and the per-implementation clauses.
-- [ ] Formalize the statement in Lean. Game-based primitives, reductions and the two adversary classes need writing first.
+- [ ] Resolve the implication between existence statements in the ordinary model.
+- [ ] Check the oracle construction and the interpretation of Definition 8 independently.
+- [ ] Identify a natural primitive with a genuinely non-black-box security proof.
+- [ ] Formalize the game semantics, adversary classes and oracle argument.
 
 :::
