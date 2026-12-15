@@ -4,7 +4,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-Finite inequalities for the preprocessing versus locality tradeoff.
+Finite inequalities for the preprocessing versus locality tradeoff with online learning.
 These declarations take the transcript mass bounds as hypotheses. They
 do not formalize the private retrieval model or its information argument.
 -/
@@ -51,90 +51,143 @@ theorem crossings {A : Type} (s : Finset A) (load : A → ℝ)
     (s.card : ℝ) ≤ ∑ a ∈ s, load a := by
   simpa using sum_le_sum heavy
 
-/-- A good prefix of mass μ under the reference and Q under the
-uniform mask mixture. M is the number of masks, d is the hazard,
-p the true probe mass, and r the remaining uncovered fraction. -/
-theorem good_charge {μ Q M d p w r : ℝ} (hq : Q ≤ 64*μ)
-    (hp : p ≤ M*(Q*d)) (hd : 0 ≤ d) (hM : 0 ≤ M)
-    (hw : 0 ≤ w) (hr : 0 ≤ r) :
-    w*(r*p) ≤ 64*M*(r*(μ*(w*d))) := by
-  have h := hp.trans (mul_le_mul_of_nonneg_left
-    (mul_le_mul_of_nonneg_right hq hd) hM)
-  have k := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h hr) hw
-  linarith only [k]
+/-- S is the surviving mass, Z the scale at a prefix, x its new load,
+and H the corresponding joint mass weighted by the mask factor. -/
+theorem charged {S Z x w H : ℝ} (hs : S ≤ Z) (hx : 0 ≤ x)
+    (defx : Z*x = w*H) : S*x ≤ w*H :=
+  (mul_le_mul_of_nonneg_right hs hx).trans_eq defx
 
-def update (c f : ℝ) := c+(1-c)*f
+/-- A first unrecognized logged call has mass p. -/
+theorem light {Z μ p x w H : ℝ} (scale : Z ≤ 64*μ)
+    (hp : p ≤ H) (hx : 0 ≤ x) (hw : 0 ≤ w) (defx : Z*x = w*H) :
+    w*p ≤ 64*(μ*x) := by
+  linarith only [mul_le_mul_of_nonneg_left hp hw,
+    mul_le_mul_of_nonneg_right scale hx,defx]
 
-theorem coverage {c f : ℝ} (hc : 0 ≤ c) (hc' : c ≤ 1)
-    (hf : 0 ≤ f) (hf' : f ≤ 1) :
-    c ≤ update c f ∧ update c f ≤ 1 ∧ update c f ≤ c+f := by
-  unfold update
-  have h : 0 ≤ 1-c := sub_nonneg.mpr hc'
-  exact ⟨le_add_of_nonneg_right (mul_nonneg h hf),
-    by linarith [mul_le_mul_of_nonneg_left hf' h], by nlinarith⟩
-
-theorem false_positive {A : Type} (s : Finset A) (prob c : A → ℝ)
-    (θ B : ℝ) (ht : 0 ≤ θ) (small : ∀ a ∈ s, prob a ≤ θ)
-    (hc : ∀ a ∈ s, 0 ≤ c a) (budget : ∑ a ∈ s, c a ≤ B) :
-    ∑ a ∈ s, prob a*c a ≤ θ*B := by
-  refine le_trans ?_ (mul_le_mul_of_nonneg_left budget ht)
-  rw [mul_sum]
-  exact sum_le_sum fun a ha => mul_le_mul_of_nonneg_right (small a ha) (hc a ha)
-
-/-- One address, with the eligible prefixes indexed by U, complete
-transcripts by T, and incidence represented by an indicator I. The
-column budget is the pathwise bound obtained from sum_gain. -/
+/-- Sum over first-visit positions and prefixes U for one address.
+Each leaf of the transcript tree has a load budget f (see sum_gain). -/
 theorem discover {U T : Type} [Fintype U] [Fintype T]
-    (μ Q d p : U → ℝ) (law f : T → ℝ) (I : U → T → ℝ)
-    (M w r : ℝ) (hM : 0 ≤ M) (hw : 0 ≤ w) (hr : 0 ≤ r)
-    (good : ∀ u, Q u ≤ 64*μ u)
-    (dom : ∀ u, p u ≤ M*(Q u*d u))
-    (hd : ∀ u, 0 ≤ d u) (ht : ∀ t, 0 ≤ law t)
+    (μ Z p H x : U → ℝ) (law f : T → ℝ) (I : U → T → ℝ)
+    (w : ℝ) (hw : 0 ≤ w)
+    (scale : ∀ u, Z u ≤ 64*μ u)
+    (hp : ∀ u, p u ≤ H u) (hx : ∀ u, 0 ≤ x u)
+    (defx : ∀ u, Z u*x u = w*H u) (ht : ∀ t, 0 ≤ law t)
     (mass : ∀ u, μ u = ∑ t, law t*I u t)
-    (budget : ∀ t, (∑ u, I u t*(w*d u)) ≤ f t) :
-    w*(r*(∑ u, p u)) ≤ 64*M*(r*(∑ t, law t*f t)) := by
+    (budget : ∀ t, (∑ u, I u t*x u) ≤ f t) :
+    w*(∑ u, p u) ≤ 64*(∑ t, law t*f t) := by
   have h := sum_le_sum (s := (univ : Finset U)) fun u _ =>
-    good_charge (good u) (dom u) (hd u) hM hw hr
+    light (scale u) (hp u) (hx u) hw (defx u)
   simp only [← mul_sum] at h
   refine le_trans h ?_
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
-  apply mul_le_mul_of_nonneg_left _ hr
+  apply mul_le_mul_of_nonneg_left _ (by norm_num)
   simp only [mass, sum_mul]
   rw [sum_comm]
   refine sum_le_sum fun t _ => ?_
   simpa only [mul_sum, mul_assoc] using mul_le_mul_of_nonneg_left (budget t) (ht t)
 
+/-- The weighted sum of all possible visit positions costs at most 2^q-1. -/
+theorem positions (q : ℕ) (p : ℕ → ℝ) (hp : ∀ j, p j ≤ 1) :
+    ∑ j ∈ range q, (2:ℝ)^j*p j ≤ 2^q-1 := by
+  induction q with
+  | zero => simp
+  | succ n ih =>
+    rw [sum_range_succ,pow_succ]
+    linarith [mul_le_mul_of_nonneg_left (hp n) (show (0:ℝ) ≤ 2^n by positivity)]
+
+/-- A heavy query uses one fair branch. For a fixed compatible path,
+the retained probability is at least half its previous value. -/
+theorem survival (p : ℕ → ℝ) (base : p 0 = 1)
+    (step : ∀ j, p j ≤ 2*p (j+1)) (q : ℕ) :
+    1 ≤ (2:ℝ)^q*p q := by
+  induction q with
+  | zero => simp [base]
+  | succ n ih =>
+    rw [pow_succ,mul_assoc]
+    exact ih.trans (mul_le_mul_of_nonneg_left (step n) (by positivity))
+
+/-- Drop-tail calculation for the dyadic exponent. Here a = 2^(e-1)
+and b = 2^(e-h) with h positive. -/
+theorem drop_mass {T : Type} (s : Finset T) (μ Q : T → ℝ)
+    (a b root ref : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (parent : a*root ≤ ref) (child : ∀ v ∈ s, μ v ≤ b*Q v)
+    (tree : ∑ v ∈ s, Q v ≤ root) :
+    a*(∑ v ∈ s, μ v) ≤ b*ref := by
+  have h := sum_le_sum child
+  rw [← mul_sum] at h
+  have h' := h.trans (mul_le_mul_of_nonneg_left tree hb)
+  linarith only [mul_le_mul_of_nonneg_left h' ha, mul_le_mul_of_nonneg_left parent hb]
+
+/-- Sign and unary codes for the changes in successive exponents. -/
+theorem code_length (e : ℕ → ℝ) (base : e 0 = 0) (n : ℕ) :
+    ∑ j ∈ range n, (2+|e (j+1)-e j|) =
+      2*(n:ℝ)+e n+2*∑ j ∈ range n, max (e j-e (j+1)) 0 := by
+  induction n with
+  | zero => simp [base]
+  | succ n ih =>
+    rw [sum_range_succ, sum_range_succ, ih, Nat.cast_succ]
+    rcases le_total (e n) (e (n+1)) with h|h
+    · rw [abs_of_nonneg (sub_nonneg.mpr h), max_eq_right (sub_nonpos.mpr h)]
+      ring
+    · rw [abs_of_nonpos (sub_nonpos.mpr h), max_eq_left (sub_nonneg.mpr h)]
+      ring
+
 /-- Telescope expected discoveries in the log over the training runs. -/
-theorem missed {M w s : ℝ} (n : ℕ) (cost covered : ℕ → ℝ)
-    (hw : 0 < w) (hs : s ≤ (n : ℝ))
+theorem missed {w : ℝ} (n : ℕ) (cost covered : ℕ → ℝ)
+    (hw : 0 < w)
     (base : covered 0 = 0)
-    (step : ∀ j, j < n → w*cost j ≤ 64*M*(covered (j+1)-covered j))
-    (cap : 4096*M*covered n ≤ s*w) :
+    (step : ∀ j, j < n → w*cost j ≤ 64*(covered (j+1)-covered j))
+    (cap : 4096*covered n ≤ (n:ℝ)*w) :
     ∑ j ∈ range n, cost j ≤ (n : ℝ)/64 := by
   have h := sum_le_sum (s := range n) fun j hj => step j (mem_range.mp hj)
   rw [← mul_sum, ← mul_sum, sum_range_sub, base, sub_zero] at h
   apply le_of_mul_le_mul_left _ hw
-  linarith only [h,cap,mul_le_mul_of_nonneg_right hs hw.le]
+  linarith only [h,cap]
 
-/-- Growth of the analysis log when preparing the next scale. -/
-theorem capacity {P κ s w A B : ℝ} (hp : P ≤ κ*s*w)
-    (ha : A ≤ B*s*w) : P+A ≤ (κ+B)*s*w := by
-  linarith
-
-theorem error {ε δ miss fp bad overflow high : ℝ}
+theorem error {ε δ miss bad overflow : ℝ}
     (he : ε ≤ 1/20) (hd : δ ≤ 1/32)
-    (hm : miss ≤ 1/64) (hf : fp ≤ 1/64) (hb : bad ≤ 1/64)
-    (ho : overflow ≤ 1/64) (hh : high ≤ 1/64) :
-    ε+2*(miss+fp+bad+overflow+high)+δ < 1/4 := by linarith
+    (hm : miss ≤ 1/64) (hb : bad ≤ 1/64) (ho : overflow ≤ 1/64) :
+    ε+2*(miss+bad+overflow)+δ < 1/4 := by linarith
 
+/-- Assemble the constants, with L = locality + probe bound and M = 2^q.
+The information-theoretic implication for small error is an explicit
+hypothesis. This result is conditional on the stated finite estimates. -/
+theorem tradeoff {N P L M w b ε δ bad overflow : ℝ}
+    (n : ℕ) (cost covered : ℕ → ℝ) (hN : 256 ≤ N)
+    (hn : 0 < (n:ℝ)) (hl : 0 < L) (hm : 0 < M)
+    (hw : 0 < w) (scale : 4096*M*w=N)
+    (lower : N ≤ 256*(n:ℝ)*L) (upper : 128*(n:ℝ)*L ≤ N)
+    (base : covered 0 = 0)
+    (step : ∀ j, j < n → w*cost j ≤ 64*(covered (j+1)-covered j))
+    (cap : covered n ≤ P)
+    (he : ε ≤ 1/20) (hd : δ ≤ 1/32)
+    (hb : bad ≤ 1/64) (ho : overflow ≤ 1/64)
+    (length : b ≤ 7*(n:ℝ)*L+N/64+1)
+    (entropy : ε+2*((∑ j ∈ range n, cost j)/(n:ℝ)+bad+overflow)+δ < 1/4 →
+      N/8 ≤ b) :
+    N^2 < 2^32*M*P*L := by
+  have large : (n:ℝ)*w < 4096*P := by
+    by_contra! h
+    have avg := missed n cost covered hw base step (by linarith)
+    have am : (∑ j ∈ range n, cost j)/(n:ℝ) ≤ 1/64 :=
+      (div_le_iff₀ hn).mpr (by linarith)
+    linarith [entropy (error he hd am hb ho)]
+  have h₁ := mul_lt_mul_of_pos_right large (mul_pos hm hl)
+  have h₂ := mul_le_mul_of_nonneg_right lower (show 0 ≤ N by linarith)
+  rw [← scale] at h₂
+  rw [← scale]
+  linarith only [h₁,h₂]
+
+#print axioms tradeoff
 #print axioms sum_gain
 #print axioms bad_prefix
 #print axioms crossings
-#print axioms good_charge
-#print axioms coverage
-#print axioms false_positive
+#print axioms charged
+#print axioms light
 #print axioms discover
+#print axioms positions
+#print axioms survival
+#print axioms drop_mass
+#print axioms code_length
 #print axioms missed
-#print axioms capacity
 #print axioms error
 end PrefixLearning

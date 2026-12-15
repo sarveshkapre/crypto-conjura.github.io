@@ -37,7 +37,7 @@ enough of them, though the result here is different: their work bounds public-ke
 operations in ordinary PIR and does not give evidence about DEPIR from ideal
 primitives.
 
-The two-round passive case is settled by Lin, Mook and Wichs. Their proof builds on Canetti, Holmgren and Richelson. The [adaptive locality notes](/c/0107/) propose that for a fixed number of distinct online inputs to the one-way function, the product of preprocessing calls and stored bits read must grow at least quadratically when locality is sublinear. They also consider a single input with unrestricted polynomial preprocessing, two possible orders of calls and the case of many inputs. The general question remains open.
+The two-round passive case is settled by Lin, Mook and Wichs. Their proof builds on Canetti, Holmgren and Richelson. The [adaptive locality notes](/c/0107/) propose a logarithmic lower bound on distinct online inputs to the one-way function for near-linear preprocessing and a polynomial saving in stored reads. They also treat a single input with unrestricted polynomial preprocessing and the two possible orders of a hit and a miss. The general question remains open.
 
 [Hoover, Persiano and Yeo](https://arxiv.org/abs/2607.06451v3) obtain lower bounds for oracle-free encoding with different efficiency measures. On the positive side, [Chen et al.](https://eprint.iacr.org/2026/1480) develop low-storage secret-key candidates under code assumptions.
 
@@ -46,6 +46,7 @@ The two-round passive case is settled by Lin, Mook and Wichs. Their proof builds
 | Setting | Scope of the lower bound |
 |---|---|
 | Two rounds, passive server | LMW Theorem 5.1 and Corollary 5.2 cover the secret random function, crypto oracle and fully black-box cases |
+| Near-linear preprocessing, polynomial saving in stored reads | Proposed logarithmic lower bound on distinct online inputs for error at most $1/20$ |
 | Fixed number of distinct online inputs, sublinear locality | Proposed quadratic tradeoff between preprocessing calls and locality for error at most $1/20$ |
 | One distinct function input per lookup, any number of rounds | Proposed linear locality bound with negligible error and advantage, allowing a computing server |
 | Two distinct online inputs, single bit | Proposed balance between the two orders of a hit and a miss on the offline log. Existence is open. |
