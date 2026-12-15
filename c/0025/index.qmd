@@ -14,40 +14,39 @@ status:
   statement_informal: ai
   statement_formal: open
   statement_match: open
-  proof_informal: open
+  proof_informal: ai
   proof_review: ai
   proof_formal: open
 difficulty:
   reach: new-idea
-  note: "The paper settles the same question in Maurer's model, for every K >= 3 and including imperfect correctness, by exploiting the linear structure of what a party can hold: with no labels, every array entry is a known linear combination of the inputs, and the attack tracks that structure. In Shoup's model a party may hash or sort labels, or run a generic discrete-logarithm algorithm on them, so an array entry is no longer a linear form in anything the attacker can see, and the technique gives nothing. Since the paper's own three-party Shoup protocol reaches n^1.5, the truth lies in [n^1.5, n^2] and the conjecture picks the upper endpoint; a refutation would mean a protocol beating quadratic, which would be a positive result of its own."
+  note: "Access to both the original and translated labels breaks the proposed argument. Unrestricted local comparisons also remain open."
   by: ai
 status_summary: >-
-  Open in Shoup's model. Settled by the source paper in Maurer's model for every $K$ at
-  least $3$, including imperfect correctness; its own three-party Shoup construction
-  achieves only an $n^{1.5}$ gap, so the truth for three parties lies somewhere between
-  $n^{1.5}$ and $n^2$.
-status_updated: 2026-08-19
+  Open in general. A proposed quadratic bound allows bit-string keys when
+  label access uses one translated encoding per party after limited comparisons.
+status_updated: 2026-12-14
 relations: []
 lean:
   mode: none
 sources:
+  - {cite: "Bishop, Kowalczyk and Pastro, Non-interactive key exchange in a generic multilinear group, CFAIL 2019", url: "https://www.cfail.org/_files/ugd/6a3e24_aa8a9db95b0748eeb1f551c375bd4580.pdf"}
   - {cite: "Afshar, Couteau, Mahmoody, Sadeghi, Fine-Grained Non-Interactive Key-Exchange: Constructions and Lower Bounds, Cryptology ePrint Archive, Report 2023/571; EUROCRYPT 2023", url: "https://eprint.iacr.org/2023/571"}
 revision: 1
 statement_sha: "1e86b3733cebdcd90f76e3bd003a97e32f722b713760a468446174d8f30716a5"
-status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>"
+status_badge: "<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>"
 ---
 
 <!-- status:start -->
-<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: open -- no attempt yet. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-0'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>–</text></svg></a>
+<a href='https://crypto-conjura.github.io/open-problems/status-legend/index.html#status-legend' class='cj-status-link' aria-label='Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized. Click for the status badge legend.'><svg class='cj-status-badge' viewBox='0 0 32 32' width='28' height='28' xmlns='http://www.w3.org/2000/svg' role='img'><circle cx='16' cy='16' r='13' fill='none' stroke-width='4' class='cj-ring-0' stroke-dasharray='1,3'/><circle cx='16' cy='16' r='8' class='cj-disc-1'/><text x='16' y='17' text-anchor='middle' dominant-baseline='central' class='cj-glyph' font-size='9'>·</text></svg></a>
 
-*Statement: AI-written, not yet formalized. Proof: open -- no attempt yet.*
+*Statement: AI-written, not yet formalized. Proof: AI draft, not yet independently reviewed, not yet formalized.*
 <!-- status:end -->
 
 <!-- topics:start -->
 <div class="cj-tags cj-page-topics"><a class="cj-tag cj-tag-topic" href="/problems/by-topic/generic-group-model/">Generic Group Model</a><a class="cj-tag cj-tag-topic" href="/problems/by-topic/non-interactive-key-exchange/">Non Interactive Key Exchange</a></div>
 <!-- topics:end -->
 
-Every $n$-query two-party key agreement in the random oracle model falls to an $O(n^{2})$-query attack, and that is optimal. Does the same ceiling hold for three parties when the idealized object is a generic group with named elements? The source paper proves it does in Maurer's label-free model, for every $K \ge 3$. In Shoup's model, where a party may hash or sort labels and run generic discrete-logarithm algorithms on them, the technique gives nothing, and the paper's own three-party protocol there reaches only $n^{1.5}$ — so the answer lies somewhere in between, and this conjecture picks the top.
+Can an observer recover an arbitrary bit-string key when the parties agree on the string but compute different group elements? A proposed extension of the group-element argument works when each party uses labels relative to a single reference point. General three-party protocols may access labels in other ways.
 
 ::: {.panel-tabset}
 
@@ -74,30 +73,27 @@ This is the transplant into Shoup's model of what the paper proves in Maurer's �
 
 ## Proof
 
-View PDF — *no proof written yet* · LaTeX source — *no proof written yet* · Formal proof — *not yet formalized*
+[Partial result](pdf/proof.pdf) · [LaTeX source](latex/proof.tex) · [Exact checks](check.py)
 
-Open in Shoup's model. The companion result and the obstruction are both precise.
+Suppose each party chooses a reference group element with scalar $h$ and then uses the encoding $x\mapsto\sigma(h+x)$. Its final computation can use arbitrary label bits, adaptive queries and its own coins. It cannot retain the original broadcast labels as additional inputs. The broadcasts consist of ordinary messages and labels of scalar vectors, all chosen before inspecting any label bits.
 
-**What is settled.** In Maurer's model the paper gives an $O(n^{2})$-query attack on every $n$-query three-party NIKE — Theorem 21 and its corollary — and by its own footnote the argument covers every $K \ge 3$, imperfect correctness included.
+**Proposed bound.** If each reference point is affine in the other broadcasts given local data, the observer recovers the first bit-string key with probability at least $1-4\delta$ using $O(n)$ queries. Pages 5–6 allow preliminary equality tests with a bound on the total cost of their individual projections. For a linear cost limit the query count is $O_{\delta'}(n^2)$ and success is at least $1-4\delta-\delta'$.
 
-**Why the technique does not cross over.** Maurer's parties hold group elements in a private array with no labels, so every entry is a *known linear combination* of the inputs, and the attack works by tracking that linear structure. In Shoup's model a party sees labels: it may hash them, sort them, or feed them to a generic discrete-logarithm algorithm, and an array entry is then not a linear form in anything the attacker can observe. The paper's linear-structure technique gives nothing here.
-
-**Where the truth must lie.** The paper's own three-party protocol in Shoup's model achieves a gap of $n^{1.5}$, not $n^{2}$ — so the maximal achievable gap for three parties in Shoup's model is somewhere in $[n^{1.5}, n^{2}]$. Proving this conjecture pins it at the bottom of that range by ruling out anything better than quadratic; refuting it means exhibiting a protocol that beats quadratic, which would be a positive result rather than a technical correction.
+**Why the output can be a string.** [Afshar, Couteau, Mahmoody and Sadeghi, Lemma 19](https://eprint.iacr.org/2023/571) supply the parallelogram identity for group elements. The note applies that identity to the inputs of random encodings. Each comparison in the table on page 3 keeps its original law under a common translation. The final reference label can be computed publicly. No intermediate group keys have to agree.
 
 ## Discussion
 
-The pairing with [c/0024](/c/0024/) is the point. The paper leaves two cells open and they are the diagonal of its own results: a construction in Maurer's model matching its attack, and an attack in Shoup's model matching its construction. Between them they would determine whether the *labels* — the one apparently cosmetic difference between the two generic group models — change what fine-grained key exchange can achieve.
+[Afshar et al., Theorems 20–21](https://eprint.iacr.org/2023/571) establish recovery in Maurer's model. [Bishop, Kowalczyk and Pastro, Theorem 3.1](https://www.cfail.org/_files/ugd/6a3e24_aa8a9db95b0748eeb1f551c375bd4580.pdf) consider perfect correctness and a specified algebraic reconstruction in generic multilinear groups. The proposed result allows imperfect agreement in the restricted labelled setting above.
 
-It is worth being explicit that the modelling choice is not cosmetic in the direction that matters here. Labels help honest parties (they enable the interval discrete-logarithm step behind the four-party Shoup construction) and they help adversaries (they defeat the linear-structure attack). Which effect dominates is exactly what these two statements ask.
+Arbitrary use of the original broadcast labels can break the joins between rows of the table. A party can also compare many pairs of labels locally at no query cost. The restrictions on both kinds of access matter.
 
-**Checked against the literature, 2026-08-19.** Checked "Fine-Grained Non-Interactive Key Exchange, Revisited" (eprint 2024/834, CRYPTO 2024) directly — it addresses only the four-party case in Maurer's model (see [c/0024](/c/0024/)), not three-party or Shoup's model — and "Fine-Grained NIKE Without Idealized Assumptions" (eprint 2024/1784), which sidesteps idealized models entirely and so doesn't bear on this either; no paper narrowing the $[n^{1.5}, n^2]$ gap from either side was found, so the conjecture remains open.
+The general quadratic upper bound remains open. Such a bound alone would leave a gap above the known three-party construction. The companion [four-party question](/c/0024/) asks for a construction in the label-free model.
 
 ## Open obligations
 
-- [ ] Prove or refute the quadratic attack for three-party NIKE in Shoup's generic group model.
-- [ ] Close the $[n^{1.5}, n^{2}]$ gap from the other side: beat $n^{1.5}$ for three parties in Shoup's model, or show $n^{1.5}$ is optimal.
-- [ ] Settle whether requiring the key to be a group element, as the source's definition does, changes the statement in Shoup's model.
-- [ ] Decide whether the attack, if it exists, extends to $K > 3$ parties as the Maurer-model one does.
-- [ ] Formalize the statement in Lean. Shoup's encoding oracle and the NIKE syntax need writing first.
+- [ ] Review the translations on page 3 and the conditional error estimate on page 6.
+- [ ] Allow arbitrary use of the broadcast labels and unrestricted local comparisons, or refute the quadratic bound.
+- [ ] Determine the optimal exponent for three parties.
+- [ ] Formalize the full Shoup interface, coupling and query bound.
 
 :::

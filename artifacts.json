@@ -278,14 +278,16 @@
   "rebuild": "scripts/build_paper.sh c/0024/latex   # and any other .tex beside it"
  },
  "c/0025": {
-  "input_digest": "a7580da9d8c2a944",
+  "input_digest": "6d66c0ab5706954c",
   "inputs": {
    "c/0025/latex/main.tex": "5e8d50906d8dc25f",
+   "c/0025/latex/proof.tex": "442bdde527c69e19",
    "latex/cls/aicr-conjecture.cls": "f8be658ffe91e272",
    "latex/cls/aicr-solution.cls": "143707eee68f7937"
   },
   "outputs": {
-   "c/0025/pdf/main.pdf": "c8606c6f8fc58528"
+   "c/0025/pdf/main.pdf": "c8606c6f8fc58528",
+   "c/0025/pdf/proof.pdf": "6f52023f47cb1edc"
   },
   "rebuild": "scripts/build_paper.sh c/0025/latex   # and any other .tex beside it"
  },

@@ -1,0 +1,317 @@
+\documentclass{aicr-solution}
+\runninghead{TRANSLATING A GENERIC ENCODING}
+\hypersetup{pdftitle={Translating a generic encoding in three-party key exchange}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\begin{document}
+\cjkicker{AICR 0025 \textperiodcentered{} PARTIAL RESULT FOR REVIEW}
+\cjtitle{Translating a generic encoding\\in three-party key exchange}
+
+\noindent Suppose three parties compute group elements and each
+applies a different function to its own label. The outputs are bit
+strings. The strings might usually agree even when the group elements
+do not. Can one still use an additive identity on group elements?
+
+We give a positive answer for a class of protocols in Shoup's model.
+The argument allows each party to make adaptive queries to an entire
+translated encoding. The final functions can depend on the party's
+coins. They need have no algebraic structure.
+
+\paragraph{The point of translation.}
+In the group-element argument of Afshar, Couteau, Mahmoody and
+Sadeghi [1, Lemma 19], four executions form a rectangle. One party's
+four group elements satisfy a parallelogram identity. We use the
+same identity on the \emph{inputs} to random encodings. Moving an
+entire encoding preserves the law of each comparison, and the
+parallelogram makes the last translation publicly computable.
+No agreement on intermediate group elements is required.
+
+\paragraph{Bounds.}
+If the original disagreement probability is $\delta$, the observer
+obtains the first party's string with probability at least $1-4\delta$
+in the basic case, with linearly many queries. With a bounded total
+cost for preliminary equality tests, the guarantee becomes
+$1-4\delta-\eps$ with $O_\eps(n^2)$ queries.
+
+\paragraph{Scope.}
+A party can use labels freely after it has chosen one reference
+point. Its later computation must use the associated translated
+oracle and local data only. In particular, it cannot also read the
+original list of broadcast labels at that stage. The full conjecture
+permits that access and remains open.
+
+\newpage
+\section{The restricted model}
+
+Use a uniform injection $\sigma:\F_p\hookrightarrow S$. Shoup's
+oracle returns $\sigma(x)$ on a scalar query. On two labels it returns
+the encoding of a requested linear combination of their scalars,
+or $\bot$ for an invalid input. The parties have independent finite
+coin strings $a,b,c$ including all later randomness.
+
+Each party simultaneously broadcasts an ordinary message and
+the labels of a vector of scalars. Both the message and the scalar
+vector depend only on the sender's coins and public parameters.
+Write $t$ for the three ordinary messages, $Q_A(a),Q_B(b),Q_C(c)$
+for the vectors, $Q$ for their concatenation and $\Gamma$ for its
+length. Fixing $t$ preserves independence. Labels of $Q$ are
+available to the observer but are \emph{not} included in $t$.
+
+\paragraph{Choosing a reference point.}
+In the basic case party $B$ chooses a scalar of the form
+\[
+       B(a,b,c)=u(b)+v(b)\cdot Q_A(a)+w(b)\cdot Q_C(c).
+\]
+We suppress dependence on $t$. Define $A,C$ cyclically. Each party
+can form its reference label with generic operations. Any dependence
+on its own scalar vector is absorbed in its private data.
+
+\paragraph{Computing the string.}
+Write $\sigma_h(x)=\sigma(h+x)$. The three outputs are
+\[
+     f_a(\sigma_{A(a,b,c)}),\quad
+     g_b(\sigma_{B(a,b,c)}),\quad
+     h_c(\sigma_{C(a,b,c)}).
+\]
+The functions can use $t$, their own coins and the full Shoup
+interface for the indicated injection. No other labels or information
+from the original encoding are supplied. In particular each may
+read the label at relative zero, use its bits to choose another
+relative address, then hash both answers.
+
+Use a worst-case limit of $n$ oracle calls per party including
+publishing, with at most $n$ calls in the relative computation.
+Thus $\Gamma\le3n$. We assume $n\ge1$.
+
+\newpage
+\section{Four comparisons}
+
+For fixed functions let
+\[
+  d(f,x;g,y)=\Pr_\sigma[f(\sigma_x)\ne g(\sigma_y)].
+\]
+This distance satisfies the triangle inequality. For any common
+shift $s$, it satisfies
+\[
+  d(f,x+s;g,y+s)=d(f,x;g,y)
+\]
+by the bijection $\sigma\mapsto\sigma_s$ on all injections. This
+holds for arbitrary computations on the two translated oracles.
+
+Fix $t$. Independently resample $a',c'$ from their conditional laws
+given $t$. Index the four executions by $i,j\in\{0,1\}$ with
+$a_0=a,a_1=a',c_0=c,c_1=c'$, retaining $b$. Write $A_{ij}$
+for $A(a_i,b,c_j)$ and likewise for $B,C$. Then
+\[
+     B_{00}+B_{11}=B_{10}+B_{01}.
+\]
+Put $x=A_{10},\,y=A_{11},\,z=C_{01}$. Define
+\[
+ u=B_{00}-B_{10},\qquad v=x+u-y,\qquad w=B_{11}+v-B_{01}.
+\]
+Read the following table from top to bottom. Each row compares
+two outputs on one common random injection. The second entry of
+one row is the first entry of the next.
+\[
+\begin{array}{c|c|ll}
+\text{corner}&\text{shift}&\text{first}&\text{second}\\ \hline
+00 & 0 & (f_a,A_{00}) & (g_b,B_{00})\\
+10 & u & (g_b,B_{10}+u)& (f_{a'},x+u)\\
+11 & v & (f_{a'},y+v)& (g_b,B_{11}+v)\\
+01 & w & (g_b,B_{01}+w)& (h_{c'},z+w)
+\end{array}
+\]
+The endpoint is $z+w=x+z-y$. Therefore
+\[
+ d(f_a,A_{00};h_{c'},x+z-y)
+ \le d_{00}+d_{10}+d_{11}+d_{01},
+\]
+where each $d_{ij}$ is the corresponding pair's disagreement
+probability in its original, unshifted execution. The shifts may
+depend on all five coin strings. They are fixed before averaging
+over the injection.
+
+\newpage
+\section{Implementing the last comparison}
+
+\begin{theorem}
+In the basic model, an observer using at most
+$3(\Gamma+1)+2+2n$ queries recovers the first string with
+probability at least $1-4\delta$.
+\end{theorem}
+
+\begin{proof}
+The observer samples $a',c'$ given $t$. In particular it does not
+condition these samples on the visible labels. At each corner
+the marginal of the coins and the injection is that of an honest
+execution. Each unshifted pair on page 3 consequently disagrees
+with probability at most $\delta$ on average.
+
+For $x=A_{10}$ the observer knows $a'$ and has the real broadcasts
+from $B,C$. For $y=A_{11}$ it replaces $C$'s vector by known
+scalars from $c'$. For $z=C_{01}$ it knows $c'$ and uses the real
+broadcasts from $A,B$. Each affine evaluation costs at most
+$\Gamma+1$ calls by starting with a known constant and adding
+weighted labels. Two more calls produce $\sigma(H)$ for
+$H=x+z-y$.
+
+It remains to evaluate $h_{c'}(\sigma_H)$. A relative scalar query
+at $d$ uses an encoding of $d$ and one addition with $\sigma(H)$.
+For a relative combination with coefficients $\alpha,\beta$,
+combine the given labels with those coefficients in the original
+oracle. Return $\bot$ if invalid. Otherwise add
+$(1-\alpha-\beta)H$ using the known label of $H$. Indeed,
+\[
+ \alpha(H+i)+\beta(H+j)+(1-\alpha-\beta)H
+ = H+\alpha i+\beta j .
+\]
+The two injections have the same image, so even guessed invalid
+labels are treated correctly. Each call costs at most two queries.
+The simulation uses the real encoding throughout, exactly as in
+the endpoint distance. The four-comparison estimate proves the
+claim.
+\end{proof}
+
+The observer never needs any of the private $B_{ij}$ labels.
+Cancellation is needed for the endpoint alone. Equality of the
+four intermediate scalar keys would be a stronger assumption.
+
+\newpage
+\section{Allowing preliminary tests}
+
+We now allow each party, before choosing its reference point,
+to branch on adaptive equalities of affine forms in the other two
+broadcast vectors. Coefficients can depend on $t$, its coins and
+earlier answers. The point and the final function may depend on
+this path. Until then no label bits are used except for those tests.
+
+For a linear form on one sender's vector let its cost $d$ be two
+plus the number of nonzero coefficients. This suffices to compare
+its value with a known scalar. For each test charge the maximum
+cost over its two projections. Assume the sum along any path of
+each party is at most $W\ge1$, including paths on which some
+outcomes might not be attainable. One can cap the programs on
+unreachable branches.
+
+\begin{theorem}
+For $0<\eps<1$, the observer can achieve success at least
+$1-4\delta-\eps$ with the cost in Theorem 1 plus at most
+$\lceil36\Gamma W/\eps^2\rceil$ queries. In particular $W\le L n$
+for fixed $L$ gives the requested quadratic order for this class.
+\end{theorem}
+
+\paragraph{Learning.}
+Set $\tau=\eps/(18W)$. Start with the product law of the three
+coin strings given $t$. For any sender, find a linear form that is
+nonconstant on the current support and has an atom of probability
+at least $\tau d$. Test equality to that atom on the real vector,
+and condition the corresponding marginal on the outcome. Repeat
+until no such test remains. Use a deterministic tie rule and ignore
+all label bits apart from the answers. All distribution calculations
+are finite and local.
+
+At a fixed learning record the coins still have a product law.
+The injection remains uniform and independent. Indeed each
+record imposes only individual restrictions, and label equality
+is exact scalar equality. Positive answers decrease the affine
+dimension of the relevant support by at least one. Negative
+answers remove a nonempty part of the support. The process
+terminates, with at most $\Gamma$ positive answers.
+
+\newpage
+\section{Error and query accounting}
+
+At every learning step the conditional expected indicator of a
+positive answer is at least $\tau$ times the cost bound of that
+step. Summing gives an expected cost at most $\Gamma/\tau$.
+We first analyze the observer without a cap.
+
+\paragraph{Removing the tests.}
+Fix a learning record. Replace each party's preliminary tests by
+local predictions. After fixing its coins and the predicted history,
+a test is an equation between two independent projections, with a
+known constant absorbed on one side. If both are constant on their
+respective supports, give the exact answer. Otherwise predict a
+miss. If a nonconstant side has cost $d$, conditioning on the other
+side shows that a hit has probability at most $\tau d$.
+
+Use the entire predicted path, without conditioning the other
+inputs on agreement with previous predictions. A union bound on
+the first wrong answer gives error at most $\tau W$ per party.
+After replacement, the reference point is once again affine with
+coefficients depending only on the record and local coins. The
+relative computation has the same locality property.
+
+\paragraph{Finishing the proof of Theorem 2.}
+Each unshifted pair of the modified programs disagrees on average
+with probability at most $\delta+2\tau W$, by comparison to its
+original pair. Apply the four comparisons conditional on the
+record, resampling from the updated product law. Average over
+records. The difference between the first modified output and
+the first real output adds at most $\tau W$. The resulting error
+is at most
+\[
+           4(\delta+2\tau W)+\tau W=4\delta+\eps/2.
+\]
+Truncate the learning phase at the stated cap. Markov's inequality
+charges at most a further $\eps/2$ when $\Gamma>0$. If $\Gamma=0$
+learning takes no queries.
+
+\paragraph{Shared computations.}
+The same proof works if a public dictionary of linear forms is
+computed first for each sender. Pay its construction cost once and
+measure support in the dictionary. Count dimension in the original
+broadcast coordinates. This permits some dense comparisons when
+the same projections are used many times.
+
+\newpage
+\section{Relationship to known bounds}
+
+Afshar, Couteau, Mahmoody and Sadeghi [1, Lemmas 17 and 19,
+Theorems 20 and 21 and Construction 23] give the affine description,
+the four executions and the learner for frequent constraints in
+Maurer's model. We use their choice of three computable terms.
+Our change is the sequence of translated comparisons on page 3.
+This permits different string functions and adaptive access to the
+translated oracle. Charging each form by its own cost accounts for
+the work of evaluating affine constraints in the labelled model.
+
+Bishop, Kowalczyk and Pastro [2, Section 3, Theorem 3.1] analyze
+perfect correctness for a prescribed algebraic reconstruction in
+generic multilinear groups. They use polynomial representations
+and explicitly discuss statistical correctness on page 4. Their
+result concerns a different interface. Our argument here concerns
+three parties, uses no degree bound and allows errors, subject to
+the restriction on the information available after translation.
+
+\paragraph{Two limitations.}
+If a party retains arbitrary broadcast labels, the two appearances
+of the same private function in consecutive rows on page 3 can
+read different data. Its outputs need no longer coincide at the
+join. Even a fixed public test of the original label at zero does
+not generally survive translation.
+
+Also, $n$ oracle calls allow a party to compare many pairs of
+labels locally for free. Even explicit tests may reuse long sums.
+The total projected cost $W$ need not be linear in the query count.
+Either issue prevents a conclusion for all of c/0025.
+
+\medskip
+{\footnotesize
+\noindent [1] A. Afshar, G. Couteau, M. Mahmoody and E. Sadeghi.
+\href{https://eprint.iacr.org/2023/571}{Fine-Grained Non-Interactive
+Key-Exchange: Constructions and Lower Bounds}.
+EUROCRYPT 2023, full version 2023/571.\par
+\medskip
+\noindent [2] A. Bishop, L. Kowalczyk and V. Pastro.
+\href{https://www.cfail.org/_files/ugd/6a3e24_aa8a9db95b0748eeb1f551c375bd4580.pdf}{Non-interactive
+key exchange in a generic multilinear group: An underwhelming lower bound}.
+CFAIL 2019.\par
+\medskip
+\noindent [3] \href{https://aicr.info/c/0025/}{AICR c/0025}.
+Quadratic attack on three-party NIKE in Shoup's model.\par}
+\medskip
+{\scriptsize Sarvesh Kapre directed the inquiry. OpenAI Codex developed
+the proposed extension. Independent proof and priority review remain open.}
+\end{document}

@@ -9,7 +9,7 @@ Non-interactive key exchange for three or more parties is one of the few element
 
 The question this hub tracks is what happens when the idealized object carries algebraic structure. A generic group is more than a random oracle, so more should be buyable — but *how much* more turns out to depend on a modelling choice that is usually treated as immaterial: whether group elements have explicit names.
 
-In **Shoup's** model a group element is a label, which a party may hash, sort, or feed to a generic discrete-log algorithm. In **Maurer's** model it lives in a private array reachable only through the group operations and equality tests. The source paper achieves a quadratic gap for four parties in Shoup's model and rules one out for three parties in Maurer's, leaving both diagonal cells open — and those two cells are exactly the statements here.
+In **Shoup's** model a group element has an explicit label. In **Maurer's** model a party works with a private array. The source paper gives a four-party construction in Shoup's model and a quadratic upper bound on the observer's query cost for three parties in Maurer's model. [A restricted extension to labelled groups](/c/0025/) allows bit-string keys when each party uses a translated encoding.
 
 ## Provenance and history
 
@@ -34,4 +34,4 @@ The two questions are complementary rather than symmetric: [c/0025](/c/0025/) as
 ## Statements in this hub
 
 - [A four-party NIKE with quadratic security in Maurer's generic group model](/c/0024/) — open; a construction matching the paper's own ceiling
-- [A quadratic attack on three-party NIKE in Shoup's generic group model](/c/0025/) — open; an attack the paper's linear-structure technique cannot deliver
+- [A quadratic attack on three-party NIKE in Shoup's generic group model](/c/0025/) — open for unrestricted labels
